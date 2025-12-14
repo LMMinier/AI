@@ -17,6 +17,23 @@ This file explains what each top-level component is for, and where to go next.
 | Tooling & infra | `tools/`, `scripts/`, `tests/`, `.github/`, `release/` | CLI tools, automation scripts, pytest suites, CI workflows, release artifacts |
 | Licensing & IP | `LICENSE.md`, `LICENSE-CLAIMS-NC.md`, `PATENT_*.md`, `CLAIMS_PRACTICING_FILES.txt`, `SECURITY.md` | Legal split, patent notice, claims mapping, security policy |
 
+---
+
+## 1.1 Scientific Partition Overlay (Journal/Patent-Friendly)
+
+Purpose: provide an explicit scientific/evaluation/demo split **without moving directories**.
+
+These top-level folders are *indexes + policy boundaries* that point to the authoritative code/docs already living under `algorithms/`, `benchmarks/`, `tests/`, `hardware/`, etc.
+
+| Section | Path | Marking | Canonical sources (already in repo) |
+| --- | --- | --- | --- |
+| Core Science (PRIMARY ASSET) | `rft-core/` | CANONICAL SCIENTIFIC REFERENCE IMPLEMENTATION | `algorithms/rft/core/`, `algorithms/rft/kernels/`, `algorithms/rft/theory/`, `tests/rft/`, `tests/validation/` |
+| Validation & Benchmarks (SUPPORT) | `rft-validation/` | REPRODUCIBLE EMPIRICAL EVALUATION | `benchmarks/`, `algorithms/rft/benchmarks/`, `tests/medical/`, `tests/validation/`, `data/`, `figures/` |
+| Experimental Variants (NON-CANONICAL) | `rft-experiments/` | EXPLORATORY / NON-CANONICAL RESEARCH | `algorithms/rft/experiments/`, `experiments/` |
+| Demonstrations (UI/OS/Mobile) | `demos/` | TECHNOLOGY DEMONSTRATIONS — NOT SCIENTIFIC CLAIMS | `quantonium_os_src/`, `quantonium-mobile/`, `ui/`, `examples/`, `hardware/rftpu-3d-viewer/` |
+
+Hardware has its own feasibility label; see `hardware/README.md`.
+
 **Onboarding path:**
 
 1. `README.md` → project summary, RFT update, quick start.
