@@ -1,45 +1,25 @@
-\documentclass[conference,letterpaper,10pt]{IEEEtran}
+\documentclass[lettersize,journal]{IEEEtran}
 \usepackage[T1]{fontenc}
-\usepackage{microtype}
-\usepackage{amsmath,amssymb,amsfonts}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{caption}
-\usepackage{subcaption}
-\usepackage{xcolor}
-\usepackage{hyperref}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{amsthm}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{textcomp}
+\usepackage{stfloats}
 \usepackage{url}
-
-% === GARAMOND (EB Garamond – beautiful, open-source, professional) ===
-% \usepackage{ebgaramond}          % Main text: EB Garamond
-% \usepackage{ebgaramond-maths}    % Matching math symbols
-% \usepackage[sans-serif,scaled=0.92]{libertine}  % Headings in Libertine sans (pairs nicely)
-
-% QuantoniumOS deep blue
-\definecolor{quantblue}{RGB}{0,74,173}
-
-% Elegant blue headings
-\usepackage{titlesec}
-\titleformat{\section}{\color{quantblue}\large\bfseries\sffamily}{\thesection}{1em}{}
-\titleformat{\subsection}{\color{quantblue}\normalsize\bfseries\sffamily}{\thesubsection}{1em}{}
-
-% Refined captions
-\captionsetup{
-  font=small,
-  labelfont=bf,
-  textfont=it,
-  labelsep=colon
-}
-
-% Full-width MATLAB figure
-\newcommand{\matlabfigure}[3]{
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.96\linewidth]{#1}
-  \caption{#2}
-  \label{fig:#3}
-\end{figure*}
-}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[hidelinks]{hyperref}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore Quan-ton-ium-OS}
 
 \title{Resonance Fourier Transform:\\
 Unitary Lens for Compression, Crypto,\\
@@ -125,7 +105,29 @@ Within this landscape, RFT is not proposed as a universal replacement for FFT, D
   \item \textbf{RFT-SIS as an experimental mixing playground.} The RFT-SIS constructions are framed as experimental mixers that exploit RFT’s chaotic spectral behavior, braided permutations, and lattice-like embeddings to study avalanche and diffusion. They are explicitly non-standard and non-production: no SIS/LWE reductions, no claims of post-quantum security, just a well-instrumented sandbox sitting alongside standard PQC, not competing with it.
 \end{itemize}
 
-In short, RFT is introduced as a unitary, FFT-class, irrational-phase transform family that gives practitioners a new knob in the design space: a way to explore trade-offs between sparsity, chaos, and reversibility. Traditional transforms remain the right tools for many jobs; RFT’s role is to provide an additional basis where certain structures become sparse, certain mixers become natural, and certain wave/quantum-inspired evolutions become cheaper to implement. 
+In short, RFT is introduced as a unitary, FFT-class, irrational-phase transform family that gives practitioners a new knob in the design space: a way to explore trade-offs between sparsity, chaos, and reversibility. Traditional transforms remain the right tools for many jobs; RFT’s role is to provide an additional basis where certain structures become sparse, certain mixers become natural, and certain wave/quantum-inspired evolutions become cheaper to implement.
+
+\section{State-of-the-Art Comparison}
+This section summarizes quantitative comparisons against established baselines using the repository's benchmark suite. The goal is not to claim superiority, but to position $\Phi$-RFT in the current landscape and make performance trade-offs explicit.
+
+\begin{table}[!t]
+\caption{Summary of State-of-the-Art Comparisons (QuantoniumOS Benchmarks)}
+\label{tab:sota_summary}
+\centering
+\scriptsize
+\begin{tabular}{p{0.22\linewidth}p{0.34\linewidth}p{0.36\linewidth}}
+\toprule
+\textbf{Domain} & \textbf{Baseline(s)} & \textbf{Observed Result} \\
+\midrule
+Transform speed & FFT ecosystem (NumPy/SciPy/FFTW/MKL) & $\Phi$-RFT is 1.3--3.9$\times$ slower; same $O(n\log n)$ scaling but higher constant factors. \\
+Compression & gzip, LZMA, Zstd, Brotli, LZ4 & RFTMW ratios 1.95--2.83$\times$ on tested datasets; industrial codecs achieve 100--600$\times$ on the same data. \\
+Quantum simulation & Qiskit, Cirq & No direct timing comparison: QuantoniumOS uses symbolic compression (different computational model) rather than full-state amplitude simulation. \\
+Cryptography & SHA-256, NIST PQC baselines & Only diffusion/avalanche metrics are reported; no security reductions or audits are claimed. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The detailed benchmark tables, datasets, and scripts are in the repository's benchmark report and are reproducible via the provided scripts. These comparisons address the minimum technical-track requirement for state-of-the-art context.
 
 \section{$\Phi$-RFT Framework: Canonical and Fast Forms}
 \subsection{Resonance-Based Basis Construction}
