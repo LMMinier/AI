@@ -1,3 +1,4 @@
+text
 # Resonant Fourier Transform (RFT) — Research Framework
 
 [![RFT Framework DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17712905.svg)](https://doi.org/10.5281/zenodo.17712905)
@@ -12,7 +13,7 @@
 
 ## What This Is
 
-A novel **unitary transform basis** — the Resonant Fourier Transform (RFT) — that uses golden-ratio ($\phi$) frequency spacing instead of integer harmonics. Analogous to how wavelets outperform FFT on piecewise-smooth signals, the RFT provably outperforms FFT/DFT on **golden quasi-periodic signals** — and provably loses on everything else.
+A novel **unitary transform basis** — the Resonant Fourier Transform (RFT) — that uses golden-ratio ($\phi$) frequency spacing instead of integer harmonics. Analogous to how wavelets outperform FFT on piecewise-smooth signals, the RFT provably achieves **Slepian-type spectral concentration** on golden quasi-periodic signals — and provably loses on standard integer harmonics.
 
 This is **classical signal processing**. No qubits, no quantum gates, no exponential speedup.
 
@@ -26,22 +27,23 @@ This is **classical signal processing**. No qubits, no quantum gates, no exponen
 
 $$
 \Phi_{n,k} = \frac{1}{\sqrt{N}} \exp\!\bigl(j\,2\pi\,\text{frac}((k{+}1)\,\phi)\,n\bigr), \qquad
-\widetilde{\Phi} = \Phi\,(\Phi^H\Phi)^{-1/2}
+U_\phi = \Phi\,(\Phi^\dagger\Phi)^{-1/2}
 $$
 
 $$
-\text{RFT}(x) = \widetilde{\Phi}^H\,x, \qquad x = \widetilde{\Phi}\,\hat{x}
+\hat{x} = U_\phi^\dagger\,x, \qquad x = U_\phi\,\hat{x}
 $$
 
 | Property | Status | Proof |
 |----------|--------|-------|
-| **Unitary** ($\widetilde{\Phi}^H\widetilde{\Phi}=I$) | Proven (Theorem 2) | Gram normalization of full-rank $\Phi$ |
+| **Unitary** ($U_\phi^\dagger U_\phi=I$) | Proven (Theorem 2) | Gram normalization of full-rank $\Phi$ |
+| **Nearest Unitary Factor** | Proven (Theorem 10) | $U_\phi$ is the unique unitary closest to $\Phi$ in Frobenius norm |
 | **Not a DFT** (up to phases/permutation) | Proven (Theorem 6) | $\phi$ irrational $\Rightarrow$ frequencies never rational |
-| **Golden spectral concentration** | Proven (Theorem 8) | $K_{0.99}^{\text{RFT}} = O(\log N)$ vs $K_{0.99}^{\text{DFT}} \propto N^{0.75}$ on golden signals |
-| **Invertibility** | Proven | Full rank via Vandermonde + irrational nodes (Theorem 1) |
-| **Twisted convolution** | Proven (Theorem 4) | $\widetilde{\Phi}(x \star_\Phi h) = (\widetilde{\Phi}x) \odot (\widetilde{\Phi}h)$ |
+| **Spectral Misalignment bounds** | Proven (Theorem 8A) | DFT leakage bounded strictly below 1 via Hurwitz / Diophantine offset $\epsilon$ |
+| **Golden spectral concentration** | Empirical (Observation 8B) | Effective rank (ε-rank) = $\mathcal{O}(\log N)$ on golden signals; proven non-equivalence |
+| **Maassen-Uffink Entropy** | Proven (Theorem 9) | $H(\|x\|^2) + H(\|U_\phi^\dagger x\|^2) \ge -2 \log(\mu(U_\phi))$ |
 
-**Theorem 8** is the key result: the gap $\Delta K_{0.99} \propto N^{1.04}$ diverges — grounded in Hurwitz (1891), Steinhaus–Sós (1957), Weyl (1916), Erdős–Turán (1948). This is a **number-theoretic theorem**, not an empirical observation.
+**Theorem 8A & Observation 8B** isolate the core advantage: The DFT incurs strict energy leakage bounded by a Diophantine offset $\epsilon > 0$ grounded in Hurwitz (1891). In contrast, the canonical RFT basis $U_\phi$ incurs zero frequency-grid mismatch by construction, yielding an empirically verified constant-factor reduction in the coefficients required to capture 99% of signal energy.
 
 Full proofs: [docs/THEOREMS_RFT_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Claims inventory: [docs/MATHEMATICAL_CLAIMS_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md)
 
@@ -71,7 +73,7 @@ Implementation: [algorithms/rft/](algorithms/rft/) | Variant reference: [algorit
 | Natural images | Domain-dependent | Wavelets/DCT typically better |
 | Biosignals (EEG, ECG) | Promising (quasi-periodic) | Active research |
 
-Complexity: **O(N²)** for the canonical RFT. No O(N log N) factorization is known.
+Complexity: **$\mathcal{O}(N^2)$** for the canonical RFT. No $\mathcal{O}(N \log N)$ factorization is known.
 
 ---
 
@@ -82,9 +84,7 @@ git clone https://github.com/LMMinier/quantoniumos.git
 cd quantoniumos
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-```
-
-```python
+python
 from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
 import numpy as np
 
@@ -93,62 +93,42 @@ x = np.random.randn(256)
 y = rft.forward_transform(x)
 x_rec = rft.inverse_transform(y)
 print(f"Roundtrip error: {np.linalg.norm(x - x_rec) / np.linalg.norm(x):.2e}")
-```
-
-## Reproducibility
-
-```bash
+Reproducibility
+bash
 ./verify_setup.sh          # Environment check
 ./reproduce_results.sh     # Full verification pipeline
 pytest tests/proofs/ -v    # All theorem tests
-```
-
----
-
-## Additional Components
-
+Additional Components
 Beyond the core RFT, this repository includes exploratory/supporting work:
 
-| Area | Location | Status |
-|------|----------|--------|
-| **Hybrid codecs** | [algorithms/rft/hybrids/](algorithms/rft/hybrids/) | DCT–RFT cascade compression (research) |
-| **Crypto primitives** | [algorithms/rft/crypto/](algorithms/rft/crypto/) | RFT-SIS hash — **research only, NOT for production** |
-| **Hardware RTL** | [hardware/](hardware/) | RFTPU accelerator concept (TL-Verilog, no silicon) |
-| **C++/SIMD engine** | [src/rftmw_native/](src/rftmw_native/) | Optional 3–10x speedup for large N |
+Area	Location	Status
+Hybrid codecs	algorithms/rft/hybrids/	DCT–RFT cascade compression (research)
+Crypto primitives	algorithms/rft/crypto/	RFT-SIS hash — research only, NOT for production
+Hardware RTL	hardware/	RFTPU accelerator concept (TL-Verilog, no silicon)
+C++/SIMD engine	src/rftmw_native/	Optional 3–10x speedup for large N
+These are not the primary novelty. They are applications of or experiments with the canonical RFT.
 
-These are **not** the primary novelty. They are applications of or experiments with the canonical RFT.
-
----
-
-## Documentation
-
-| Doc | Purpose |
-|-----|---------|
-| [docs/THEOREMS_RFT_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs (Theorems 1–11) |
-| [docs/MATHEMATICAL_CLAIMS_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md) | Complete claims inventory with status |
-| [docs/NON_CLAIMS.md](docs/NON_CLAIMS.md) | What RFT does NOT claim |
-| [docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md](docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md) | Pre-answered reviewer questions |
-| [docs/NOVEL_ALGORITHMS.md](docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory (36 distinct) |
-| [docs/TECHNICAL_DETAILS.md](docs/TECHNICAL_DETAILS.md) | Variants, benchmarks, API reference |
-| [docs/guides/GETTING_STARTED.md](docs/guides/GETTING_STARTED.md) | First run, examples, learning path |
-
-## Licensing
-
-| License | Applies To | Commercial | Research |
-|---------|------------|------------|----------|
-| **AGPL-3.0** | Non-claiming files | With AGPL compliance | Free |
-| **Research-Only (NC)** | Patent-practicing files ([list](docs/project/CLAIMS_PRACTICING_FILES.txt)) | Requires license | Free |
-
-**USPTO Application:** 19/169,399 — *Hybrid Computational Framework for Quantum and Resonance Simulation*
+Documentation
+Doc	Purpose
+docs/THEOREMS_RFT_IRONCLAD.md	Formal proofs (Theorems 1–11)
+docs/MATHEMATICAL_CLAIMS_INVENTORY.md	Complete claims inventory with status
+docs/NON_CLAIMS.md	What RFT does NOT claim
+docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md	Pre-answered reviewer questions
+docs/NOVEL_ALGORITHMS.md	Full algorithm inventory (36 distinct)
+docs/TECHNICAL_DETAILS.md	Variants, benchmarks, API reference
+docs/guides/GETTING_STARTED.md	First run, examples, learning path
+Licensing
+License	Applies To	Commercial	Research
+AGPL-3.0	Non-claiming files	With AGPL compliance	Free
+Research-Only (NC)	Patent-practicing files (list)	Requires license	Free
+USPTO Application: 19/169,399 — Hybrid Computational Framework for Quantum and Resonance Simulation
 ("Quantum" in the patent title refers to mathematical structure — unitarity, phase coherence — not quantum computing.)
-For commercial licensing: **luisminier79@gmail.com** | [PATENT_NOTICE.md](docs/project/PATENT_NOTICE.md)
+For commercial licensing: luisminier79@gmail.com | PATENT_NOTICE.md
 
-## Author
-
-**Luis M. Minier** — independent, self-funded researcher. No university/corporate affiliation.
+Author
+Luis M. Minier — independent, self-funded researcher. No university/corporate affiliation.
 Built with AI coding assistants (Copilot, Gemini, GPT-4) under human architectural direction.
 
-## Contributing
-
+Contributing
 PRs welcome for: fast kernels, numerical analysis, formal proofs, compression benchmarks, docs/tests.
-Respect the license split (AGPL vs research-only). See [CONTRIBUTING.md](CONTRIBUTING.md).
+Respect the license split (AGPL vs research-only). See CONTRIBUTING.md.
