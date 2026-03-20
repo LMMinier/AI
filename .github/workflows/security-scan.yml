@@ -100,7 +100,7 @@ jobs:
         uses: actions/checkout@v4
         
       - name: Build Docker image
-        run: docker build -t quantoniumos:scan .
+        run: docker build --pull -t quantoniumos:scan .
         continue-on-error: true
         
       - name: Run Trivy on container

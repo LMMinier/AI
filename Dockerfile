@@ -2,7 +2,7 @@
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 
 # QuantoniumOS quick validation container
-FROM ubuntu:22.04
+FROM python:3.11-slim AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -10,17 +10,51 @@ ENV DEBIAN_FRONTEND=noninteractive \
     QT_QPA_PLATFORM=offscreen
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 python3-pip python3-venv \
     build-essential nasm git ca-certificates && \
     apt-get upgrade -y && \
     apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /qos
+
+# Copy only what we need to build/install first (better caching).
+COPY pyproject.toml README.md LICENSE* NOTICE* ./
+COPY src/ ./src/
+COPY algorithms/ ./algorithms/
+COPY quantonium_os_src/ ./quantonium_os_src/
+COPY tools/ ./tools/
+
+RUN python -m pip install --upgrade pip && \
+    python -m pip wheel --wheel-dir=/wheels . && \
+    python -m pip wheel --wheel-dir=/wheels pytest hypothesis
+
+# Optional native kernels (best-effort; tests still run without them).
+RUN make -C algorithms/rft/kernels all || true
+
+FROM python:3.11-slim AS runtime
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    QT_QPA_PLATFORM=offscreen
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates && \
+    apt-get upgrade -y && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /qos
+
+COPY --from=builder /wheels /wheels
+RUN python -m pip install --upgrade pip && \
+    python -m pip install --no-cache-dir /wheels/* && \
+    rm -rf /wheels
+
+# Copy the repo for pytest collection (without bundling build tools into the image).
 COPY . /qos
 
-RUN python3 -m pip install --upgrade pip && \
-    python3 -m pip install -e .[dev] && \
-    make -C algorithms/rft/kernels all || true
+# Copy compiled native outputs if they exist.
+COPY --from=builder /qos/algorithms/rft/kernels/compiled/ /qos/algorithms/rft/kernels/compiled/
 
 CMD ["pytest", "-m", "not slow"]
