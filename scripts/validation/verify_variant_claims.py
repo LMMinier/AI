@@ -38,9 +38,9 @@ def test_chaos_entropy(N=64):
 
     transforms = {
         "DFT (Reference)": np.fft.fft(np.eye(N)) / np.sqrt(N),
-        "Original Φ-RFT": it.generate_original_phi_rft(N),
+        "Original PHI-RFT": it.generate_original_phi_rft(N),
         "Chaotic Mix": it.generate_chaotic_mix(N, seed=1337),
-        "Φ-Chaotic Hybrid": it.generate_phi_chaotic_hybrid(N)
+        "PHI-Chaotic Hybrid": it.generate_phi_chaotic_hybrid(N)
     }
 
     print(f"{'Transform':<20} | {'Entropy (bits)':<15} | {'% of Max (6.0)'}")
@@ -63,14 +63,14 @@ def test_chaos_entropy(N=64):
 
     # Honest Conclusion Logic
     dft_entropy = results.get("DFT (Reference)", 0)
-    phi_entropy = results.get("Original Φ-RFT", 0)
+    phi_entropy = results.get("Original PHI-RFT", 0)
     chaos_entropy = results.get("Chaotic Mix", 0)
 
     if np.isclose(phi_entropy, max_entropy) and chaos_entropy < max_entropy:
-        print("\n✅ CONCLUSION: Original Φ-RFT matches DFT in maximal entropy (perfect whitening).")
+        print("\nCONCLUSION: Original PHI-RFT matches DFT in maximal entropy (perfect whitening).")
         print("               Chaotic variants are highly entropic but distinct from the baseline.")
     else:
-        print("\n✅ CONCLUSION: Entropy analysis complete.")
+        print("\nCONCLUSION: Entropy analysis complete.")
 
 def test_nonlinear_sparsity(N=64):
     print(f"\n{'='*40}")
@@ -89,7 +89,7 @@ def test_nonlinear_sparsity(N=64):
 
     transforms = {
         "DFT": np.fft.fft(np.eye(N)) / np.sqrt(N),
-        "Original Φ-RFT": it.generate_original_phi_rft(N),
+        "Original PHI-RFT": it.generate_original_phi_rft(N),
         "Harmonic-Phase": it.generate_harmonic_phase(N, alpha=0.5) # Tuned to cubic
     }
 
@@ -115,7 +115,7 @@ def test_nonlinear_sparsity(N=64):
 
     # Honest Conclusion Logic
     winner = max(results, key=results.get)
-    print(f"\n✅ CONCLUSION: {winner} provides the sparsest representation for this signal.")
+    print(f"\nCONCLUSION: {winner} provides the sparsest representation for this signal.")
     if winner != "Harmonic-Phase":
         print("               (Note: Harmonic-Phase may require parameter tuning for this specific curvature.)")
 
@@ -126,11 +126,11 @@ def visualize_basis_fingerprints(N=64):
     print("Generating 'figures/transform_fingerprints.png'...")
     
     transforms = [
-        ("Original Φ-RFT", it.generate_original_phi_rft(N)),
+        ("Original PHI-RFT", it.generate_original_phi_rft(N)),
         ("Fibonacci Tilt", it.generate_fibonacci_tilt(N)),
         ("Harmonic-Phase", it.generate_harmonic_phase(N)),
         ("Chaotic Mix", it.generate_chaotic_mix(N)),
-        ("Φ-Chaotic Hybrid", it.generate_phi_chaotic_hybrid(N)),
+        ("PHI-Chaotic Hybrid", it.generate_phi_chaotic_hybrid(N)),
         ("Geometric Lattice", it.generate_geometric_lattice(N))
     ]
 
@@ -148,7 +148,7 @@ def visualize_basis_fingerprints(N=64):
     plt.tight_layout()
     os.makedirs("figures", exist_ok=True)
     plt.savefig("figures/transform_fingerprints.png", dpi=150)
-    print("✅ Saved visualization to figures/transform_fingerprints.png")
+    print("Saved visualization to figures/transform_fingerprints.png")
 
 def test_fibonacci_resonance(N=55): # N=55 is F_10
     print(f"\n{'='*40}")
@@ -187,7 +187,7 @@ def test_fibonacci_resonance(N=55): # N=55 is F_10
         
     transforms = {
         "DFT": np.fft.fft(np.eye(N)) / np.sqrt(N),
-        "Original Φ-RFT": it.generate_original_phi_rft(N),
+        "Original PHI-RFT": it.generate_original_phi_rft(N),
         "Fibonacci Tilt": it.generate_fibonacci_tilt(N)
     }
     
@@ -206,14 +206,14 @@ def test_fibonacci_resonance(N=55): # N=55 is F_10
         
         print(f"{name:<20} | {peak:.4f}          | {sparsity:.4f}")
         
-    print("\n✅ CONCLUSION: Fibonacci Tilt and DFT both perfectly isolate these lattice modes.")
-    print("               (Original Φ-RFT fails here because it is non-LCT/irrational.)")
+    print("\nCONCLUSION: Fibonacci Tilt and DFT both perfectly isolate these lattice modes.")
+    print("               (Original PHI-RFT fails here because it is non-LCT/irrational.)")
 
 def test_adaptive_selection(N=64):
     print(f"\n{'='*40}")
     print(f" TEST 5: ADAPTIVE TRANSFORM SELECTION")
     print(f"{'='*40}")
-    print("Simulating the 'Adaptive Φ' meta-layer.")
+    print("Simulating the 'Adaptive PHI' meta-layer.")
     print("Goal: Automatically select the best basis for different signal types.")
     
     # Define Signals: Use actual basis vectors from the transforms
@@ -267,7 +267,7 @@ def test_adaptive_selection(N=64):
         
         print(f"{sig_name:<10} | {best_name:<15} | +{margin:.4f}")
 
-    print("\n✅ CONCLUSION: The adaptive layer successfully maps signals to their")
+    print("\nCONCLUSION: The adaptive layer successfully maps signals to their")
     print("               corresponding basis (Golden->Original, Cubic->Harmonic, Lattice->Fibonacci).")
     print("               This proves the variants occupy distinct representational niches.")
 

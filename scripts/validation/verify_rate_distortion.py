@@ -118,9 +118,11 @@ def analyze_rd_curve():
 
 def export_to_csv(results, filepath):
     """Export rate-distortion results to CSV for MATLAB plotting."""
-    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    dirpath = os.path.dirname(filepath)
+    if dirpath:
+        os.makedirs(dirpath, exist_ok=True)
     
-    with open(filepath, 'w', newline='') as f:
+    with open(filepath, 'w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
         # Header with metadata
         writer.writerow(['# Rate-Distortion Analysis Results'])
@@ -134,7 +136,8 @@ def export_to_csv(results, filepath):
             r_hybrid, d_hybrid = results['Hybrid'][i]
             writer.writerow([r_dct, d_dct, r_rft, d_rft, r_hybrid, d_hybrid])
     
-    print(f"\n✅ Exported data to {filepath}")
+    # Use ASCII-only output to avoid Windows console encoding issues.
+    print(f"\nExported data to {filepath}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Rate-Distortion Analysis')
