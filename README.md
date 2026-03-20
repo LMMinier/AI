@@ -1,4 +1,4 @@
-text
+
 # Resonant Fourier Transform (RFT) — Research Framework
 
 [![RFT Framework DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17712905.svg)](https://doi.org/10.5281/zenodo.17712905)
