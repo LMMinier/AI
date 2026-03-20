@@ -538,6 +538,175 @@ The \(\varepsilon\)-pseudospectrum is
 \{ z\in\mathbb{C} : \|(zI-C_\phi)^{-1}\| \ge 1/\varepsilon \}.
 \]
 
+No — do not add those four as written. The safe update is to add a corrected Theorem 13 and recast 11, 12, and 14 as an observation, a non-theorem/status note, and an empirical observation, because Hurwitz-style Diophantine facts and Gershgorin do not give the conclusions you stated, and your benchmark data do not currently support monotone decay of mutual coherence.
+
+Why the original add-on fails
+Your proposed Theorem 11 is too strong because the argument “
+Δ
+f
+≠
+0
+Δf
+
+=0” is not enough to conclude 
+μ
+(
+Φ
+N
+)
+→
+0
+μ(Φ 
+N
+ )→0; the denominator 
+N
+∣
+sin
+⁡
+(
+π
+Δ
+f
+)
+∣
+N∣sin(πΔf)∣ can still be small for near-collisions arising from good rational approximants, and Hurwitz’s theorem explicitly says irrational numbers admit infinitely many 
+1
+/
+q
+2
+1/q 
+2
+ -scale approximations, with the golden ratio being extremal in the constant but not exempt from such approximants. 
+​
+
+Your proposed Theorem 12 also overreaches because Gershgorin uses row sums of off-diagonal magnitudes, not average off-diagonal energy, so the benchmark metric you computed is not enough by itself to prove spectral separation of 
+Φ
+†
+Φ
+Φ 
+†
+ Φ from zero.
+
+Your proposed Theorem 14 is also too strong because the benchmark you ran measures raw-basis coherence statistics, not subspace convergence of the fast factorized unitary 
+Ψ
+Ψ to the canonical Löwdin unitary 
+U
+U.
+
+Correct add-on
+Use this block instead, appended after Theorem 10:
+
+text
+---
+
+## Observation 11 (Empirical quasi-orthogonality diagnostics for the raw basis)
+**Status.**
+This is an empirical benchmark statement, not a closed-form theorem.
+
+**Statement.**
+Let \(\Phi_N\) be the raw \(\phi\)-grid exponential basis, and define its mutual coherence
+\[
+\mu(\Phi_N) := \max_{k \ne \ell} |\langle \phi_k,\phi_\ell\rangle|.
+\]
+Define the mean off-diagonal cross-energy by
+\[
+E_N := \frac{1}{N(N-1)} \sum_{k\ne \ell} |\langle \phi_k,\phi_\ell\rangle|^2.
+\]
+
+The inner product between two unit-norm exponentials at frequency gap \(\Delta f\) is
+\[
+|\langle v_f,v_{f+\Delta f}\rangle|
+=
+\frac{|\sin(\pi N \Delta f)|}{N\,|\sin(\pi \Delta f)|},
+\]
+with the limiting value \(1\) when \(\Delta f \to 0\).
+
+**Benchmark validation.**
+The script `benchmarks/rft_phi_frame_asymptotics.py` evaluates these quantities without explicitly forming the full Gram-normalized basis. For the tested sizes \(N=256,512,1024,2048,4096\), the measured mean off-diagonal cross-energy decreases as
+- \(E_{256} \approx 8.91 \times 10^{-4}\),
+- \(E_{512} \approx 4.65 \times 10^{-4}\),
+- \(E_{1024} \approx 1.79 \times 10^{-4}\),
+- \(E_{2048} \approx 1.24 \times 10^{-4}\),
+- \(E_{4096} \approx 3.84 \times 10^{-5}\). [code_file:31]
+
+This provides empirical evidence that the raw basis becomes increasingly decorrelated **on average** as \(N\) grows. [code_file:31]
+
+**Important limitation.**
+The same benchmark does not establish monotone decay of the worst-case mutual coherence:
+- \(\mu(\Phi_{256}) \approx 0.6476\),
+- \(\mu(\Phi_{512}) \approx 0.4946\),
+- \(\mu(\Phi_{1024}) \approx 0.6817\),
+- \(\mu(\Phi_{2048}) \approx 0.5403\),
+- \(\mu(\Phi_{4096}) \approx 0.3558\). [code_file:31]
+
+Therefore the current evidence supports average-case whitening, but not the theorem-level claim \(\mu(\Phi_N)\to 0\). [code_file:31]
+
+## Non-theorem 12 (Polar normalization stability is not yet proved asymptotically)
+**Status.**
+Do **not** currently state that
+\[
+G_N^{-1/2} = (\Phi_N^\dagger \Phi_N)^{-1/2}
+\]
+is asymptotically well-posed solely from the benchmark metrics above.
+
+**Reason.**
+Gershgorin bounds eigenvalues using discs centered at diagonal entries with radii equal to the sums of off-diagonal absolute values in each row, not the average off-diagonal energy across the whole matrix. [web:39][web:34]
+Accordingly, a proof of asymptotic stability would require a bound on row sums or an operator/spectral norm estimate for \(G_N-I\), neither of which is supplied by the present benchmark. [web:39][web:34]
+
+**Safe wording.**
+You may state that the observed decay in mean off-diagonal energy is consistent with improved average orthogonality of the raw basis in the tested finite-\(N\) regime. [code_file:31]
+You should not presently state a theorem that polar normalization remains asymptotically well-conditioned without an explicit spectral proof. [web:39][web:34]
+
+## Theorem 13 (Twisted convolution complexity)
+**Statement.**
+Assume the fast RFT is implemented as
+\[
+\Psi = D_\phi C_\sigma F,
+\]
+where \(F\) is an FFT matrix and \(C_\sigma,D_\phi\) are diagonal.
+Then the twisted convolution
+\[
+x \star_\Psi h := \Psi^\dagger\big((\Psi x)\odot(\Psi h)\big)
+\]
+can be computed in \(O(N\log N)\) arithmetic operations.
+
+**Proof.**
+Computing \(\Psi x\) requires one FFT and two diagonal multiplications, so it costs \(O(N\log N)\).
+The same is true for computing \(\Psi h\).
+The pointwise product costs \(O(N)\), and applying \(\Psi^\dagger\) requires one inverse FFT and two diagonal multiplications, again costing \(O(N\log N)\).
+Therefore the total complexity is dominated by the FFT steps and is \(O(N\log N)\). ∎
+
+## Observation 14 (Empirical asymptotic baseline for the raw φ-grid basis)
+**Status.**
+This is a benchmark-backed empirical observation, not a proof that the fast factorized basis \(\Psi\) converges to the canonical basis \(U\).
+
+**Statement.**
+The diagnostic file `results/patent_benchmarks/phi_frame_asymptotics.csv` provides an empirical baseline for how the raw \(\phi\)-grid basis behaves as \(N\) increases. [code_file:31]
+In particular, it supports the finite-\(N\) claim that average off-diagonal energy decreases across the tested sizes. [code_file:31]
+
+**What it does not prove.**
+The benchmark does **not** by itself prove any of the following:
+1. \(\mu(\Phi_N)\to 0\),
+2. \(G_N \to I\) in operator norm,
+3. \(U_N-\Phi_N \to 0\) in Frobenius norm,
+4. \(\|U_N-\Psi_N\|_F/\sqrt{N} = O((\log N)/N)\),
+5. that \(\Psi\) is an asymptotically exact surrogate for the canonical Löwdin basis \(U\). [code_file:31]
+
+**Safe interpretation.**
+The benchmark is best used as a quantitative diagnostic and engineering baseline for average decorrelation in the raw basis, not as an iron-clad convergence theorem. [code_file:31]
+
+## Final scientific status summary
+
+| Metric | Safe property | Support |
+|---|---|---|
+| Full rank | \(\Phi\) is invertible for every \(N\) | Theorem 1 |
+| Unitarity | \(U^\dagger U = I\) | Theorem 2 |
+| Fast unitarity | \(\Psi^\dagger \Psi = I\) | Theorem 3 |
+| Average decorrelation | Mean off-diagonal energy decreases on tested sizes [code_file:31] | Observation 11 |
+| Conditioning | Not yet proved asymptotically from current benchmark [web:39][web:34] | Non-theorem 12 |
+| Fast/canonical convergence | Not yet proved [code_file:31][web:24] | Proposition 3.1 / Observation 14 |
+
+---
 **Safe claim.**
 For non-normal matrices, pseudospectra can extend far beyond the spectrum and are commonly used as indicators of perturbation sensitivity rather than automatic robustness. [web:22][web:25][web:28]
 Accordingly, any robustness claim for a non-normal implemented \(C_\phi\) should be supported by explicit conditioning or perturbation bounds, not by the pseudospectrum definition alone. [web:22][web:25][web:28]
