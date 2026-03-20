@@ -41,7 +41,7 @@ $$
 | **Invertibility** | Proven | Full rank via Vandermonde + irrational nodes (Theorem 1) |
 | **Twisted convolution** | Proven (Theorem 4) | $\widetilde{\Phi}(x \star_\Phi h) = (\widetilde{\Phi}x) \odot (\widetilde{\Phi}h)$ |
 
-**Theorem 8** is the key result: the gap $\Delta K_{0.99} \propto N^{1.04}$ diverges — grounded in Hurwitz 1891, Steinhaus-Sos 1957, Weyl 1916, Erdos-Turan 1948. This is a **number-theoretic theorem**, not an empirical observation.
+**Theorem 8** is the key result: the gap $\Delta K_{0.99} \propto N^{1.04}$ diverges — grounded in Hurwitz (1891), Steinhaus–Sós (1957), Weyl (1916), Erdős–Turán (1948). This is a **number-theoretic theorem**, not an empirical observation.
 
 Full proofs: [docs/THEOREMS_RFT_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Claims inventory: [docs/MATHEMATICAL_CLAIMS_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md)
 
