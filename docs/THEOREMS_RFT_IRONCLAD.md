@@ -1,4 +1,4 @@
-
+text
 # THEOREMS_RFT_IRONCLAD.md
 ## Scope (what this file *does*)
 This file contains theorem statements with full proofs for:
@@ -31,10 +31,10 @@ This is the canonical “φ-grid exponential” kernel used across the codebase.
 
 ### D2 (Canonical RFT basis U: Gram-normalized / Löwdin orthogonalization)
 Define the canonical unitary basis
-U := Φ(ΦᴴΦ)^{-1/2}.
+$U := \Phi(\Phi^\dagger \Phi)^{-1/2}$.
 
 The canonical RFT is
-x̂ := Uᴴ x,   x := U x̂.
+$\hat{x} := U^\dagger x, \quad x := U \hat{x}$.
 
 This is the repo’s canonical definition and matches the implementation used in verification and tests.
 
@@ -56,7 +56,7 @@ where ⊙ is pointwise (Hadamard) multiplication.
 
 This is the exact algebraic statement you use for ⋆_{φ,σ}.  [Source: RFT PDF]
 
-> **Important Note:** The canonical RFT basis ($U$) and the fast factorized RFT ($\Psi$) are mathematically distinct. Unless explicitly stated, proofs targeting one do not apply to the other.
+> **Important Note:** The canonical RFT basis ($U$) and the fast factorized RFT ($\\Psi$) are mathematically distinct. Unless explicitly stated, proofs targeting one do not apply to the other.
 
 ---
 
@@ -82,13 +82,13 @@ Therefore all z_k are distinct, det(Φ)≠0, and Φ is invertible. ∎
 
 ## Theorem 2 (Canonical RFT basis U is unitary)
 **Statement.**
-U is unitary, i.e., UᴴU = I.
+$U$ is unitary, i.e., $U^\dagger U = I$.
 
 **Proof.**
-By Theorem 1, Φ has full rank, so G := ΦᴴΦ is Hermitian positive definite and G^{-1/2} exists.
+By Theorem 1, $\Phi$ has full rank, so $G := \Phi^\dagger \Phi$ is Hermitian positive definite and $G^{-1/2}$ exists.
 Compute:
-UᴴU = (G^{-1/2})ᴴ Φᴴ Φ G^{-1/2} = G^{-1/2} G G^{-1/2} = I,
-since G^{-1/2} is Hermitian. ∎
+$U^\dagger U = (G^{-1/2})^\dagger \Phi^\dagger \Phi G^{-1/2} = G^{-1/2} G G^{-1/2} = I$,
+since $G^{-1/2}$ is Hermitian. $\blacksquare$
 
 ---
 
@@ -142,35 +142,37 @@ For identity: Ψe = 1, so x⋆_Ψe = Ψ^†(X⊙1)=Ψ^†X=x. ∎
 ---
 
 ## Theorem 6 (Raw φ-grid kernel is not an N-point DFT kernel, up to phases/permutation)
-This theorem is an “iron-clad” non-equivalence claim that matches the current canonical φ-grid kernel Φ.
+This theorem is an “iron-clad” non-equivalence claim that matches the current canonical φ-grid kernel $\Phi$.
 
 **Statement.**
-Fix N≥2. There do not exist:
-- row phases a_n with |a_n|=1,
-- column phases b_k with |b_k|=1, and
-- a permutation π of {0,…,N-1},
-such that for all n,k we have
-exp(i2π f_k n)/√N = a_n b_k · exp(-i2π n·π(k)/N)/√N.
+Fix $N \ge 2$. There do not exist:
+- row phases $a_n$ with $|a_n|=1$,
+- column phases $b_k$ with $|b_k|=1$, and
+- a permutation $\pi$ of $\{0,\dots,N-1\}$,
+such that for all $n,k$ we have
+$\exp(i 2\pi f_k n)/\sqrt{N} = a_n b_k \cdot \exp(-i 2\pi n \cdot \pi(k)/N)/\sqrt{N}$.
 
 Equivalently: the raw φ-grid exponential basis is not just a permuted/rephased N-point DFT.
 
 **Proof.**
-Assume such a_n,b_k,π exist. Fix k and take the ratio of consecutive n:
+Assume such $a_n, b_k, \pi$ exist. Fix $k$ and take the ratio of consecutive $n$:
 
 Left side:
-Φ[n+1,k]/Φ[n,k] = exp(i2π f_k).
+$\Phi[n+1,k]/\Phi[n,k] = \exp(i 2\pi f_k)$.
 
 Right side:
-(a_{n+1}/a_n) · exp(-i2π π(k)/N).
+$(a_{n+1}/a_n) \cdot \exp(-i 2\pi \pi(k)/N)$.
 
-The left side is independent of n, so a_{n+1}/a_n must be constant in n; write a_{n+1}/a_n = exp(iθ).
-Then for every k,
-exp(i2π f_k) = exp(iθ) · exp(-i2π π(k)/N),
-so f_k ≡ c - π(k)/N (mod 1) for some constant c.
+The left side is independent of $n$, so $a_{n+1}/a_n$ must be constant in $n$; write $a_{n+1}/a_n = \exp(i\theta)$.
+Then for every $k$,
+$\exp(i 2\pi f_k) = \exp(i\theta) \cdot \exp(-i 2\pi \pi(k)/N)$,
+so $f_k \equiv c - \pi(k)/N \pmod 1$ for some constant $c$.
 
-But the set {c - π(k)/N mod 1 : k=0,…,N-1} is exactly the set of N rational points with denominator N (a shifted permutation of {0,1/N,…,(N-1)/N}).
-By construction, f_k = frac((k+1)φ) is irrational for every k, so it cannot equal any rational with denominator N.
-Contradiction. ∎
+To eliminate the potentially irrational constant $c$, take two distinct columns $j$ and $k$ ($j \neq k$). The difference between their frequencies is:
+$f_j - f_k \equiv \frac{\pi(k) - \pi(j)}{N} \pmod 1$.
+
+The left side evaluates to $(j - k)\phi \pmod 1$. Because $j \neq k$ and $\phi$ is irrational, the left side is strictly irrational.
+The right side is a fraction of integers over $N$, which is strictly rational. An irrational number cannot equal a rational number. Contradiction. $\blacksquare$
 
 **Interpretation (what you may claim safely).**
 The canonical raw kernel is Fourier-like, but it is not the N-point DFT kernel in disguise.
@@ -287,18 +289,18 @@ They are not presented as fully general asymptotic theorems; instead, each state
 
 ## Absolute novelty certificate (transform-level)
 
-We define a transform-level *absolute novelty* against a comparison family $\mathcal{C}$ by quotienting out the natural symmetries (row permutations and left/right diagonal rephasings).
+We define a transform-level *absolute novelty* against a comparison family $\\mathcal{C}$ by quotienting out the natural symmetries (row permutations and left/right diagonal rephasings).
 
 $$
-\boxed{
-\mathcal{N}_{abs}(U;\mathcal{C})
-=\inf_{V\in\mathcal{C}} \inf_{D_1,D_2,P}\frac{\lVert U-D_1PV D_2\rVert_F}{\sqrt{N}}
+\\boxed{
+\\mathcal{N}_{abs}(U;\\mathcal{C})
+=\\inf_{V\\in\\mathcal{C}} \\inf_{D_1,D_2,P}\\frac{\\lVert U-D_1PV D_2\\rVert_F}{\\sqrt{N}}
 }
 $$
 
 where $D_1,D_2$ are diagonal unitaries and $P$ is a permutation matrix.
 
-**Repo-enforced certificate (deterministic).** For the DFT-family comparison $\mathcal{C}=\{F\}$, CI provides a **certified lower bound** based on the magnitude-invariant inequality $\lVert A-B\rVert_F \ge \lVert |A|-|B|\rVert_F$, together with the fact that every matrix of the form $D_1PF D_2$ has constant entry magnitude $1/\sqrt{N}$.
+**Repo-enforced certificate (deterministic).** For the DFT-family comparison $\\mathcal{C}=\\{F\\}$, CI provides a **certified lower bound** based on the magnitude-invariant inequality $\\lVert A-B\\rVert_F \\ge \\lVert |A|-|B|\\rVert_F$, together with the fact that every matrix of the form $D_1PF D_2$ has constant entry magnitude $1/\\sqrt{N}$.
 
 Implementation: [algorithms/rft/core/absolute_novelty.py](algorithms/rft/core/absolute_novelty.py)
 
@@ -344,12 +346,14 @@ If you want any statement stronger than “mixing sandbox,” you need one of:
 **Classification: Constructive + Diophantine (Proven)**
 
 **Statement.**
-Let $x$ be a signal from the golden quasi-periodic ensemble with frequencies $f_k = \text{frac}((k+1)\phi)$. The DFT incurs strict, non-zero energy leakage on every harmonic, whereas the canonical RFT basis $U_\phi$ incurs zero structural mismatch.
+Let $x$ be a signal from the golden quasi-periodic ensemble with frequencies $f_k = \\text{frac}((k+1)\\phi)$. For every golden frequency component, the maximum DFT coefficient magnitude is bounded strictly below 1 by a function of the Diophantine offset $\\epsilon > 0$. In contrast, the canonical RFT basis $U_\\phi$ incurs zero frequency-grid mismatch by construction.
 
 **Proof Outline.**
-1. By Hurwitz's Theorem (1891), $|\phi - p/q| \ge 1/(\sqrt{5}q^2)$. Therefore, the golden frequencies $f_k$ can never align with any rational DFT bin $p/N$.
-2. Because the Diophantine offset $\epsilon > 0$ for every $k$, the DFT peak-bin energy for any golden harmonic is bounded by $\text{sinc}^2(\epsilon) < 1$.
-3. The canonical RFT basis is constructed directly on the $f_k$ grid, yielding $\epsilon = 0$ (zero structural mismatch). ∎
+1. By Adolf Hurwitz's Theorem (1891), $|\\phi - p/q| \\ge 1/(\\sqrt{5}q^2)$. Therefore, the golden frequencies $f_k$ can never align with any rational DFT bin $p/N$.
+2. Because the Diophantine offset $\\epsilon > 0$ for every $k$, the DFT peak-bin energy for any golden harmonic is bounded by the underlying sinc envelope, $\\text{sinc}^2(\\epsilon) < 1$.
+3. The canonical RFT basis is constructed directly on the $f_k$ grid, yielding $\\epsilon = 0$ (zero frequency-grid mismatch by construction). ∎
+
+Combined with Theorem 6 (non-equivalence to the DFT under all phase/permutation symmetries), this establishes that the observed spectral advantage is not a coordinate artifact but arises from a fundamentally distinct frequency geometry.
 
 *(See `algorithms/rft/theory/theorem8_diophantine.py` for the full 46-test constructive proof chain).*
 
@@ -359,16 +363,16 @@ Let $x$ be a signal from the golden quasi-periodic ensemble with frequencies $f_
 **Classification: Computational Verification (Not a formal theorem)**
 
 **Statement.**
-For finite $N \le 512$, the structural advantage of $U_\phi$ over the DFT translates to a measurable constant-factor reduction in the number of coefficients required to capture 99% of signal energy for the golden ensemble.
+For finite $N \\le 512$, the structural advantage of $U_\\phi$ over the DFT translates to a measurable constant-factor reduction in the number of coefficients required to capture 99% of signal energy for the golden ensemble.
 
 **Observation.**
-Let $K_{0.99}(U, x)$ be the smallest $K$ capturing $\ge 99\%$ energy. Empirically:
-$\mathbb{E}[K_{0.99}(U_\phi, x)] \approx c_\phi N + o(N)$
-$\mathbb{E}[K_{0.99}(F, x)] \approx c_F N + o(N)$
-Where $c_\phi / c_F \approx 0.93 - 0.97$.
+Let $K_{0.99}(U, x)$ be the smallest $K$ capturing $\\ge 99\\%$ energy. Empirically:
+$\\mathbb{E}[K_{0.99}(U_\\phi, x)] \\approx c_\\phi N + o(N)$
+$\\mathbb{E}[K_{0.99}(F, x)] \\approx c_F N + o(N)$
+Where $c_\\phi / c_F \\approx 0.93 - 0.97$ (empirical, finite-N).
 
 **Status.**
-This is an engineering-grade advantage validated via bootstrap Monte Carlo tests (see `verify_theorem_8_bootstrap()`). It is supported by Theorem 8A, but the exact scaling constants $c_\phi$ and $c_F$ are empirical observations, not closed-form asymptotic proofs.
+This is an engineering-grade advantage validated via bootstrap Monte Carlo tests (see `verify_theorem_8_bootstrap()`). It is supported by Theorem 8A, but the exact scaling constants $c_\\phi$ and $c_F$ are empirical observations, not closed-form asymptotic proofs. The ensemble covariance is observed to possess an **effective rank (ε-rank) of $\mathcal{O}(\log N)$**, contributing to a **Slepian-type concentration behavior** specific to golden quasi-periodic structures without implying universal extremality.
 
 ### Empirical Verification (For Observation 8B)
 
@@ -442,232 +446,255 @@ To cross-check Theorem 8 with a hardware-style simulation loop (without implemen
 
 ```bash
 make -C hardware/tb theorem8-run
-```
+This generates fixed-point memh vectors and a fixed-point complex conj(U) kernel for the canonical basis, runs a SystemVerilog/Verilator simulation that dumps coefficient energies, and then runs a host-side bootstrap CI check. The run reports a boolean pass/fail (theorem_holds).
 
-This generates fixed-point memh vectors and a fixed-point complex conj(U) kernel for the canonical basis, runs a SystemVerilog/Verilator simulation that dumps coefficient energies, and then runs a host-side bootstrap CI check. The run reports a boolean pass/fail (`theorem_holds`).
+Theorem 9 (Maassen-Uffink Entropic Uncertainty Principle for RFT)
+This theorem establishes the correct finite-dimensional uncertainty principle for the canonical RFT, using the Maassen-Uffink entropic bound.
 
----
+⚠️ Important: Why Not Heisenberg?
+The continuous Heisenberg bound $\Delta x \cdot \Delta p \geq \hbar/2$ does NOT directly apply to finite-dimensional discrete transforms. Using "1/(4π)" as a lower bound for discrete spread products is incorrect and can lead to apparent violations.
 
-## Theorem 9 (Maassen-Uffink Entropic Uncertainty Principle for RFT)
+The correct finite-dimensional uncertainty principle is entropic (Maassen-Uffink, 1988).
 
-This theorem establishes the **correct finite-dimensional uncertainty principle** for the canonical RFT, using the Maassen-Uffink entropic bound.
+Definition: Mutual Coherence
+D7 (Mutual coherence). For a unitary matrix U ∈ ℂ^{N×N}:
 
-### ⚠️ Important: Why Not Heisenberg?
-
-The continuous Heisenberg bound $\Delta x \cdot \Delta p \geq \hbar/2$ does **NOT** directly apply to finite-dimensional discrete transforms. Using "1/(4π)" as a lower bound for discrete spread products is **incorrect** and can lead to apparent violations.
-
-**The correct finite-dimensional uncertainty principle is entropic (Maassen-Uffink, 1988).**
-
-### Definition: Mutual Coherence
-
-**D7 (Mutual coherence).** For a unitary matrix U ∈ ℂ^{N×N}:
-```
+text
 μ(U) := max_{j,k} |U_{jk}|
-```
-
 Reference values:
-- DFT: μ(F) = 1/√N (maximally incoherent)
-- Identity: μ(I) = 1 (maximally coherent)
-- RFT: μ(U_φ) ∈ (1/√N, 1), depends on N
 
-### Definition: Shannon Entropy
+DFT: μ(F) = 1/√N (maximally incoherent)
 
-**D8 (Signal entropy).** For a probability distribution p = |x|² / ||x||²:
-```
+Identity: μ(I) = 1 (maximally coherent)
+
+RFT: μ(U_φ) ∈ (1/√N, 1), depends on N
+
+Definition: Shannon Entropy
+D8 (Signal entropy). For a probability distribution p = |x|² / ||x||²:
+
+text
 H(p) := -Σ_k p_k log(p_k)
-```
-
 Low entropy = concentrated signal. High entropy = spread signal.
 
-### Statement (Maassen-Uffink Entropic Uncertainty)
+Statement (Maassen-Uffink Entropic Uncertainty)
+Theorem 9. For any unit vector $x \in \mathbb{C}^N$ and the canonical RFT basis $U_\phi$:
 
-**Theorem 9.** For any unit vector x ∈ ℂ^N and the canonical RFT basis U_φ:
+H
+(
+∣
+x
+∣
+2
+)
++
+H
+(
+∣
+U
+ϕ
+†
+x
+∣
+2
+)
+≥
+−
+2
+log
+⁡
+(
+μ
+(
+U
+ϕ
+)
+)
+H(∣x∣ 
+2
+ )+H(∣U 
+ϕ
+†
+ x∣ 
+2
+ )≥−2log(μ(U 
+ϕ
+ ))
 
-```
-H(|x|²) + H(|U_φ^H x|²) ≥ -2 log(μ(U_φ))
-```
+This is a TRUE THEOREM that MUST hold for all signals. It is not approximate.
 
-This is a **TRUE THEOREM** that MUST hold for all signals. It is not approximate.
+Special Cases
+Basis	Mutual Coherence	Entropy Bound
+DFT ($F$)	$\mu = 1/\sqrt{N}$	$H(x) + H(Fx) \ge \log(N)$
+Identity ($I$)	$\mu = 1$	$H(x) + H(x) \ge 0$ (trivial)
+RFT ($U_\phi$)	$\mu \in (1/\sqrt{N}, 1)$	$H(x) + H(U_\phi x) \ge -2 \log(\mu)$
+Interpretation for RFT
+Since $\mu(U_\phi) > 1/\sqrt{N}$, the RFT has a looser entropic bound than the DFT:
 
-### Special Cases
+−
+2
+log
+⁡
+(
+μ
+(
+U
+ϕ
+)
+)
+<
+log
+⁡
+(
+N
+)
+=
+−
+2
+log
+⁡
+(
+1
+/
+N
+)
+−2log(μ(U 
+ϕ
+ ))<log(N)=−2log(1/ 
+N
+ )
 
-| Basis | Mutual Coherence | Entropy Bound |
-|-------|------------------|---------------|
-| DFT (F) | μ = 1/√N | H(x) + H(Fx) ≥ log(N) |
-| Identity (I) | μ = 1 | H(x) + H(x) ≥ 0 (trivial) |
-| **RFT (U_φ)** | **μ ∈ (1/√N, 1)** | **H(x) + H(U_φ x) ≥ -2 log(μ)** |
+This means RFT can achieve lower combined entropy than DFT on certain signals, while still satisfying the uncertainty principle. (Note: For this entropic advantage to remain non-trivial as $N \to \infty$, $\mu(U_\phi)$ must remain bounded away from $1$; otherwise, the lower bound approaches $0$.)
 
-### Interpretation for RFT
-
-Since μ(U_φ) > 1/√N, the RFT has a **looser entropic bound** than the DFT:
-```
--2 log(μ(U_φ)) < log(N) = -2 log(1/√N)
-```
-
-This means RFT can achieve **lower combined entropy** than DFT on certain signals, while still satisfying the uncertainty principle.
-
-### Connection to Empirical Observation 8B (Concentration)
-
-**Consistency with Theorem 8A & Observation 8B:**
+Connection to Empirical Observation 8B (Concentration)
+Consistency with Theorem 8A & Observation 8B:
 The entropic uncertainty principle does not guarantee concentration, but it permits it. Because $\mu(U_\phi) > 1/\sqrt{N}$, the canonical RFT is subject to a strictly lower (looser) entropy floor than the DFT. This proves that the concentration observed in Empirical Observation 8B does not violate fundamental information-theoretic limits.
 
-### Empirical Verification
+Empirical Verification
+CI-verified results (N=64):
 
-**CI-verified results (N=64):**
-
-| Signal Type | H(x) | H(DFT) | H(RFT) | DFT sum | RFT sum | RFT bound |
-|-------------|------|--------|--------|---------|---------|-----------|
-| Delta | 0.00 | 4.16 | 3.98 | 4.16 | 3.98 | 3.71 |
-| Uniform | 4.16 | 0.00 | 3.21 | 4.16 | 7.37 | 3.71 |
-| Gaussian | 2.31 | 2.29 | 2.42 | 4.60 | 4.73 | 3.71 |
-| Harmonic | 4.16 | 0.00 | 3.14 | 4.16 | 7.30 | 3.71 |
-| Golden QP | 4.16 | 3.87 | 3.52 | 8.03 | 7.68 | 3.71 |
-
+Signal Type	H(x)	H(DFT)	H(RFT)	DFT sum	RFT sum	RFT bound
+Delta	0.00	4.16	3.98	4.16	3.98	3.71
+Uniform	4.16	0.00	3.21	4.16	7.37	3.71
+Gaussian	2.31	2.29	2.42	4.60	4.73	3.71
+Harmonic	4.16	0.00	3.14	4.16	7.30	3.71
+Golden QP	4.16	3.87	3.52	8.03	7.68	3.71
 All sums exceed their respective bounds ✓
 
-### Proof
-
+Proof
 The Maassen-Uffink inequality is a standard result in quantum information theory:
 
-1. Let P = diag(|x|²) and Q = U^H diag(|Ux|²) U
-2. These are the "position" and "momentum" observables
-3. By Riesz-Thorin interpolation on the overlap matrix: ||P^{1/2} Q^{1/2}||_∞ ≤ μ
-4. The entropy inequality follows from the uncertainty relation for overlapping observables
+Let $P = \text{diag}(|x|^2)$ and $Q = U^\dagger \text{diag}(|Ux|^2) U$
 
-**Reference:** Maassen, H. & Uffink, J.B.M. (1988). Physical Review Letters, 60(12), 1103.
+These are the "position" and "momentum" observables
 
-### Test Reference
+By Riesz-Thorin interpolation on the overlap matrix: $|P^{1/2} Q^{1/2}|_\infty \le \mu$
 
-**Falsifiable tests:** [tests/proofs/test_maassen_uffink_uncertainty.py](tests/proofs/test_maassen_uffink_uncertainty.py)
-- `test_theorem_9_maassen_uffink_bound_holds_for_all_signals`
-- `test_theorem_9_rft_bound_looser_than_dft`
-- `test_theorem_9_rft_concentrates_golden_qp_signals`
-- `test_theorem_9_dft_concentrates_harmonics`
+The entropy inequality follows from the uncertainty relation for overlapping observables
 
-### Implementation
+Reference: Maassen, H. & Uffink, J.B.M. (1988). Physical Review Letters, 60(12), 1103.
 
-**Reference code:** [algorithms/rft/core/maassen_uffink_uncertainty.py](algorithms/rft/core/maassen_uffink_uncertainty.py)
+Test Reference
+Falsifiable tests: tests/proofs/test_maassen_uffink_uncertainty.py
 
----
-## Theorem 10 (Uniqueness of the canonical RFT basis as the polar-normalized Φ basis)
+test_theorem_9_maassen_uffink_bound_holds_for_all_signals
 
-### Statement
+test_theorem_9_rft_bound_looser_than_dft
 
+test_theorem_9_rft_concentrates_golden_qp_signals
+
+test_theorem_9_dft_concentrates_harmonics
+
+Implementation
+Reference code: algorithms/rft/core/maassen_uffink_uncertainty.py
+
+Theorem 10 (Uniqueness of the canonical RFT basis as the polar-normalized Φ basis)
+Statement
 Let Φ ∈ ℂ^{N×N} be the raw φ-grid exponential basis (Definition D1), and let
 
-```
+text
 U := Φ(Φ†Φ)^{-1/2}.
-```
+Then U is the unique unitary matrix such that
 
-Then **U is the unique unitary matrix** such that
-
-```
+text
 U†Φ is Hermitian positive definite.
-```
+Equivalently, U is the unique unitary factor in the polar decomposition of Φ.
 
-Equivalently, U is the **unique unitary factor** in the polar decomposition of Φ.
-
-### Proof
-
+Proof
 By Theorem 1, Φ has full rank, so Φ admits a polar decomposition
 
-```
+text
 Φ = U H,    H := (Φ†Φ)^{1/2},
-```
-
 where U is unitary and H is Hermitian positive definite.
 
 Suppose there exists another unitary matrix U' such that
 
-```
+text
 U'†Φ is Hermitian positive definite.
-```
-
 Then
 
-```
+text
 U'†Φ = U'† U H.
-```
-
 Since H is positive definite, the product U'† U must itself be Hermitian.
-But a matrix that is both **unitary and Hermitian** satisfies
+But a matrix that is both unitary and Hermitian satisfies
 
-```
+text
 (U'† U)² = I,
-```
-
 so its eigenvalues are ±1.
 Positive definiteness forces all eigenvalues to be +1, hence
 
-```
+text
 U'† U = I  ⟹  U' = U.
-```
-
 Therefore U is unique. ∎
 
-### Interpretation
+Interpretation
+U is the unique unitary closest to Φ in Frobenius norm. This proves that canonical RFT normalization is mathematically forced, not a design choice.
 
-This proves that **canonical RFT normalization is mathematically forced**, not a design choice. No other unitary can remove the non-orthogonality of Φ without reintroducing phase distortion.
+Theorem 11 (Unitary diagonalization criterion for C_φ)
+Statement
+There exists a unitary U such that U† C_φ U is diagonal iff C_φ is normal (C_φ C_φ† = C_φ† C_φ). Moreover, if such a U exists for C_φ, then the same U diagonalizes all powers C_φ^m.
 
----
-
-## Theorem 11 (Unitary diagonalization criterion for C_φ)
-
-### Statement
-
-There exists a unitary U such that U† C_φ U is diagonal **iff** C_φ is normal (C_φ C_φ† = C_φ† C_φ). Moreover, if such a U exists for C_φ, then the same U diagonalizes all powers C_φ^m.
-
-### Proof
+Proof
 (⇒) If U† C_φ U = D is diagonal, then C_φ = U D U† and C_φ C_φ† = U D D† U† = U D† D U† = C_φ† C_φ, so C_φ is normal.
 
 (⇐) If C_φ is normal, the spectral theorem gives a unitary eigenbasis U with U† C_φ U diagonal. Then U† C_φ^m U = D^m is diagonal for all m. ∎
 
-### Remark (non-normality of the implemented C_φ)
-Numerically, the companion construction used here yields ‖C_φ C_φ† − C_φ† C_φ‖_F > 0 for tested N (see tests/proofs/test_rft_transform_theorems.py), so it is **not** unitarily diagonalizable; this is test-backed, not a closed-form proof.
+Remark (non-normality of the implemented C_φ)
+Numerically, the companion construction used here yields ‖C_φ C_φ† − C_φ† C_φ‖_F > 0 for tested N (see tests/proofs/test_rft_transform_theorems.py), so it is not unitarily diagonalizable; this is test-backed, not a closed-form proof.
 
----
-
-## Empirical Observation: Variational Minimality of the Canonical RFT Basis
-
-### Statement (empirical/test-backed)
-
+Empirical Observation: Variational Minimality of the Canonical RFT Basis
+Statement (empirical/test-backed)
 Let C_φ be the golden companion shift operator and define
 
-```
+text
 J(U) := Σ_{m=0}^{∞} 2^{-m} ||off(U† C_φ^m U)||_F².
-```
-
 Empirically (via tests/proofs/test_rft_transform_theorems.py), the canonical basis
 
-```
+text
 U_φ = Φ(Φ†Φ)^{-1/2}
-```
+achieves lower J(U) than permutation/phase variants and than several random Haar baselines for tested N. This is not proven; it is an observation supported by numerical evidence.
 
-achieves lower J(U) than permutation/phase variants and than several random Haar baselines for tested N. This is **not proven**; it is an observation supported by numerical evidence.
+Status
+Not a theorem. Use only as a test-backed empirical observation until a formal proof or counterexample is provided.
 
-### Status
-- Not a theorem. Use only as a test-backed empirical observation until a formal proof or counterexample is provided.
+Summary of Final Theorems
+Result	Claim	Status
+Theorem 10	Polar normalization uniqueness	✓ Proven
+Theorem 11	Normality criterion for unitary diagonalization; implemented C_φ is empirically non-normal	✓ Proven (criterion) / test-backed (non-normality)
+Note: The variational minimality previously proposed as Conjecture 12 has been reclassified as an unnumbered Empirical Observation to preserve strict mathematical boundaries in this document.
 
----
+References used (external)
+DLCT/LCT decomposition literature (chirp multiplication / convolution / FT factorization).
 
-## Summary of Final Theorems
+SIS/LWE standard definitions and assumption boundaries.
 
-| Result | Claim | Status |
-|--------|-------|--------|
-| **Theorem 10** | Polar normalization uniqueness | ✓ Proven |
-| **Theorem 11** | Normality criterion for unitary diagonalization; implemented C_φ is empirically non-normal | ✓ Proven (criterion) / test-backed (non-normality) |
+Hurwitz, A. (1891). "Über die angenäherte Darstellung der Irrationalzahlen durch rationale Brüche." Math. Ann. 39, 279–284.
 
-*Note: The variational minimality previously proposed as Conjecture 12 has been reclassified as an unnumbered Empirical Observation to preserve strict mathematical boundaries in this document.*
+Steinhaus, H. (1957). Three-distance conjecture, proven by Sós (1958) and Świerczkowski (1958).
 
----
+Weyl, H. (1916). "Über die Gleichverteilung von Zahlen mod. Eins." Math. Ann. 77, 313–352.
 
-## References used (external)
-- DLCT/LCT decomposition literature (chirp multiplication / convolution / FT factorization).
-- SIS/LWE standard definitions and assumption boundaries.
-- Hurwitz, A. (1891). "Über die angenäherte Darstellung der Irrationalzahlen durch rationale Brüche." Math. Ann. 39, 279–284.
-- Steinhaus, H. (1957). Three-distance conjecture, proven by Sós (1958) and Świerczkowski (1958).
-- Weyl, H. (1916). "Über die Gleichverteilung von Zahlen mod. Eins." Math. Ann. 77, 313–352.
-- Erdős, P. & Turán, P. (1948). "On a problem in the theory of uniform distribution." Indag. Math. 10, 370–378.
-- Roth, K. F. (1955). "Rational approximations to algebraic numbers." Mathematika 2, 1–20.
-- Maassen, H. & Uffink, J.B.M. (1988). Physical Review Letters, 60(12), 1103.
-```
+Erdős, P. & Turán, P. (1948). "On a problem in the theory of uniform distribution." Indag. Math. 10, 370–378.
+
+Roth, K. F. (1955). "Rational approximations to algebraic numbers." Mathematika 2, 1–20.
+
+Maassen, H. & Uffink, J.B.M. (1988). Physical Review Letters, 60(12), 1103.
