@@ -1,4 +1,4 @@
-text
+
 # THEOREMS_RFT_IRONCLAD.md
 ## Scope (what this file *does*)
 This file contains theorem statements with full proofs for:
