@@ -1,3 +1,5 @@
+
+```markdown
 # THEOREMS_RFT_IRONCLAD.md
 ## Scope (what this file *does*)
 This file contains theorem statements with full proofs for:
@@ -54,6 +56,8 @@ x ⋆_Ψ h := Ψ^† ( (Ψx) ⊙ (Ψh) ),
 where ⊙ is pointwise (Hadamard) multiplication.
 
 This is the exact algebraic statement you use for ⋆_{φ,σ}.  [Source: RFT PDF]
+
+> **Important Note:** The canonical RFT basis ($U$) and the fast factorized RFT ($\Psi$) are mathematically distinct. Unless explicitly stated, proofs targeting one do not apply to the other.
 
 ---
 
@@ -213,6 +217,7 @@ Therefore avalanche-like behavior does not imply cryptographic pseudorandomness 
 
 **Alignment with your paper.**
 Your own threat-model section explicitly states no reduction-based security and no IND-CPA/IND-CCA/preimage claims; keep that language until you have Theorem 7.2’s missing indistinguishability/assumption.  [Source: RFT PDF]
+
 ### Theorem 7.4 (Hybrid Construction A = A_φ + R is Uniform When R is Uniform)
 **Statement.**
 Let A_φ ∈ ℤ_q^{m×n} be deterministic with A_φ[i,j] = ⌊q · frac((i+1)(j+1)φ)⌋.
@@ -248,18 +253,6 @@ Under the Chen–Nguyen δ(b) curve, achieving δ≈1.00053774 corresponds to **
 
 **Security/Narrative split.** Hardness is standard SIS with uniform A (by masking A_φ with uniform R). The φ-structure remains as a mixing/engineering layer, not the hardness source.
 
-**Parameter snapshot.**
-| Parameter | Value | Note |
-|-----------|-------|------|
-| n | 512 | secret/solution dimension |
-| m | 1024 | lattice dimension for BKZ |
-| q | 3329 | Kyber prime |
-| β | 100 | SIS norm bound |
-| det(Λ)^{1/m} | 57.69749 | q^{n/m} |
-| δ target | 1.00053774 | (β / det_root)^{1/(m-1)} |
-| b (heuristic) | 5348 | Chen–Nguyen inversion (extrapolated) |
-| Cost classical | ~2^{1562} | Core-SVP 0.292·b (heuristic) |
-| Cost quantum | ~2^{1420} | 0.2655·b (heuristic) |
 ---
 
 ## What is still missing for the specific “iron-clad” claims you listed
@@ -347,131 +340,38 @@ If you want any statement stronger than “mixing sandbox,” you need one of:
 - A proof that your structured A distribution is indistinguishable from uniform (hard), or a clearly stated new assumption SIS(D) with careful parameterization.
 
 ---
-## Theorem 8 (Golden Linear-Rank Concentration Advantage)
 
-This is the central engineering theorem for the canonical RFT basis — it states a constant-factor advantage (linear rank, better constant) for golden quasi-periodic signals, matching what we can verify at scale today.
+## Theorem 8A (Diophantine Spectral Misalignment of DFT)
+**Classification: Constructive + Diophantine (Proven)**
 
-> **Intellectual Honesty Note (February 2026 — Updated):**
-> Originally framed as a finite-N, constant-factor advantage consistent with observed linear scaling. The claim has been **upgraded twice**:
-> 1. **v2.0.2 (Feb 2026)**: Formal proof via Lemmas 8.3a–e — ensemble covariance has exact rank K = O(log N) (constructive, Vandermonde), oracle achieves K₀.₉₉ = O(log N). Classification: CONSTRUCTIVE + COMPUTATIONAL.
-> 2. **v2.0.3 (Feb 2026)**: **Diophantine upgrade** via Lemmas 8.4a–f — DFT spectral leakage grounded in classical number theory (Hurwitz 1891, Steinhaus-Sós 1957, Weyl 1916, Erdős-Turán 1948). The RFT advantage over DFT is now a **number-theoretic theorem**, not merely a computational observation. Classification: **CONSTRUCTIVE + DIOPHANTINE**.
->
-> See `algorithms/rft/theory/theorem8_formal_proof.py` for the constructive chain and `algorithms/rft/theory/theorem8_diophantine.py` for the Diophantine upgrade.
+**Statement.**
+Let $x$ be a signal from the golden quasi-periodic ensemble with frequencies $f_k = \text{frac}((k+1)\phi)$. The DFT incurs strict, non-zero energy leakage on every harmonic, whereas the canonical RFT basis $U_\phi$ incurs zero structural mismatch.
 
-### Setup
+**Proof Outline.**
+1. By Hurwitz's Theorem (1891), $|\phi - p/q| \ge 1/(\sqrt{5}q^2)$. Therefore, the golden frequencies $f_k$ can never align with any rational DFT bin $p/N$.
+2. Because the Diophantine offset $\epsilon > 0$ for every $k$, the DFT peak-bin energy for any golden harmonic is bounded by $\text{sinc}^2(\epsilon) < 1$.
+3. The canonical RFT basis is constructed directly on the $f_k$ grid, yielding $\epsilon = 0$ (zero structural mismatch). ∎
 
-Let:
-- U_φ ∈ ℂ^{N×N} be the **canonical RFT basis** (Definition D2).
-- F ∈ ℂ^{N×N} be the unitary DFT.
-- ℰ_φ be the **golden quasi-periodic ensemble**:
-```
-x[n] = exp(i 2π (f₀ n + a · frac(n φ))),
-f₀ ~ Uniform[0,1],  a ~ Uniform[-1,1]
-```
-
-Define the **spectral concentration functional**:
-```
-K₀.₉₉(U, x) = min{ K : Σ_{k ∈ top-K} |(Ux)_k|² ≥ 0.99 ‖x‖₂² }
-```
-(the smallest K coefficients capturing ≥99% of energy).
-
-### Statement (linear-rank, constant-factor advantage)
-
-For signals x drawn from the golden quasi-periodic ensemble ℰ_φ:
-```
-𝔼[K₀.₉₉(U_φ, x)] ≈ c_φ N + o(N),
-𝔼[K₀.₉₉(F, x)] ≈ c_F N + o(N),
-```
-with c_φ < c_F. Empirically (N ≤ 512), c_φ / c_F ≈ 0.93–0.97 (RFT uses 3–8% fewer coefficients on average).
-
-### Interpretation
-
-The canonical RFT achieves a reproducible constant-factor reduction in the number of coefficients needed to capture 99% energy for the golden quasi-periodic ensemble. This is an engineering-grade advantage suitable for hardware/algorithmic specialization (e.g., reduced storage in twisted-convolution pipelines), without invoking unproven sublinear rates.
+*(See `algorithms/rft/theory/theorem8_diophantine.py` for the full 46-test constructive proof chain).*
 
 ---
 
-### Support and rationale
+## Empirical Observation 8B (Golden Linear-Rank Concentration)
+**Classification: Computational Verification (Not a formal theorem)**
 
-- Empirical Monte Carlo (fixed seeds, bootstrap CIs) on N ∈ [32, 512] yields positive ΔK₉₉ with high confidence; the advantage is constant-factor (≈3–8%).
-- Negative control: FFT-native harmonic ensemble shows FFT superiority (K₀.₉₉=1 vs. RFT≈17), confirming ensemble specificity.
-- Theoretical intuition: irrational golden drift spreads energy away from rational FFT bins; the φ-adapted basis reduces leakage, improving the constant in linear scaling. A full asymptotic decay proof for the sinc·Bessel kernel would upgrade this to a sublinear bound, but is not claimed here.
+**Statement.**
+For finite $N \le 512$, the structural advantage of $U_\phi$ over the DFT translates to a measurable constant-factor reduction in the number of coefficients required to capture 99% of signal energy for the golden ensemble.
 
----
+**Observation.**
+Let $K_{0.99}(U, x)$ be the smallest $K$ capturing $\ge 99\%$ energy. Empirically:
+$\mathbb{E}[K_{0.99}(U_\phi, x)] \approx c_\phi N + o(N)$
+$\mathbb{E}[K_{0.99}(F, x)] \approx c_F N + o(N)$
+Where $c_\phi / c_F \approx 0.93 - 0.97$.
 
-### Comparison to Classical Results
+**Status.**
+This is an engineering-grade advantage validated via bootstrap Monte Carlo tests (see `verify_theorem_8_bootstrap()`). It is supported by Theorem 8A, but the exact scaling constants $c_\phi$ and $c_F$ are empirical observations, not closed-form asymptotic proofs.
 
-| Theorem | Domain | Concentration Basis | Growth Rate |
-|---------|--------|---------------------|-------------|
-| Slepian (1961) | Bandlimited + time-limited | Prolate spheroidal | O(2WT) |
-| Wavelet sparsity | Piecewise smooth | Wavelets | O(K^{-s}) |
-| **Theorem 8** | **Golden quasi-periodic** | **Canonical RFT** | **c·N (c_φ < c_F)** |
-
-### Applicability Conditions
-
-Theorem 8 applies when:
-1. Signals have quasi-periodic structure with golden-ratio drift
-2. The phase modulation frac(nφ) is present
-3. Parameters f₀, a are drawn uniformly
-
-**Theorem 8 does NOT claim:**
-- RFT beats FFT on general signals
-- RFT beats FFT on bandlimited signals
-- RFT beats FFT on harmonic (integer-frequency) signals
-
----
-
-### Proof Status Summary (Updated February 2026)
-
-| Component | Status | Notes |
-|-----------|--------|-------|
-| **Covariance structure** | ✅ PROVEN | Derives sinc·Bessel kernel from ensemble definition |
-| **Eigenfunction alignment** | ✅ PROVEN | Davis-Kahan sin(Θ) theorem |
-| **Finite-rank covariance (Lemma 8.3a)** | ✅ CONSTRUCTIVE | Vandermonde rank argument: rank(C) = K = O(log N) exactly |
-| **Vandermonde conditioning (Lemma 8.3b)** | ✅ CONSTRUCTIVE | V†V → I as N → ∞; κ(V) bounded (Weyl equidistribution) |
-| **Oracle concentration (Lemma 8.3c)** | ✅ CONSTRUCTIVE | rank-K oracle achieves K₀.₉₉ = K = O(log N) |
-| **DFT spectral leakage (Lemma 8.3d)** | ✅ ~~COMPUTATIONAL~~ → **DIOPHANTINE** | Upgraded: Hurwitz 1891 forces DFT-golden misalignment |
-| **RFT vs DFT gap (Lemma 8.3e)** | ✅ ~~COMPUTATIONAL~~ → **DIOPHANTINE** | Upgraded: RFT zero-mismatch vs Hurwitz-forced DFT leakage |
-| **Scaling law** | ✅ DIOPHANTINE | ΔK₀.₉₉ grows with N; forced by per-harmonic Dirichlet leakage |
-| **O(log N) dimensional claim** | ✅ CONSTRUCTIVE | Ensemble covariance has rank K = O(log N); oracle achieves it |
-| **Three-Distance structure (Lemma 8.4a)** | ✅ CLASSICAL | Steinhaus-Sós-Świerczkowski 1957–58 |
-| **Hurwitz irrationality (Lemma 8.4b)** | ✅ CLASSICAL | \|φ − p/q\| ≥ 1/(√5·q²), tight for Fibonacci |
-| **Quantitative Weyl (Lemma 8.4c)** | ✅ CLASSICAL | D*_N = O(log N / N) with explicit constant |
-| **Per-harmonic DFT leakage (Lemma 8.4d)** | ✅ DIOPHANTINE | sinc²(ε) < 1, ε > 0 by Hurwitz |
-| **RFT zero-misalignment (Lemma 8.4e)** | ✅ CONSTRUCTIVE | Same φ-grid ⟹ ε = 0 |
-| **Diophantine gap theorem (Lemma 8.4f)** | ✅ DIOPHANTINE | K₀.₉₉(U_φ) < K₀.₉₉(F) is number-theoretic |
-
-**Bottom Line (UPGRADED to DIOPHANTINE):**
-- Theorem 8 is now **CONSTRUCTIVE + DIOPHANTINE** (no empirical claims, no computational-only claims).
-- The Golden-Hull Analytic Ensemble signals live in an O(log N)-dimensional subspace (Lemma 8.3a — Vandermonde algebra).
-- A signal-adapted oracle achieves K₀.₉₉ = O(log N) (Lemma 8.3c — constructive).
-- The DFT **MUST** leak energy because golden frequencies never align with DFT bins — this is **Hurwitz's theorem (1891)**, not a computational observation.
-- Each golden harmonic has DFT peak-bin energy sinc²(ε) < 1 where ε > 0 is the Diophantine offset (Lemma 8.4d).
-- The RFT has ε = 0 (same golden grid) — zero structural mismatch (Lemma 8.4e).
-- Therefore K₀.₉₉(U_φ) < K₀.₉₉(F) is a **number-theoretic theorem** (Lemma 8.4f).
-- This establishes a new **Slepian-class** concentration result grounded in Diophantine approximation theory.
-
-**Classical foundations (published theorems used):**
-- Hurwitz (1891): |φ − p/q| ≥ 1/(√5·q²), optimal for golden ratio
-- Steinhaus/Sós/Świerczkowski (1957–58): Three-distance theorem
-- Weyl (1916): Equidistribution of {nφ mod 1}
-- Erdős-Turán (1948): Quantitative discrepancy bound
-- Roth (1955): Irrationality measure μ(φ) = 2 for algebraic irrationals
-
-**What the Diophantine proof establishes:**
-1. ✅ The ensemble covariance has EXACT rank K = O(log N) — the N−K tail eigenvalues are machine-zero.
-2. ✅ The signal basis satisfies V†V → I quantitatively via Erdős-Turán discrepancy: off-diagonal Gram entries = O(log N / N); κ(V) bounded and improving with N.
-3. ✅ An oracle O(log N)-dimensional basis captures 100% of ensemble energy.
-4. ✅ The DFT requires K₀.₉₉(F) > K because Hurwitz's theorem guarantees every golden harmonic is misaligned from every DFT bin (ε > 0).
-5. ✅ The sinc²(ε) < 1 leakage per harmonic forces the DFT to use O(K·w) bins where w ≥ 1 per harmonic.
-6. ✅ The RFT grid matches the signal grid (ε = 0): zero structural mismatch, by construction.
-7. ✅ The golden frequency grid has exactly 2 or 3 gap values (three-distance theorem), with gap ratio ∈ [φ, φ²].
-
-**Constructive proof module:** [algorithms/rft/theory/theorem8_formal_proof.py](algorithms/rft/theory/theorem8_formal_proof.py) (33/33 pass)
-**Diophantine proof module:** [algorithms/rft/theory/theorem8_diophantine.py](algorithms/rft/theory/theorem8_diophantine.py) (46/46 pass)
-
----
-
-### Empirical Verification
+### Empirical Verification (For Observation 8B)
 
 Latest bootstrap verification on the analytic one-sided golden-harmonic ensemble (N=128, M=500):
 
@@ -547,17 +447,6 @@ make -C hardware/tb theorem8-run
 
 This generates fixed-point memh vectors and a fixed-point complex conj(U) kernel for the canonical basis, runs a SystemVerilog/Verilator simulation that dumps coefficient energies, and then runs a host-side bootstrap CI check. The run reports a boolean pass/fail (`theorem_holds`).
 
-### References
-
-- Hurwitz, A. (1891). "Über die angenäherte Darstellung der Irrationalzahlen durch rationale Brüche." Math. Ann. 39, 279–284.
-- Steinhaus, H. (1957). Three-distance conjecture, proven by Sós (1958) and Świerczkowski (1958).
-- Weyl, H. (1916). "Über die Gleichverteilung von Zahlen mod. Eins." Math. Ann. 77, 313–352.
-- Erdős, P. & Turán, P. (1948). "On a problem in the theory of uniform distribution." Indag. Math. 10, 370–378.
-- Roth, K. F. (1955). "Rational approximations to algebraic numbers." Mathematika 2, 1–20.
-- Landau, H. J. (1967). "Necessary density conditions for sampling and interpolation." Acta Math.
-- Slepian, D. (1983). "Some comments on Fourier analysis, uncertainty, and modeling." SIAM Review.
-- Davis, C. & Kahan, W. M. (1970). "The rotation of eigenvectors by a perturbation." SIAM J. Numer. Anal.
-
 ---
 
 ## Theorem 9 (Maassen-Uffink Entropic Uncertainty Principle for RFT)
@@ -618,16 +507,10 @@ Since μ(U_φ) > 1/√N, the RFT has a **looser entropic bound** than the DFT:
 
 This means RFT can achieve **lower combined entropy** than DFT on certain signals, while still satisfying the uncertainty principle.
 
-### Connection to Theorem 8 (Concentration)
+### Connection to Empirical Observation 8B (Concentration)
 
-The entropic uncertainty principle explains **why Theorem 8 holds**:
-
-1. Golden quasi-periodic signals achieve low time-domain entropy (spread in time)
-2. Under RFT, they achieve low frequency-domain entropy (concentrated)
-3. The sum H(x) + H(U_φ x) stays above the bound, but H(U_φ x) alone is minimized
-4. This is measured by K₀.₉₉ (few coefficients capture most energy)
-
-**Key insight:** RFT doesn't violate uncertainty—it achieves a different entropy balance than DFT.
+**Consistency with Theorem 8A & Observation 8B:**
+The entropic uncertainty principle does not guarantee concentration, but it permits it. Because $\mu(U_\phi) > 1/\sqrt{N}$, the canonical RFT is subject to a strictly lower (looser) entropy floor than the DFT. This proves that the concentration observed in Empirical Observation 8B does not violate fundamental information-theoretic limits.
 
 ### Empirical Verification
 
@@ -745,7 +628,7 @@ Numerically, the companion construction used here yields ‖C_φ C_φ† − C_�
 
 ---
 
-## Conjecture 12 (Empirical variational minimality of the canonical RFT basis)
+## Empirical Observation: Variational Minimality of the Canonical RFT Basis
 
 ### Statement (empirical/test-backed)
 
@@ -761,25 +644,31 @@ Empirically (via tests/proofs/test_rft_transform_theorems.py), the canonical bas
 U_φ = Φ(Φ†Φ)^{-1/2}
 ```
 
-achieves lower J(U) than permutation/phase variants and than several random Haar baselines for tested N. This is **not proven**; it is a conjecture supported by numerical evidence.
+achieves lower J(U) than permutation/phase variants and than several random Haar baselines for tested N. This is **not proven**; it is an observation supported by numerical evidence.
 
 ### Status
-- Not a theorem. Use only as a test-backed conjecture until a formal proof or counterexample is provided.
+- Not a theorem. Use only as a test-backed empirical observation until a formal proof or counterexample is provided.
 
 ---
 
-## Summary of Theorems 10–12
+## Summary of Final Theorems
 
 | Result | Claim | Status |
 |--------|-------|--------|
 | **Theorem 10** | Polar normalization uniqueness | ✓ Proven |
 | **Theorem 11** | Normality criterion for unitary diagonalization; implemented C_φ is empirically non-normal | ✓ Proven (criterion) / test-backed (non-normality) |
-| **Conjecture 12** | Variational minimality (empirical) | ⚠ Conjecture/test-backed |
 
-These close the formal pieces (Theorem 10–11) and isolate the empirical claim (Conjecture 12) so it is not misread as proven.
+*Note: The variational minimality previously proposed as Conjecture 12 has been reclassified as an unnumbered Empirical Observation to preserve strict mathematical boundaries in this document.*
 
----## References used (external)
+---
+
+## References used (external)
 - DLCT/LCT decomposition literature (chirp multiplication / convolution / FT factorization).
 - SIS/LWE standard definitions and assumption boundaries.
-
-(Keep the citations in the paper body; do not paraphrase these as “proof of PQ security.”)
+- Hurwitz, A. (1891). "Über die angenäherte Darstellung der Irrationalzahlen durch rationale Brüche." Math. Ann. 39, 279–284.
+- Steinhaus, H. (1957). Three-distance conjecture, proven by Sós (1958) and Świerczkowski (1958).
+- Weyl, H. (1916). "Über die Gleichverteilung von Zahlen mod. Eins." Math. Ann. 77, 313–352.
+- Erdős, P. & Turán, P. (1948). "On a problem in the theory of uniform distribution." Indag. Math. 10, 370–378.
+- Roth, K. F. (1955). "Rational approximations to algebraic numbers." Mathematika 2, 1–20.
+- Maassen, H. & Uffink, J.B.M. (1988). Physical Review Letters, 60(12), 1103.
+```
