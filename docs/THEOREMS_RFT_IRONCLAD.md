@@ -170,6 +170,66 @@ The benchmark `phi_frame_asymptotics.csv` supports finite-$N$ average decorrelat
 
 ---
 
+## Theorem 15 (Exact sparsity in the raw \(\phi\)-grid frame vs. dense DFT leakage on \(S_\phi\))
+
+**Statement.**
+Fix \(N\). Let \(\Phi\in\mathbb{C}^{N\times N}\) be the raw \(\phi\)-grid exponential basis from Definition D1, i.e.
+\[
+\Phi[n,k] := \exp(i2\pi f_k n)/\sqrt{N},\qquad f_k:=\operatorname{frac}((k+1)\phi).
+\]
+Define the \(K\)-sparse \(\phi\)-grid signal class
+\[
+S_\phi(K) := \{\, s\in\mathbb{C}^N \;:\; s=\Phi c,\ \|c\|_0 = K \,\}.
+\]
+
+1) (**\(\phi\)-grid exact sparsity via the dual frame.**)  
+For any \(s\in S_\phi(K)\), the unique coefficient vector \(c\) is recovered exactly by the dual-frame coefficient map
+\[
+\widehat{c} = (\Phi^\dagger \Phi)^{-1}\Phi^\dagger s,
+\]
+and satisfies \(\|\widehat{c}\|_0=K\) and \(\Phi\widehat{c}=s\) (zero reconstruction error) whenever \(K\le N\).
+
+2) (**DFT dense leakage for a single golden tone.**)  
+Let \(F\) be the unitary \(N\)-point DFT matrix with columns \(F[:,m]\propto \exp(i2\pi (m/N)n)\). For any single-tone \(s[n]=\exp(i2\pi f_k n)/\sqrt{N}\) with \(f_k=\operatorname{frac}((k+1)\phi)\), the DFT coefficient vector \(\widehat{x}_{DFT}=F^\dagger s\) is strictly dense:
+\[
+\|\widehat{x}_{DFT}\|_0 = N.
+\]
+Equivalently, zero reconstruction error in the DFT basis requires all \(N\) coefficients.
+
+3) (**Extension to \(K>1\) (generic coefficients).**)  
+For \(s=\sum_{k\in\mathcal{K}} c_k \exp(i2\pi f_k n)/\sqrt{N}\) with \(|\mathcal{K}|=K>1\), the condition that any fixed DFT bin vanishes is a non-trivial complex linear constraint on \((c_k)_{k\in\mathcal{K}}\). Therefore, excluding a measure-zero set of exact multi-tone cancellations, \(\widehat{x}_{DFT}\) is dense and perfect DFT reconstruction still requires full \(N\)-length support.
+
+**Proof.**
+
+**Part 1 (dual-frame exactness).**
+Since Theorem 1 proves \(\Phi\) is full rank for every \(N\), the Gram matrix \(G:=\Phi^\dagger\Phi\) is invertible.
+If \(s=\Phi c\), then
+\[
+(\Phi^\dagger\Phi)^{-1}\Phi^\dagger s
+= G^{-1}\Phi^\dagger \Phi c
+= c,
+\]
+so the recovered coefficients are exactly the original \(K\)-sparse vector.
+
+**Part 2 (DFT mismatch; geometric series).**
+For a single tone \(s[n]=\exp(i2\pi f n)/\sqrt{N}\), the (unitary) DFT coefficient at bin \(m\) is proportional to
+\[
+X[m] = \sum_{n=0}^{N-1}\exp(i2\pi(f-m/N)n),
+\]
+which is a finite geometric series. This sum equals \(0\) if and only if \(\exp(i2\pi(f-m/N))\neq 1\) and \(\exp(i2\pi N(f-m/N))=1\), i.e.
+\[
+N(f-m/N)\in\mathbb{Z}\quad\Longleftrightarrow\quad f=\frac{m+\ell}{N}\ \text{ for some }\ell\in\mathbb{Z}.
+\]
+If \(f=f_k=\operatorname{frac}((k+1)\phi)\), then \(f\) is irrational because \(\phi\) is irrational and \(\operatorname{frac}\) differs by an integer.
+But \((m+\ell)/N\) is rational, so equality is impossible. Therefore \(X[m]\neq 0\) for every \(m\in\{0,\dots,N-1\}\), hence \(\|\widehat{x}_{DFT}\|_0=N\).
+
+**Part 3 (generic multi-tone).**
+For fixed \(m\), \(X[m]\) is a complex linear form in the coefficient vector \(c\).
+The set \(\{c\in\mathbb{C}^K : X[m]=0\}\) is a proper affine hyperplane, hence has Lebesgue measure zero in \(\mathbb{C}^K\).
+Taking the union over finitely many \(m\) preserves measure zero, so outside this exceptional set the DFT coefficient vector has no exact zeros. \(\square\)
+
+---
+
 ## Final Scientific Status Summary
 
 | Metric | Safe Property | Support |
