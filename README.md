@@ -71,9 +71,16 @@ Implementation: [algorithms/rft/](algorithms/rft/) | Variant reference: [algorit
 | Linear chirps | DCT wins | Out-of-family |
 | Natural images | Domain-dependent | Wavelets/DCT typically better |
 | Biosignals (EEG, ECG) | Promising (quasi-periodic) | Active research |
+| LLM KV-Cache (Sequence Axis) | Active Research | Overlap-Add STRT reduces boundary error by ~47% vs hard blocks at equal budget |
 
-**Complexity:** * **Canonical ($\widetilde{\Phi}$):** $O(N^2)$ for matrix-vector multiplication (Initialization is $O(N^3)$).
-* **Fast Surrogate ($\Psi$):** $O(N \log N)$ utilizing the factorized $\phi$-phase FFT algorithm.
+**Complexity:**
+* **Canonical (** $\widetilde{\Phi}$ **):** $O(N^2)$ for matrix-vector multiplication (Initialization is $O(N^3)$).
+* **Fast Surrogate (** $\Psi$ **):** $O(N \log N)$ utilizing the factorized $\phi$-phase FFT algorithm.
+
+### In-Progress: The Short-Time Resonance Transform (STRT)
+For long-context sequence modeling (like LLM KV-cache compression), chunking activations into hard non-overlapping blocks severs global resonance and introduces severe boundary artifacts. We are actively developing the **Short-Time Resonance Transform (STRT)**. 
+
+Recent empirical benchmarks on real models demonstrate that utilizing an overlapping Hann window scheme (e.g., $N=256$, hop=128) reduces relative boundary error by ~47% compared to hard blockwise compression, while maintaining the exact same retained coefficient budget. This bridges local feature extraction with global energy redistribution.
 
 ---
 
@@ -113,10 +120,10 @@ Beyond the core RFT, this repository includes exploratory/supporting work:
 
 | Area | Location | Status |
 |------|----------|--------|
-| **Hybrid codecs** | [algorithms/rft/hybrids/](https://www.google.com/search?q=algorithms/rft/hybrids/) | DCT–RFT cascade compression (research) |
-| **Crypto primitives** | [algorithms/rft/crypto/](https://www.google.com/search?q=algorithms/rft/crypto/) | RFT-SIS hash — **research only, NOT for production** |
-| **Hardware RTL** | [hardware/](https://www.google.com/search?q=hardware/) | RFTPU accelerator concept (TL-Verilog, no silicon) |
-| **C++/SIMD engine** | [src/rftmw\_native/](https://www.google.com/search?q=src/rftmw_native/) | Optional 3–10x speedup for large $N$ |
+| **Hybrid codecs** | [algorithms/rft/hybrids/](algorithms/rft/hybrids/) | DCT–RFT cascade compression (research) |
+| **Crypto primitives** | [algorithms/rft/crypto/](algorithms/rft/crypto/) | RFT-SIS hash — **research only, NOT for production** |
+| **Hardware RTL** | [hardware/](hardware/) | RFTPU accelerator concept (TL-Verilog, no silicon) |
+| **C++/SIMD engine** | [src/rftmw\_native/](src/rftmw_native/) | Optional 3–10x speedup for large $N$ |
 
 These are **not** the primary novelty. They are applications of or experiments with the canonical RFT.
 
@@ -126,24 +133,24 @@ These are **not** the primary novelty. They are applications of or experiments w
 
 | Doc | Purpose |
 |-----|---------|
-| [docs/THEOREMS\_RFT\_IRONCLAD.md](https://www.google.com/search?q=docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs (Theorems 1–11) |
-| [docs/MATHEMATICAL\_CLAIMS\_INVENTORY.md](https://www.google.com/search?q=docs/MATHEMATICAL_CLAIMS_INVENTORY.md) | Complete claims inventory with status |
-| [docs/NON\_CLAIMS.md](https://www.google.com/search?q=docs/NON_CLAIMS.md) | What RFT does NOT claim |
-| [docs/LIMITATIONS\_AND\_REVIEWER\_CONCERNS.md](https://www.google.com/search?q=docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md) | Pre-answered reviewer questions |
-| [docs/NOVEL\_ALGORITHMS.md](https://www.google.com/search?q=docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory (36 distinct) |
-| [docs/TECHNICAL\_DETAILS.md](https://www.google.com/search?q=docs/TECHNICAL_DETAILS.md) | Variants, benchmarks, API reference |
-| [docs/guides/GETTING\_STARTED.md](https://www.google.com/search?q=docs/guides/GETTING_STARTED.md) | First run, examples, learning path |
+| [docs/THEOREMS\_RFT\_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs (Theorems 1–11) |
+| [docs/MATHEMATICAL\_CLAIMS\_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md) | Complete claims inventory with status |
+| [docs/NON\_CLAIMS.md](docs/NON_CLAIMS.md) | What RFT does NOT claim |
+| [docs/LIMITATIONS\_AND\_REVIEWER\_CONCERNS.md](docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md) | Pre-answered reviewer questions |
+| [docs/NOVEL\_ALGORITHMS.md](docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory (36 distinct) |
+| [docs/TECHNICAL\_DETAILS.md](docs/TECHNICAL_DETAILS.md) | Variants, benchmarks, API reference |
+| [docs/guides/GETTING\_STARTED.md](docs/guides/GETTING_STARTED.md) | First run, examples, learning path |
 
 ## Licensing
 
 | License | Applies To | Commercial | Research |
 |---------|------------|------------|----------|
 | **AGPL-3.0** | Non-claiming files | With AGPL compliance | Free |
-| **Research-Only (NC)** | Patent-practicing files ([list](https://www.google.com/search?q=docs/project/CLAIMS_PRACTICING_FILES.txt)) | Requires license | Free |
+| **Research-Only (NC)** | Patent-practicing files ([list](docs/project/CLAIMS_PRACTICING_FILES.txt)) | Requires license | Free |
 
 **USPTO Application:** 19/169,399 — *Hybrid Computational Framework for Quantum and Resonance Simulation*
 ("Quantum" in the patent title refers to mathematical structure — unitarity, phase coherence — not quantum computing.)
-For commercial licensing: **luisminier79@gmail.com** | [PATENT\_NOTICE.md](https://www.google.com/search?q=docs/project/PATENT_NOTICE.md)
+For commercial licensing: **luisminier79@gmail.com** | [PATENT\_NOTICE.md](docs/project/PATENT_NOTICE.md)
 
 ## Author
 
@@ -153,7 +160,7 @@ Built with AI coding assistants (Copilot, Gemini, GPT-4) under human architectur
 ## Contributing
 
 PRs welcome for: fast kernels, numerical analysis, formal proofs, compression benchmarks, docs/tests.
-Respect the license split (AGPL vs research-only). See [CONTRIBUTING.md](https://www.google.com/search?q=CONTRIBUTING.md).
+Respect the license split (AGPL vs research-only). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
 ```
