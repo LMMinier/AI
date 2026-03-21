@@ -27,7 +27,23 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from algorithms.rft.theory.proof_engine import FormalProofEngine, ProofStatus
 
 
+def _configure_text_io():
+    """
+    Avoid UnicodeEncodeError on Windows consoles with legacy encodings by
+    preferring UTF-8 and replacing unencodable characters.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def main():
+    _configure_text_io()
+
     parser = argparse.ArgumentParser(description="Formal RFT proof verification")
     parser.add_argument("--json", action="store_true", help="Output JSON report")
     parser.add_argument("--sizes", type=str, default="8,16,32,64,128",
@@ -58,13 +74,13 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     report_path = os.path.join(out_dir, "formal_proof_report.txt")
-    with open(report_path, "w") as f:
+    with open(report_path, "w", encoding="utf-8") as f:
         f.write(report)
         f.write(f"\n\nVerification time: {elapsed:.2f}s\n")
     print(f"  Report saved to: {report_path}")
 
     json_path = os.path.join(out_dir, "formal_proofs.json")
-    with open(json_path, "w") as f:
+    with open(json_path, "w", encoding="utf-8") as f:
         f.write(engine.export_json())
     print(f"  JSON saved to:   {json_path}")
 
