@@ -1,7 +1,11 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
-﻿#!/usr/bin/env python3
+# This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
+# under LICENSE-CLAIMS-NC.md (research/education only). Commercial
+# rights require a separate patent license from the author.
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+
 """
 Q-Vault ΓÇö Quantum Secure Storage (revamped)
 - Minimal, focused, keyboard-friendly UI

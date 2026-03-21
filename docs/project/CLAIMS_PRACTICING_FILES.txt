@@ -648,6 +648,23 @@ papers/hardware/tb/verify_vcd_digests.py
 quantonium_os_src/engine/rftmw_memory.py
 quantonium_os_src/engine/rftmw_inference.py
 
+# ============================================================================
+# SECTION S: QUANTONIUMOS DESKTOP & APPS (Claims 1, 4)
+# ============================================================================
+quantonium_os_src/frontend/quantonium_desktop.py
+quantonium_os_src/frontend/__main__.py
+quantonium_os_src/apps/q_notes/main.py
+quantonium_os_src/apps/q_vault/main.py
+quantonium_os_src/apps/quantum_inspired_crypto/main.py
+quantonium_os_src/apps/rft_visualizer/main.py
+quantonium_os_src/apps/rft_validator/main.py
+quantonium_os_src/apps/symbolic_simulator/main.py
+quantonium_os_src/apps/system_monitor/main.py
+quantum_safety_system.py
+quantum_conversation_manager.py
+quantum_rlhf_system.py
+quantum_domain_fine_tuner.py
+
 # --- Open for research (AGPL-3.0-or-later, NOT listed as claims-practicing) ---
 # tests/test_rftmw_memory.py          — unit tests
 # examples/rftmw_llm_demo.py          — reproducibility demo

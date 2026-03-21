@@ -1,5 +1,8 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
+# This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
+# under LICENSE-CLAIMS-NC.md (research/education only). Commercial
+# rights require a separate patent license from the author.
 # (shebang removed; Windows/PyQt entrypoint)
 """
 QuantoniumOS Desktop Manager - Scientific Minimal Design with SVG Icons
@@ -214,6 +217,15 @@ class QuantoniumDesktop(QMainWindow):
         
         # Get screen dimensions
         screen = QDesktopWidget().screenGeometry()
+
+        # Project metadata (used for app paths and assets)
+        self.project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        self.apps_root = os.path.join(self.project_root, "quantonium_os_src", "apps")
+        if self.project_root not in sys.path:
+            sys.path.insert(0, self.project_root)
+        self.apps_root = os.path.join(self.project_root, "quantonium_os_src", "apps")
+        if self.project_root not in sys.path:
+            sys.path.insert(0, self.project_root)
         self.scene.setSceneRect(0, 0, screen.width(), screen.height())
 
         self.intro_complete = False
@@ -444,54 +456,59 @@ class QuantoniumDesktop(QMainWindow):
     
     def load_scientific_apps(self):
         """Load applications with scientific metadata"""
-        # Get the project root directory (quantoniumos/)
-        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
         self.apps = [
             {
                 "name": "RFT Validation Suite", 
-                "path": os.path.join(project_root, "src", "apps", "rft_validation_suite.py"), 
+                "path": os.path.join(self.apps_root, "rft_validator", "main.py"), 
                 "category": "ANALYSIS",
                 "description": "Mathematical validation framework",
                 "icon": "rft_validator.svg"
             },
             {
+                "name": "RFT Visualizer",
+                "path": os.path.join(self.apps_root, "rft_visualizer", "main.py"),
+                "category": "VISUAL",
+                "description": "RFT data visualization",
+                "icon": "visual_lab.svg"
+            },
+            {
                 "name": "AI Chat", 
-                "path": os.path.join(project_root, "src", "apps", "qshll_chatbox.py"), 
+                "path": os.path.join(self.project_root, "src", "apps", "qshll_chatbox.py"), 
                 "category": "AI", 
                 "description": "Quantum-enhanced AI assistant",
                 "icon": "ai_chat.svg"
             },
             {
                 "name": "Quantum Simulator", 
-                "path": os.path.join(project_root, "src", "apps", "symbolic_simulator.py"), 
+                "path": os.path.join(self.apps_root, "symbolic_simulator", "main.py"), 
                 "category": "SIMULATION",
                 "description": "Quantum circuit modeling",
-                "icon": "symbolic_simulator.svg"
+                "icon": "quantum_simulator.svg"
             },
             {
                 "name": "Quantum Cryptography", 
-                "path": os.path.join(project_root, "src", "apps", "quantum_inspired_crypto.py"), 
+                "path": os.path.join(self.apps_root, "quantum_inspired_crypto", "main.py"), 
                 "category": "SECURITY",
                 "description": "Cryptographic protocols",
-                "icon": "quantum_inspired_crypto.svg"
+                "icon": "quantum_crypto.svg"
             },
             {
                 "name": "System Monitor", 
-                "path": os.path.join(project_root, "src", "apps", "qshll_system_monitor.py"), 
+                "path": os.path.join(self.apps_root, "system_monitor", "main.py"), 
                 "category": "SYSTEM",
                 "description": "Resource monitoring",
                 "icon": "system_monitor.svg"
             },
             {
                 "name": "Q-Notes", 
-                "path": os.path.join(project_root, "src", "apps", "q_notes.py"), 
+                "path": os.path.join(self.apps_root, "q_notes", "main.py"), 
                 "category": "RESEARCH",
                 "description": "Research documentation",
                 "icon": "q_notes.svg"
             },
             {
                 "name": "Q-Vault", 
-                "path": os.path.join(project_root, "src", "apps", "q_vault.py"), 
+                "path": os.path.join(self.apps_root, "q_vault", "main.py"), 
                 "category": "DATA",
                 "description": "Secure data storage",
                 "icon": "q_vault.svg"
@@ -643,29 +660,33 @@ class QuantoniumDesktop(QMainWindow):
         try:
             # Update status with mathematical precision
             self.system_status.setPlainText(f"LAUNCHING {app_name.upper()}")
-            
+
             # Get the project root directory for imports
             project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            
+
             # Add the apps directory to Python path for imports
             apps_dir = os.path.join(project_root, "src", "apps")
             if apps_dir not in sys.path:
                 sys.path.insert(0, apps_dir)
-            
+
+            normalized_path = app_path.replace("\\", "/").lower()
+
             # Launch app based on type
-            if "q_notes" in app_path.lower():
+            if "q_notes" in normalized_path:
                 self.launch_q_notes()
-            elif "q_vault" in app_path.lower():
+            elif "q_vault" in normalized_path:
                 self.launch_q_vault()
-            elif "symbolic_simulator" in app_path.lower():
+            elif "symbolic_simulator" in normalized_path:
                 self.launch_symbolic_simulator()
-            elif "quantum_inspired_crypto" in app_path.lower():
+            elif "quantum_inspired_crypto" in normalized_path or "quantum_crypto" in normalized_path:
                 self.launch_quantum_inspired_crypto()
-            elif "qshll_system_monitor" in app_path.lower():
+            elif "system_monitor" in normalized_path or "qshll_system_monitor" in normalized_path:
                 self.launch_system_monitor()
-            elif "qshll_chatbox" in app_path.lower():
+            elif "qshll_chatbox" in normalized_path:
                 self.launch_ai_chat()
-            elif "rft_validation" in app_path.lower():
+            elif "rft_visualizer" in normalized_path:
+                self.launch_rft_visualizer()
+            elif "rft_validator" in normalized_path or "rft_validation" in normalized_path:
                 self.launch_rft_validator()
             else:
                 # Fallback to subprocess for unknown apps
@@ -719,13 +740,13 @@ class QuantoniumDesktop(QMainWindow):
             print(f"Successfully launched {app_name} (PID: {process.pid})")
         except Exception as e:
             print(f"Error in subprocess launch for {app_name}: {e}")
+            raise
     
     def launch_q_notes(self):
         """Launch Q-Notes within the OS environment"""
         try:
             # Import the Q-Notes module
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            q_notes_path = os.path.join(project_root, "src", "apps", "q_notes.py")
+            q_notes_path = os.path.join(self.apps_root, "q_notes", "main.py")
             
             spec = importlib.util.spec_from_file_location("q_notes", q_notes_path)
             q_notes_module = importlib.util.module_from_spec(spec)
@@ -739,12 +760,12 @@ class QuantoniumDesktop(QMainWindow):
             print(f"Error launching Q-Notes: {e}")
             import traceback
             traceback.print_exc()
+            raise
     
     def launch_q_vault(self):
         """Launch Q-Vault within the OS environment"""
         try:
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            q_vault_path = os.path.join(project_root, "src", "apps", "q_vault.py")
+            q_vault_path = os.path.join(self.apps_root, "q_vault", "main.py")
             
             spec = importlib.util.spec_from_file_location("q_vault", q_vault_path)
             q_vault_module = importlib.util.module_from_spec(spec)
@@ -757,71 +778,58 @@ class QuantoniumDesktop(QMainWindow):
             print(f"Error launching Q-Vault: {e}")
             import traceback
             traceback.print_exc()
+            raise
     
     def launch_symbolic_simulator(self):
         """Launch Quantum Simulator within the OS environment"""
         try:
-            print("≡ƒÜÇ Launching Quantum Simulator...")
-            
-            # Use direct import method since subprocess fails on Windows
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            simulator_path = os.path.join(project_root, "src", "apps", "symbolic_simulator.py")
-            
-            print(f"≡ƒôü Loading simulator from: {simulator_path}")
-            
-            # Add apps directory to path
-            apps_dir = os.path.join(project_root, "src", "apps")
-            if apps_dir not in sys.path:
-                sys.path.insert(0, apps_dir)
-            
-            # Check if file exists
+            print("Launching Quantum Simulator...")
+            simulator_path = os.path.join(self.apps_root, "symbolic_simulator", "main.py")
+            print(f"Loading simulator from: {simulator_path}")
+
             if not os.path.exists(simulator_path):
-                print(f"Γ¥î Simulator file not found: {simulator_path}")
-                return
-            
-            import importlib.util
+                raise FileNotFoundError(f"Simulator file not found: {simulator_path}")
+
+            if self.apps_root not in sys.path:
+                sys.path.insert(0, self.apps_root)
+
             spec = importlib.util.spec_from_file_location("symbolic_simulator", simulator_path)
             simulator_module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(simulator_module)
-            
-            print("Γ£à Simulator module loaded successfully")
-            
-            # Create and show the simulator window
-            self.symbolic_simulator_window = simulator_module.RFTQuantumSimulator()
-            
-            # Force window to be visible and on top
+
+            simulator_cls = getattr(simulator_module, "RFTQuantumSimulator", None)
+            if simulator_cls is None:
+                raise RuntimeError("Symbolic simulator class not exposed")
+
+            self.symbolic_simulator_window = simulator_cls()
             self.symbolic_simulator_window.show()
             self.symbolic_simulator_window.raise_()
             self.symbolic_simulator_window.activateWindow()
-            
-            # Make it stay on top temporarily
+
             from PyQt5.QtCore import Qt
             self.symbolic_simulator_window.setWindowFlags(
                 self.symbolic_simulator_window.windowFlags() | Qt.WindowStaysOnTopHint
             )
-            self.symbolic_simulator_window.show()  # Show again after flag change
-            
-            # Move to center of screen to make sure it's visible
+            self.symbolic_simulator_window.show()
+
             screen = self.symbolic_simulator_window.screen().geometry()
             window = self.symbolic_simulator_window.geometry()
             x = (screen.width() - window.width()) // 2
             y = (screen.height() - window.height()) // 2
             self.symbolic_simulator_window.move(x, y)
-            
-            print("Γ£à Quantum Simulator launched successfully!")
-            print(f"≡ƒûÑ∩╕Å Window position: {x}, {y}")
-            print("≡ƒöì Window should be visible on top of all other windows!")
-            
+
+            print("Quantum Simulator launched successfully")
+            print(f"Window position: {x}, {y}")
         except Exception as e:
-            print(f"Γ¥î Error launching Quantum Simulator: {e}")
+            print(f"Error launching Quantum Simulator: {e}")
             import traceback
             traceback.print_exc()
-    
+            raise
+
     def launch_quantum_inspired_crypto(self):
         """Launch Quantum Cryptography within the OS environment"""
         try:
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            crypto_path = os.path.join(project_root, "src", "apps", "quantum_inspired_crypto.py")
+            crypto_path = os.path.join(self.apps_root, "quantum_inspired_crypto", "main.py")
             
             spec = importlib.util.spec_from_file_location("quantum_inspired_crypto", crypto_path)
             crypto_module = importlib.util.module_from_spec(spec)
@@ -832,76 +840,93 @@ class QuantoniumDesktop(QMainWindow):
                 self.quantum_inspired_crypto_window = crypto_module.QuantumCrypto()
                 self.quantum_inspired_crypto_window.show()
             else:
-                print("Unknown quantum crypto class structure")
-                return
-                
-            self.quantum_inspired_crypto_window.show()
+                raise RuntimeError("Unknown quantum crypto class structure")
             
         except Exception as e:
             print(f"Error launching Quantum Cryptography: {e}")
             import traceback
             traceback.print_exc()
+            raise
     
     def launch_system_monitor(self):
         """Launch System Monitor within the OS environment"""
         try:
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            monitor_path = os.path.join(project_root, "src", "apps", "qshll_system_monitor.py")
+            monitor_path = os.path.join(self.apps_root, "system_monitor", "main.py")
             
             spec = importlib.util.spec_from_file_location("qshll_system_monitor", monitor_path)
             monitor_module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(monitor_module)
             
             # Find the main class
-            if hasattr(monitor_module, 'SystemMonitor'):
-                self.system_monitor_window = monitor_module.SystemMonitor()
-                self.system_monitor_window.show()
-            else:
-                print("Unknown system monitor class structure")
-                return
+            monitor_cls = getattr(monitor_module, "MainWindow", None) or getattr(monitor_module, "SystemMonitor", None)
+            if monitor_cls is None:
+                raise RuntimeError("Unknown system monitor class structure")
+            
+            self.system_monitor_window = monitor_cls()
+            self.system_monitor_window.show()
             
         except Exception as e:
             print(f"Error launching System Monitor: {e}")
             import traceback
             traceback.print_exc()
+            raise
     
     def launch_ai_chat(self):
         """Launch AI Chat in an isolated subprocess (protects the desktop UI)."""
         try:
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            chatbox_path = os.path.join(project_root, "src", "apps", "qshll_chatbox.py")
+            chatbox_path = os.path.join(self.project_root, "src", "apps", "qshll_chatbox.py")
             if not os.path.exists(chatbox_path):
-                print(f"Chatbox file not found: {chatbox_path}")
-                return
+                raise FileNotFoundError(f"Chatbox file not found: {chatbox_path}")
 
             self.launch_app_subprocess({"name": "AI Chat", "path": chatbox_path})
         except Exception as e:
             print(f"Error launching AI Chat: {e}")
             import traceback
             traceback.print_exc()
+            raise
     
     def launch_rft_validator(self):
         """Launch RFT Validator within the OS environment"""
         try:
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            validator_path = os.path.join(project_root, "src", "apps", "rft_validation_suite.py")
+            validator_path = os.path.join(self.apps_root, "rft_validator", "main.py")
             
             spec = importlib.util.spec_from_file_location("rft_validation_suite", validator_path)
             validator_module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(validator_module)
             
             # Find the main class
-            if hasattr(validator_module, 'RFTValidationSuite'):
-                self.rft_validator_window = validator_module.RFTValidationSuite()
-                self.rft_validator_window.show()
-            else:
-                print("Unknown RFT validator class structure")
-                return
+            validator_cls = getattr(validator_module, "MainWindow", None) or getattr(validator_module, "RFTValidationSuite", None)
+            if validator_cls is None:
+                raise RuntimeError("Unknown RFT validator class structure")
+            
+            self.rft_validator_window = validator_cls()
+            self.rft_validator_window.show()
             
         except Exception as e:
             print(f"Error launching RFT Validator: {e}")
             import traceback
             traceback.print_exc()
+            raise
+
+    def launch_rft_visualizer(self):
+        """Launch RFT Visualizer within the OS environment"""
+        try:
+            visualizer_path = os.path.join(self.apps_root, "rft_visualizer", "main.py")
+            spec = importlib.util.spec_from_file_location("rft_visualizer", visualizer_path)
+            visualizer_module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(visualizer_module)
+
+            visualizer_cls = getattr(visualizer_module, "RFTVisualizer", None)
+            if visualizer_cls is None:
+                raise RuntimeError("Unknown RFT visualizer class structure")
+
+            self.rft_visualizer_window = visualizer_cls()
+            self.rft_visualizer_window.show()
+        except Exception as e:
+            print(f"Error launching RFT Visualizer: {e}")
+            import traceback
+            traceback.print_exc()
+            raise
     
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Escape:

@@ -8,9 +8,79 @@
 
 from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QPushButton, QLabel, QProgressBar, QGroupBox, QTableWidget, QTableWidgetItem)
-from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtGui import QFont
+from PyQt5.QtCore import Qt, QTimer, QPointF
+from PyQt5.QtGui import QFont, QPainter, QColor, QPen, QBrush, QPainterPath
 import psutil
+import time
+import math
+
+try:
+    import numpy as np
+    import matplotlib
+    matplotlib.use("Qt5Agg")
+    from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+    from matplotlib.figure import Figure
+    HAS_MATPLOTLIB = True
+except Exception:
+    HAS_MATPLOTLIB = False
+
+
+class VertexGraphWidget(QWidget):
+    """Simple fallback vertex resonance renderer when matplotlib is absent."""
+
+    def __init__(self, parent=None, vertex_count=32):
+        super().__init__(parent)
+        self.vertex_count = vertex_count
+        self.amplitudes = [0.0] * vertex_count
+        self.setMinimumHeight(220)
+
+    def set_amplitudes(self, amplitudes):
+        if not amplitudes:
+            return
+        self.vertex_count = len(amplitudes)
+        self.amplitudes = list(amplitudes)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        rect = self.rect()
+        painter.fillRect(rect, QColor("#0f1216"))
+
+        if not self.amplitudes:
+            painter.end()
+            return
+
+        max_amp = max(self.amplitudes) or 1.0
+        width = rect.width()
+        height = rect.height()
+        spacing = width / max(1, len(self.amplitudes) - 1)
+        points = []
+
+        for idx, amp in enumerate(self.amplitudes):
+            x = idx * spacing
+            y = height - ((amp / max_amp) * (height * 0.7) + height * 0.1)
+            points.append(QPointF(x, y))
+
+        if not points:
+            painter.end()
+            return
+
+        path = QPainterPath()
+        path.moveTo(points[0])
+        for point in points[1:]:
+            path.lineTo(point)
+
+        fill_path = QPainterPath(path)
+        fill_path.lineTo(points[-1].x(), height)
+        fill_path.lineTo(points[0].x(), height)
+        fill_path.closeSubpath()
+
+        painter.setPen(QPen(QColor("#00aaff"), 2))
+        painter.drawPath(path)
+        painter.fillPath(fill_path, QBrush(QColor("#00aaff22")))
+        painter.end()
+
 
 class MainWindow(QMainWindow):
     """System Monitor Application"""
@@ -68,6 +138,29 @@ class MainWindow(QMainWindow):
         proc_layout.addWidget(self.proc_table)
         proc_group.setLayout(proc_layout)
         layout.addWidget(proc_group)
+        
+        # Vertex graph (RFT vertex resonance snapshot)
+        self.vertex_fig = None
+        self.vertex_canvas = None
+        self.vertex_ax = None
+        self.vertex_graph_widget = None
+
+        if HAS_MATPLOTLIB:
+            self.vertex_fig = Figure(figsize=(5, 2.5), dpi=100)
+            self.vertex_canvas = FigureCanvas(self.vertex_fig)
+            self.vertex_ax = self.vertex_fig.add_subplot(1, 1, 1)
+            vertex_group = QGroupBox("Vertex Resonance Graph")
+            vertex_layout = QVBoxLayout()
+            vertex_layout.addWidget(self.vertex_canvas)
+            vertex_group.setLayout(vertex_layout)
+            layout.addWidget(vertex_group)
+        else:
+            self.vertex_graph_widget = VertexGraphWidget()
+            vertex_group = QGroupBox("Vertex Resonance Graph")
+            vertex_layout = QVBoxLayout()
+            vertex_layout.addWidget(self.vertex_graph_widget)
+            vertex_group.setLayout(vertex_layout)
+            layout.addWidget(vertex_group)
         
         # Refresh button
         self.refresh_btn = QPushButton("🔄 Refresh")
@@ -132,3 +225,30 @@ class MainWindow(QMainWindow):
         
         except Exception as e:
             self.statusBar().showMessage(f"Error updating stats: {e}")
+        finally:
+            if HAS_MATPLOTLIB:
+                self._update_vertex_graph()
+
+    def _update_vertex_graph(self):
+        """Render a rotating vertex resonance graph"""
+        try:
+            vertex_count = 32
+            t = time.time()
+            phi = 1.618033988749895
+            frequencies = np.linspace(0, 2 * np.pi, vertex_count, endpoint=False)
+            amplitudes = np.abs(np.sin(frequencies * (1 + 0.2 * np.sin(t))) * np.cos(frequencies * phi + t))
+
+            self.vertex_ax.clear()
+            self.vertex_ax.plot(amplitudes, color="#00aaff", linewidth=2)
+            self.vertex_ax.fill_between(range(vertex_count), 0, amplitudes, color="#00aaff", alpha=0.35)
+            self.vertex_ax.set_title("Vertex Resonance (RFT streaming)")
+            self.vertex_ax.set_ylabel("Amplitude")
+            self.vertex_ax.set_xlabel("Vertex Index")
+            self.vertex_ax.set_xlim(0, vertex_count - 1)
+            self.vertex_ax.set_ylim(0, amplitudes.max() * 1.1 if amplitudes.max() > 0 else 1.0)
+            self.vertex_ax.set_xticks([])
+            self.vertex_ax.set_facecolor("#0f1216")
+            self.vertex_fig.tight_layout()
+            self.vertex_canvas.draw_idle()
+        except Exception as exc:
+            self.statusBar().showMessage(f"Vertex graph error: {exc}")
