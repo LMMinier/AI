@@ -53,10 +53,12 @@ Usage::
 from __future__ import annotations
 
 import io
+import json as _json
+import os
 import struct
 import time
 import zlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from enum import Enum, auto
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -69,9 +71,51 @@ from pathlib import Path
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PROJECT_ROOT))
 
-from algorithms.rft.core.resonant_fourier_transform import rft_basis_matrix
+from algorithms.rft.core.resonant_fourier_transform import PHI, rft_basis_matrix
 
 PHI = (1 + np.sqrt(5)) / 2
+
+# Optional native module (may provide additional acceleration).
+_NATIVE_BUILD = _PROJECT_ROOT / "src" / "rftmw_native" / "build"
+if _NATIVE_BUILD.exists():
+    sys.path.insert(0, str(_NATIVE_BUILD))
+try:  # pragma: no cover - optional native module
+    import rftmw_native as _rftmw_native  # type: ignore
+    _HAS_RFTMW_NATIVE = True
+except Exception:  # noqa: BLE001 - native import can fail for many reasons
+    _rftmw_native = None
+    _HAS_RFTMW_NATIVE = False
+
+
+def _hybrid_phase_vector(n: int) -> np.ndarray:
+    # E[k] = exp(i*2π*frac((k+1)*φ)).
+    k = np.arange(n, dtype=np.float64)
+    theta = 2.0 * np.pi * np.mod((k + 1.0) * PHI, 1.0)
+    return np.exp(1j * theta).astype(np.complex128, copy=False)
+
+
+def _hybrid_forward(x: np.ndarray) -> np.ndarray:
+    """O(N log N) hybrid forward: Y = E ⊙ FFT(x) / sqrt(N)."""
+    x = np.asarray(x, dtype=np.float64)
+    n = int(x.size)
+    e = _hybrid_phase_vector(n)
+    return e * (np.fft.fft(x.astype(np.complex128, copy=False)) / np.sqrt(float(n)))
+
+
+def _hybrid_inverse(y: np.ndarray) -> np.ndarray:
+    """O(N log N) hybrid inverse: x = IFFT(conj(E) ⊙ Y) * sqrt(N)."""
+    y = np.asarray(y, dtype=np.complex128)
+    n = int(y.size)
+    e = _hybrid_phase_vector(n)
+    return (np.fft.ifft(np.conj(e) * y) * np.sqrt(float(n))).real
+
+
+def _get_rft_impl() -> str:
+    """Select RFT implementation for compression blocks: canonical|hybrid."""
+    impl = os.getenv("QUANTONIUM_RFTMW_RFT_IMPL", "canonical").strip().lower()
+    if impl not in {"canonical", "hybrid"}:
+        impl = "canonical"
+    return impl
 
 
 # ===================================================================
@@ -158,8 +202,14 @@ def _spectral_entropy(w: np.ndarray) -> float:
     return float(H / Hmax) if Hmax > 0 else 1.0
 
 
-def _compress_rft(w: np.ndarray, keep_ratio: float = 0.20,
-                   mag_bits: int = 12, phase_bits: int = 10) -> Tuple[bytes, float]:
+def _compress_rft(
+    w: np.ndarray,
+    keep_ratio: float = 0.20,
+    mag_bits: int = 12,
+    phase_bits: int = 10,
+    *,
+    rft_impl: Optional[str] = None,
+) -> Tuple[bytes, float]:
     """
     Compress via canonical Gram-normalized RFT → top-k → quantize → zlib.
 
@@ -168,6 +218,12 @@ def _compress_rft(w: np.ndarray, keep_ratio: float = 0.20,
     For large tensors we process in blocks (rows or fixed-size chunks)
     so that the O(N²) basis matrix stays manageable.
     """
+    impl = (rft_impl or _get_rft_impl()).strip().lower()
+    if impl not in {"canonical", "hybrid"}:
+        impl = "canonical"
+    if impl == "hybrid" and w.size <= 0:
+        impl = "canonical"
+
     flat = w.flatten().astype(np.float64)
     N = len(flat)
 
@@ -175,9 +231,12 @@ def _compress_rft(w: np.ndarray, keep_ratio: float = 0.20,
     BLOCK = min(N, 1024)
     n_blocks = (N + BLOCK - 1) // BLOCK
 
-    # Precompute one basis (PhiH) for the block size
-    Phi = rft_basis_matrix(BLOCK, BLOCK, use_gram_normalization=True)
-    PhiH = Phi.conj().T  # analysis matrix
+    Phi = None
+    PhiH = None
+    if impl == "canonical":
+        # Precompute one basis (PhiH) for the block size
+        Phi = rft_basis_matrix(BLOCK, BLOCK, use_gram_normalization=True)
+        PhiH = Phi.conj().T  # analysis matrix
 
     all_mags_q: list[np.ndarray] = []
     all_phases_q: list[np.ndarray] = []
@@ -196,7 +255,14 @@ def _compress_rft(w: np.ndarray, keep_ratio: float = 0.20,
         if blen < BLOCK:
             block = np.pad(block, (0, BLOCK - blen))
 
-        coeffs = PhiH @ block
+        if impl == "hybrid":
+            # Prefer native hybrid if present; otherwise use NumPy hybrid.
+            if _HAS_RFTMW_NATIVE and hasattr(_rftmw_native, "forward_hybrid"):
+                coeffs = _rftmw_native.forward_hybrid(np.ascontiguousarray(block))  # type: ignore[union-attr]
+            else:
+                coeffs = _hybrid_forward(block)
+        else:
+            coeffs = PhiH @ block  # type: ignore[operator]
         mags = np.abs(coeffs)
         phases = np.angle(coeffs)
 
@@ -220,8 +286,16 @@ def _compress_rft(w: np.ndarray, keep_ratio: float = 0.20,
 
     # Serialize
     buf = io.BytesIO()
-    # Header: N(4) + BLOCK(4) + n_blocks(4) + keep_ratio(8) + mag_bits(1) + phase_bits(1)
-    buf.write(struct.pack('>IIIB B d', N, BLOCK, n_blocks, mag_bits, phase_bits, keep_ratio))
+    # Header v2 with explicit transform selector:
+    # magic(4)="RFTB" + ver(1)=2 + impl(1)=0 canonical | 1 hybrid
+    # then: N(4) + BLOCK(4) + n_blocks(4) + mag_bits(1) + phase_bits(1) + keep_ratio(8)
+    magic = b"RFTB"
+    ver = 2
+    impl_id = 1 if impl == "hybrid" else 0
+    buf.write(magic)
+    buf.write(struct.pack(">B B", ver, impl_id))
+    buf.write(struct.pack(">III", N, BLOCK, n_blocks))
+    buf.write(struct.pack(">B B d", mag_bits, phase_bits, keep_ratio))
     # Block peaks (one float64 per block)
     for p in block_peaks:
         buf.write(struct.pack('>d', p))
@@ -244,8 +318,22 @@ def _compress_rft(w: np.ndarray, keep_ratio: float = 0.20,
 def _decompress_rft_blob(blob: bytes) -> np.ndarray:
     """Decompress an RFT-compressed blob back to float64 array."""
     buf = io.BytesIO(blob)
-    N, BLOCK, n_blocks, mag_bits, phase_bits = struct.unpack('>IIIB B', buf.read(14))
-    keep_ratio = struct.unpack('>d', buf.read(8))[0]
+    impl = "canonical"
+    header4 = buf.read(4)
+    if header4 == b"RFTB":
+        ver, impl_id = struct.unpack(">B B", buf.read(2))
+        if ver != 2:
+            raise ValueError(f"Unsupported RFT blob version: {ver}")
+        N, BLOCK, n_blocks = struct.unpack(">III", buf.read(12))
+        mag_bits, phase_bits, keep_ratio = struct.unpack(">B B d", buf.read(10))
+        impl = "hybrid" if impl_id == 1 else "canonical"
+        # Hybrid blobs can be decoded with NumPy; native is optional.
+    else:
+        # Backward-compatible v1 (canonical only):
+        # N(4) + BLOCK(4) + n_blocks(4) + mag_bits(1) + phase_bits(1) + keep_ratio(8)
+        rest = buf.read(10)
+        N, BLOCK, n_blocks, mag_bits, phase_bits = struct.unpack(">IIIB B", header4 + rest)
+        keep_ratio = struct.unpack(">d", buf.read(8))[0]
 
     max_mag_val = (1 << mag_bits) - 1
     max_phase_val = (1 << phase_bits) - 1
@@ -255,7 +343,9 @@ def _decompress_rft_blob(blob: bytes) -> np.ndarray:
     comp_len = struct.unpack('>I', buf.read(4))[0]
     payload = zlib.decompress(buf.read(comp_len))
 
-    Phi = rft_basis_matrix(BLOCK, BLOCK, use_gram_normalization=True)
+    Phi = None
+    if impl == "canonical":
+        Phi = rft_basis_matrix(BLOCK, BLOCK, use_gram_normalization=True)
 
     offset = 0
     bytes_per_block = BLOCK * 2 * 2  # uint16 mags + uint16 phases
@@ -272,7 +362,13 @@ def _decompress_rft_blob(blob: bytes) -> np.ndarray:
         phases = pq.astype(np.float64) / max_phase_val * 2 * np.pi - np.pi
         coeffs = mags * np.exp(1j * phases)
 
-        block = (Phi @ coeffs).real
+        if impl == "hybrid":
+            if _HAS_RFTMW_NATIVE and hasattr(_rftmw_native, "inverse_hybrid"):
+                block = _rftmw_native.inverse_hybrid(np.ascontiguousarray(coeffs.astype(np.complex128))).astype(np.float64)  # type: ignore[union-attr]
+            else:
+                block = _hybrid_inverse(coeffs)
+        else:
+            block = (Phi @ coeffs).real  # type: ignore[operator]
         out_blocks.append(block)
 
     return np.concatenate(out_blocks)[:N]
@@ -362,7 +458,13 @@ def _compress_kv_tensor(t: np.ndarray, method: CompressionMethod,
     """Compress a single K or V tensor.  Returns (blob, original_bytes)."""
     orig = t.nbytes
     if method == CompressionMethod.RFT:
-        blob, _ = _compress_rft(t, keep_ratio=keep_ratio, mag_bits=10, phase_bits=8)
+        blob, _ = _compress_rft(
+            t,
+            keep_ratio=keep_ratio,
+            mag_bits=10,
+            phase_bits=8,
+            rft_impl=_get_rft_impl(),
+        )
     else:
         blob, _ = _compress_int8_zlib(t)
     return blob, orig
@@ -409,15 +511,132 @@ class RFTMWMemoryLayer:
         weight_keep_ratio: float = 0.30,
         kv_keep_ratio: float = 0.30,
         max_rft_error: float = 0.08,
+        max_rft_elements: Optional[int] = 2_000_000,
     ):
         self.entropy_threshold = entropy_threshold
         self.weight_keep_ratio = weight_keep_ratio
         self.kv_keep_ratio = kv_keep_ratio
         self.max_rft_error = max_rft_error
+        # RFT is O(N^2) per block; cap the tensor size eligible for RFT
+        # so large models can finish building packs in reasonable time.
+        self.max_rft_elements = max_rft_elements
+        self._rft_impl = _get_rft_impl()
 
         self._weights: Dict[str, TensorSlot] = {}
         self._kv_cache: Dict[int, KVCacheSlot] = {}
         self._report = MemoryReport()
+
+        # Lazy-loaded from persisted pack (optional).
+        self._loaded_from_pack: Optional[str] = None
+
+    # ----- Persistence (local cache) -----
+
+    _PACK_MAGIC = b"RFTMWPK1"
+    _PACK_VERSION = 1
+
+    def save_pack(self, path: str, *, extra_meta: Optional[Dict[str, Any]] = None) -> None:
+        """Persist compressed weights into a single binary pack for fast reloads.
+
+        Format:
+        - 8 bytes: magic "RFTMWPK1"
+        - 8 bytes: uint64 little-endian JSON header length
+        - N bytes: UTF-8 JSON header
+        - M bytes: concatenated compressed blobs
+        """
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+
+        index: List[Dict[str, Any]] = []
+        blob_parts: List[bytes] = []
+        offset = 0
+        for name, slot in self._weights.items():
+            blob = slot.compressed_data
+            blob_parts.append(blob)
+            index.append(
+                {
+                    "name": name,
+                    "original_shape": list(slot.original_shape),
+                    "original_dtype": slot.original_dtype,
+                    "original_bytes": slot.original_bytes,
+                    "method": slot.method.name,
+                    "compressed_bytes": slot.compressed_bytes,
+                    "spectral_entropy": slot.spectral_entropy,
+                    "reconstruction_error": slot.reconstruction_error,
+                    "offset": offset,
+                    "length": len(blob),
+                }
+            )
+            offset += len(blob)
+
+        header: Dict[str, Any] = {
+            "format_version": self._PACK_VERSION,
+            "entropy_threshold": self.entropy_threshold,
+            "weight_keep_ratio": self.weight_keep_ratio,
+            "kv_keep_ratio": self.kv_keep_ratio,
+            "max_rft_error": self.max_rft_error,
+            "weights": index,
+            "report": asdict(self._report),
+        }
+        if extra_meta:
+            header["meta"] = dict(extra_meta)
+
+        header_bytes = _json.dumps(header, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        with out.open("wb") as f:
+            f.write(self._PACK_MAGIC)
+            f.write(struct.pack("<Q", len(header_bytes)))
+            f.write(header_bytes)
+            for part in blob_parts:
+                f.write(part)
+
+    def load_pack(self, path: str) -> Dict[str, Any]:
+        """Load a previously saved pack into this instance (replaces current weights)."""
+        p = Path(path)
+        with p.open("rb") as f:
+            magic = f.read(8)
+            if magic != self._PACK_MAGIC:
+                raise ValueError(f"Invalid pack magic: {magic!r}")
+            (hdr_len,) = struct.unpack("<Q", f.read(8))
+            hdr = f.read(hdr_len)
+            header = _json.loads(hdr.decode("utf-8"))
+
+            if int(header.get("format_version", 0)) != self._PACK_VERSION:
+                raise ValueError(f"Unsupported pack version: {header.get('format_version')}")
+
+            weights = header.get("weights") or []
+            base = f.tell()
+
+            self.entropy_threshold = float(header.get("entropy_threshold", self.entropy_threshold))
+            self.weight_keep_ratio = float(header.get("weight_keep_ratio", self.weight_keep_ratio))
+            self.kv_keep_ratio = float(header.get("kv_keep_ratio", self.kv_keep_ratio))
+            self.max_rft_error = float(header.get("max_rft_error", self.max_rft_error))
+
+            self._weights = {}
+            for rec in weights:
+                name = rec["name"]
+                f.seek(base + int(rec["offset"]))
+                blob = f.read(int(rec["length"]))
+                slot = TensorSlot(
+                    name=name,
+                    original_shape=tuple(rec["original_shape"]),
+                    original_dtype=rec["original_dtype"],
+                    original_bytes=int(rec["original_bytes"]),
+                    method=CompressionMethod[rec["method"]],
+                    compressed_data=blob,
+                    compressed_bytes=int(rec.get("compressed_bytes", len(blob))),
+                    spectral_entropy=float(rec.get("spectral_entropy", 1.0)),
+                    reconstruction_error=float(rec.get("reconstruction_error", 0.0)),
+                )
+                self._weights[name] = slot
+
+            rep = header.get("report")
+            if isinstance(rep, dict):
+                try:
+                    self._report = MemoryReport(**rep)
+                except Exception:
+                    self._report = MemoryReport()
+
+        self._loaded_from_pack = str(p)
+        return header
 
     # ----- Weight management -----
 
@@ -447,10 +666,15 @@ class RFTMWMemoryLayer:
         entropy = _spectral_entropy(w)
 
         # Detect near-constant tensors (e.g. LayerNorm weight = all-ones).
-        # These have near-zero entropy but NO useful φ-structure;
-        # RFT top-k would destroy them.  INT8 gives ~0% error.
-        variance = float(np.var(w))
-        is_near_constant = variance < 1e-6
+        # Normalize first to avoid overflow in variance on very large tensors.
+        # These tensors have no useful phi-structure and should avoid RFT.
+        flat64 = w.reshape(-1).astype(np.float64)
+        amax = float(np.max(np.abs(flat64))) if flat64.size else 0.0
+        if amax < 1e-30:
+            is_near_constant = True
+        else:
+            variance_norm = float(np.var(flat64 / amax))
+            is_near_constant = variance_norm < 1e-8
 
         if force_method is not None:
             method = force_method
@@ -462,7 +686,16 @@ class RFTMWMemoryLayer:
             method = CompressionMethod.INT8_ZLIB
 
         if method == CompressionMethod.RFT:
-            blob, err = _compress_rft(w, keep_ratio=self.weight_keep_ratio)
+            if self.max_rft_elements is not None and numel > int(self.max_rft_elements):
+                method = CompressionMethod.INT8_ZLIB
+                blob, err = _compress_int8_zlib(w)
+                self._report.int8_layers += 1
+            else:
+                blob, err = _compress_rft(
+                    w,
+                    keep_ratio=self.weight_keep_ratio,
+                    rft_impl=self._rft_impl,
+                )
             # Error-based fallback: if RFT error too high, try INT8
             # (only when the router chose RFT, NOT when the caller forced it)
             if force_method is None and err > self.max_rft_error:
@@ -511,20 +744,42 @@ class RFTMWMemoryLayer:
 
         if verbose:
             print("=" * 72)
-            print("RFTMW MEMORY LAYER — Ingesting model weights")
+            print("RFTMW MEMORY LAYER - Ingesting model weights")
             print("=" * 72)
 
         for name, param in model.named_parameters():
             if layer_limit is not None and count >= layer_limit:
                 break
-            w = param.detach().cpu().numpy()
+            # Convert to numpy, supporting both torch Parameters and numpy-backed stubs.
+            p = param.detach() if hasattr(param, "detach") else param
+            w = None
+            # Torch path: normalize dtype so numpy conversion always works (bf16 -> fp32).
+            if hasattr(p, "to") and hasattr(p, "cpu") and hasattr(p, "numpy"):
+                try:  # pragma: no cover - torch optional
+                    import torch  # type: ignore
+
+                    w = p.to(dtype=torch.float32).cpu().numpy()
+                except Exception:
+                    w = None
+            # Numpy stub path (tests / offline benchmarks)
+            if w is None:
+                if hasattr(p, "cpu"):
+                    p = p.cpu()
+                if hasattr(p, "numpy"):
+                    w = p.numpy()
+                elif isinstance(p, np.ndarray):
+                    w = p
+                else:
+                    raise TypeError(f"Unsupported parameter type for {name}: {type(param)!r}")
+
+            w = np.asarray(w)
             slot = self.ingest_tensor(name, w)
             count += 1
 
             if verbose:
                 ratio = slot.original_bytes / max(slot.compressed_bytes, 1)
-                tag = "★ RFT" if slot.method == CompressionMethod.RFT else (
-                    "  INT8" if slot.method == CompressionMethod.INT8_ZLIB else "  skip")
+                tag = "RFT" if slot.method == CompressionMethod.RFT else (
+                    "INT8" if slot.method == CompressionMethod.INT8_ZLIB else "skip")
                 print(f"  {name[:55]:<55} {ratio:>6.2f}x  H={slot.spectral_entropy:.3f}  "
                       f"err={slot.reconstruction_error*100:.3f}%  {tag}")
 
@@ -556,6 +811,9 @@ class RFTMWMemoryLayer:
             arr = self.get_weight(name)
             sd[name] = torch.from_numpy(arr)
         return sd
+
+    def weight_names(self) -> List[str]:
+        return list(self._weights.keys())
 
     # ----- KV-cache management -----
 
@@ -627,9 +885,9 @@ class RFTMWMemoryLayer:
         """Print memory utilization summary."""
         r = self._report
         print()
-        print("─" * 72)
+        print("-" * 72)
         print("RFTMW MEMORY REPORT")
-        print("─" * 72)
+        print("-" * 72)
 
         orig_mb = r.total_original_bytes / 1024 / 1024
         comp_mb = r.total_compressed_bytes / 1024 / 1024
@@ -655,9 +913,9 @@ class RFTMWMemoryLayer:
         total_orig = r.total_original_bytes + r.kv_original_bytes
         total_comp = r.total_compressed_bytes + r.kv_compressed_bytes
         total_ratio = total_orig / max(total_comp, 1)
-        print(f"  TOTAL:          {total_orig/1024/1024:.2f} MB → {total_comp/1024/1024:.2f} MB "
+        print(f"  TOTAL:          {total_orig/1024/1024:.2f} MB -> {total_comp/1024/1024:.2f} MB "
               f"({total_ratio:.2f}x)")
-        print("─" * 72)
+        print("-" * 72)
 
     def layer_report(self) -> List[Dict[str, Any]]:
         """Return per-layer stats as list of dicts."""

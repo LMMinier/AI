@@ -139,6 +139,28 @@ class TestRFTCompress:
         assert len(blob) < sig.nbytes, (
             f"Compressed {len(blob)} >= original {sig.nbytes}")
 
+    def test_roundtrip_hybrid_if_available(self, monkeypatch):
+        """Hybrid fast-path uses FFT+φ-phase; native acceleration is optional."""
+        monkeypatch.setenv("QUANTONIUM_RFTMW_RFT_IMPL", "hybrid")
+        sig = _phi_periodic_signal(256)
+        blob, err = _compress_rft(sig, keep_ratio=0.50)
+        recon = _decompress_rft_blob(blob)[:256]
+        assert recon.shape == (256,)
+        assert err < 0.15, f"Hybrid 50% keep error too high: {err*100:.2f}%"
+
+    def test_blob_header_has_impl_tag(self, monkeypatch):
+        monkeypatch.setenv("QUANTONIUM_RFTMW_RFT_IMPL", "canonical")
+        sig = _phi_periodic_signal(256)
+        blob_can, _ = _compress_rft(sig, keep_ratio=0.50)
+        assert blob_can[:4] == b"RFTB"
+
+        monkeypatch.setenv("QUANTONIUM_RFTMW_RFT_IMPL", "hybrid")
+        blob_hyb, _ = _compress_rft(sig, keep_ratio=0.50)
+        assert blob_hyb[:4] == b"RFTB"
+        # Version=2 at byte 4; impl_id at byte 5 (0 canonical, 1 hybrid)
+        assert blob_can[4] == 2 and blob_hyb[4] == 2
+        assert blob_can[5] == 0 and blob_hyb[5] == 1
+
 
 class TestINT8Compress:
     def test_roundtrip(self):

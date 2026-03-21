@@ -18,6 +18,8 @@ import sys
 import json
 import numpy as np
 from typing import Iterable, List, Optional, Tuple
+import subprocess
+from dataclasses import dataclass
 
 # Add native module path
 native_build_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'rftmw_native', 'build'))
@@ -28,7 +30,7 @@ try:
     import rftmw_native
     HAS_NATIVE_RFT = True
     if os.getenv("QUANTONIUM_DEBUG_NATIVE") == "1":
-        print("✅ Native RFTMW Engine Loaded (AVX2/AVX-512)")
+        print("Native RFTMW engine loaded (AVX2/AVX-512)")
 except ImportError:
     HAS_NATIVE_RFT = False
     # Only warn if not already printed
@@ -41,19 +43,175 @@ try:
 except ImportError:
     HAS_FAST_LOADER = False
 
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+TORCH_AVAILABLE: Optional[bool] = None
+torch = None  # type: ignore[assignment]
+AutoModelForCausalLM = None  # type: ignore[assignment]
+AutoTokenizer = None  # type: ignore[assignment]
 
 _model = None
 _tokenizer = None
 _device = None
 
 
+@dataclass(frozen=True)
+class LocalModelCandidate:
+    model_id: str
+    source: str  # "repo_dir" | "hf_cache"
+    detail: str
+
+
+def _torch_import_healthcheck(timeout_s: float = 8.0) -> tuple[bool, str]:
+    """Check torch import in a subprocess (torch DLL issues can terminate the process)."""
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-c", "import torch; print(getattr(torch,'__version__','ok'))"],
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+        )
+        if proc.returncode == 0:
+            return True, (proc.stdout or "").strip()
+        msg = (proc.stderr or proc.stdout or "").strip()
+        return False, msg or f"torch import failed (exit {proc.returncode})"
+    except subprocess.TimeoutExpired:
+        return False, "torch import timed out"
+    except Exception as e:
+        return False, str(e)
+
+
+def _lazy_import_torch_transformers() -> None:
+    global TORCH_AVAILABLE, torch, AutoModelForCausalLM, AutoTokenizer
+    if TORCH_AVAILABLE is True:
+        return
+    if TORCH_AVAILABLE is False:
+        raise RuntimeError("PyTorch/Transformers unavailable in this environment.")
+
+    ok, detail = _torch_import_healthcheck()
+    if not ok:
+        TORCH_AVAILABLE = False
+        raise RuntimeError(
+            "PyTorch failed to import safely (subprocess check failed). "
+            f"Details: {detail}"
+        )
+
+    import torch as _torch
+    from transformers import AutoModelForCausalLM as _AutoModelForCausalLM
+    from transformers import AutoTokenizer as _AutoTokenizer
+
+    torch = _torch
+    AutoModelForCausalLM = _AutoModelForCausalLM
+    AutoTokenizer = _AutoTokenizer
+    TORCH_AVAILABLE = True
+
+
+def clear_model_cache() -> None:
+    global _model, _tokenizer, _device
+    _model = None
+    _tokenizer = None
+    _device = None
+
+
+def set_model_id(model_id: str) -> None:
+    os.environ["QUANTONIUM_MODEL_ID"] = (model_id or "").strip()
+    clear_model_cache()
+
+
+def _discover_repo_hf_models() -> list[LocalModelCandidate]:
+    """Discover HF-style models stored in-repo under ai/models/huggingface/*."""
+    root = os.path.join("ai", "models", "huggingface")
+    out: list[LocalModelCandidate] = []
+    if not os.path.isdir(root):
+        return out
+    for name in sorted(os.listdir(root)):
+        p = os.path.join(root, name)
+        if not os.path.isdir(p):
+            continue
+        # Heuristic: config.json present means transformers-compatible.
+        if os.path.exists(os.path.join(p, "config.json")):
+            out.append(LocalModelCandidate(model_id=p, source="repo_dir", detail=name))
+    return out
+
+
+def _discover_hf_cache_models() -> list[LocalModelCandidate]:
+    """Discover models available in the local HF cache (HF_HOME/hub/models--*)."""
+    hf_home = os.getenv("HF_HOME", "").strip() or os.path.join("ai", "hf_cache")
+    hub = os.path.join(hf_home, "hub")
+    out: list[LocalModelCandidate] = []
+    if not os.path.isdir(hub):
+        return out
+    for name in sorted(os.listdir(hub)):
+        if not name.startswith("models--"):
+            continue
+        # models--ORG--REPO -> ORG/REPO
+        parts = name.split("--")
+        if len(parts) < 3:
+            continue
+        org = parts[1]
+        repo = "--".join(parts[2:])  # repo names can contain '--' in theory
+        repo_id = f"{org}/{repo}"
+        snapshots = os.path.join(hub, name, "snapshots")
+        if os.path.isdir(snapshots) and any(os.path.isdir(os.path.join(snapshots, d)) for d in os.listdir(snapshots)):
+            out.append(LocalModelCandidate(model_id=repo_id, source="hf_cache", detail=name))
+    return out
+
+
+def discover_local_models() -> list[LocalModelCandidate]:
+    """Return a stable, de-duplicated list of local model candidates."""
+    candidates = _discover_repo_hf_models() + _discover_hf_cache_models()
+    seen: set[str] = set()
+    out: list[LocalModelCandidate] = []
+    for c in candidates:
+        if c.model_id in seen:
+            continue
+        seen.add(c.model_id)
+        out.append(c)
+    return out
+
+
 def get_configured_model_id() -> str:
-    return os.getenv("QUANTONIUM_MODEL_ID", "TinyLlama/TinyLlama-1.1B-Chat-v1.0")
+    env = os.getenv("QUANTONIUM_MODEL_ID")
+    if env and env.strip():
+        val = env.strip()
+        if val.lower() not in {"auto", "auto_best"}:
+            return val
+
+    # Auto-select best available local model.
+    # Preference heuristic:
+    # 1) Chat/instruct checkpoints in HF cache
+    # 2) Any HF-cache checkpoint
+    # 3) In-repo HF directory models
+    candidates = discover_local_models()
+    if candidates:
+        def score(c: LocalModelCandidate) -> tuple[int, int, str]:
+            mid = c.model_id.lower()
+            is_chat = int(("chat" in mid) or ("instruct" in mid))
+            is_cache = int(c.source == "hf_cache")
+            return (-is_chat, -is_cache, mid)
+
+        best = sorted(candidates, key=score)[0]
+        return best.model_id
+
+    # Fallback to a public id (may require network if not cached).
+    return "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+
+
+def _resolve_quantum_weights_path() -> Optional[str]:
+    env_path = os.getenv("QUANTONIUM_QUANTUM_WEIGHTS_JSON", "").strip()
+    if env_path:
+        return env_path
+
+    candidates = [
+        "ai/models/quantum/tinyllama_real_quantum_compressed.json",
+        "data/parameters/quantum_models/tinyllama_real_quantum_compressed.json",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return None
 
 
 def _pick_device() -> torch.device:
+    _lazy_import_torch_transformers()
     if torch.cuda.is_available():
         return torch.device("cuda")
     if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
@@ -63,7 +221,8 @@ def _pick_device() -> torch.device:
 
 def apply_quantum_weights(model: torch.nn.Module, json_path: str):
     """Decompress and inject quantum weights from JSON into the model."""
-    print(f"⚛️ Decompressing Quantum Weights from {json_path}...")
+    _lazy_import_torch_transformers()
+    print(f"Decompressing quantum weights from {json_path}...")
     try:
         with open(json_path, 'r') as f:
             data = json.load(f)
@@ -164,10 +323,10 @@ def apply_quantum_weights(model: torch.nn.Module, json_path: str):
                     # Reshape and inject into model
                     param.copy_(reconstructed.view(param.shape))
                     
-        print("⚛️ Quantum Weights Injected Successfully (RFT Wave Reconstruction Complete).")
+        print("Quantum weights injected successfully (RFT wave reconstruction complete).")
         
     except Exception as e:
-        print(f"❌ Error applying quantum weights: {e}")
+        print(f"Error applying quantum weights: {e}")
         print("   Falling back to standard weights.")
 
 
@@ -184,10 +343,17 @@ Env vars
     if _model is not None and _tokenizer is not None:
         return _model, _tokenizer
 
+    _lazy_import_torch_transformers()
+
     # Using TinyLlama for better chat quality (slower on CPU but smarter)
     model_id = get_configured_model_id()
     local_only = (os.getenv("QUANTONIUM_LOCAL_ONLY") == "1")
     lora_path = os.getenv("QUANTONIUM_LORA_PATH")
+
+    if local_only:
+        # Transformers may still attempt lightweight HEAD requests unless forced offline.
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
     
     _device = _pick_device()
 
@@ -213,16 +379,28 @@ Env vars
     _model.requires_grad_(False)
     _model.to(_device)
 
-    # Quantum weight loading DISABLED for now - reconstruction too slow
-    # TODO: Pre-compute weights offline and load from binary cache
-    # quantum_path = "ai/models/quantum/tinyllama_real_quantum_compressed.json"
-    # if os.path.exists(quantum_path):
-    #     print(f"⚛️ Found Quantum Compressed Model: {quantum_path}")
-    #     if HAS_FAST_LOADER:
-    #         fast_load_quantum_weights(quantum_path, _model, use_cache=True)
-    #     else:
-    #         apply_quantum_weights(_model, quantum_path)
-    print("✅ Using standard model weights (fast mode)")
+    quantum_path = _resolve_quantum_weights_path()
+    if quantum_path:
+        if not os.path.exists(quantum_path):
+            raise RuntimeError(
+                "QUANTONIUM_QUANTUM_WEIGHTS_JSON is set but file was not found: "
+                f"{quantum_path}"
+            )
+        print(f"Loading quantum/RFT weight file: {quantum_path}")
+        try:
+            if HAS_FAST_LOADER:
+                use_cache = os.getenv("QUANTONIUM_QUANTUM_CACHE", "1") != "0"
+                loaded = fast_load_quantum_weights(quantum_path, _model, use_cache=use_cache)
+                if not loaded:
+                    apply_quantum_weights(_model, quantum_path)
+            else:
+                apply_quantum_weights(_model, quantum_path)
+        except Exception as e:
+            raise RuntimeError(
+                f"Failed to load quantum/RFT weights from {quantum_path}: {type(e).__name__}: {e}"
+            ) from e
+    else:
+        print("Using standard model weights (fast mode)")
 
     # Optional: load LoRA adapter if configured
     if lora_path:
@@ -319,18 +497,24 @@ def generate_response(
     inputs = tokenizer(prompt, return_tensors="pt").to(_device)
     input_length = inputs['input_ids'].shape[1]
 
-    with torch.no_grad():
-        outputs = model.generate(
-            **inputs,
-            max_new_tokens=int(max_tokens),
-            do_sample=True,
-            temperature=float(temperature),
-            top_p=float(top_p),
-            repetition_penalty=1.10,
-            no_repeat_ngram_size=3,
-            pad_token_id=tokenizer.eos_token_id,
-            eos_token_id=tokenizer.eos_token_id,
-        )
+    def _run_generate(*, do_sample: bool, temp: float, p: float):
+        with torch.no_grad():
+            return model.generate(
+                **inputs,
+                max_new_tokens=int(max_tokens),
+                min_new_tokens=1,
+                do_sample=bool(do_sample),
+                temperature=float(temp) if do_sample else None,
+                top_p=float(p) if do_sample else None,
+                repetition_penalty=1.10,
+                no_repeat_ngram_size=3,
+                pad_token_id=tokenizer.eos_token_id,
+                eos_token_id=tokenizer.eos_token_id,
+            )
+
+    do_sample = os.getenv("QUANTONIUM_DO_SAMPLE", "1") != "0"
+    do_sample = bool(do_sample and float(temperature) > 0.0)
+    outputs = _run_generate(do_sample=do_sample, temp=float(temperature), p=float(top_p))
 
     # Only decode the NEW tokens (not the prompt)
     new_tokens = outputs[0][input_length:]
@@ -350,4 +534,15 @@ def generate_response(
         if stop in text:
             text = text.split(stop, 1)[0]
 
-    return text.strip()
+    text = text.strip()
+    if not text:
+        # Retry once with greedy decode; some chat checkpoints emit EOS immediately
+        # under sampling parameters (especially on short factual prompts).
+        outputs = _run_generate(do_sample=False, temp=0.0, p=1.0)
+        new_tokens = outputs[0][input_length:]
+        text = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+        for stop in ["</s>", "<|user|>", "<|system|>", "<|assistant|>", "\nUser:", "\nSystem:"]:
+            if stop in text:
+                text = text.split(stop, 1)[0].strip()
+
+    return text

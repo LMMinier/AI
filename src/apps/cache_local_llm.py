@@ -33,6 +33,11 @@ def main() -> None:
         default=os.getenv("HF_HOME") or os.getenv("QUANTONIUM_HF_HOME"),
         help="Where to store the HuggingFace cache (sets HF_HOME for this process)",
     )
+    ap.add_argument(
+        "--snapshot",
+        action="store_true",
+        help="Use huggingface_hub.snapshot_download (no model load, low RAM).",
+    )
     args = ap.parse_args()
 
     if args.cache_dir:
@@ -43,7 +48,34 @@ def main() -> None:
     if args.cache_dir:
         print(f"HF_HOME set to: {os.environ['HF_HOME']}")
 
-    # Force download now (so later we can run with local_files_only=True)
+    if args.snapshot:
+        try:
+            from huggingface_hub import snapshot_download
+        except Exception as e:
+            raise SystemExit(
+                f"--snapshot requested but huggingface_hub import failed: {type(e).__name__}: {e}"
+            )
+
+        # Download the full repo snapshot without instantiating the model.
+        # Important: Transformers typically reads from HF_HOME/hub, while
+        # huggingface_hub's cache_dir defaults to HF_HOME/hub as well. If the
+        # user passed --cache-dir, ensure we use the "hub" subdir so both
+        # libraries share a single cache layout.
+        cache_dir = args.cache_dir
+        if cache_dir:
+            cache_dir = os.path.join(cache_dir, "hub")
+            os.makedirs(cache_dir, exist_ok=True)
+        snapshot_download(
+            repo_id=args.model,
+            cache_dir=cache_dir,
+            local_files_only=False,
+        )
+        print("Snapshot download complete.")
+        print("Tip: set HF_HOME to your cache dir for offline runs.")
+        return
+
+    # Force download now (so later we can run with local_files_only=True).
+    # This loads weights into RAM, so prefer --snapshot for large models.
     tok = AutoTokenizer.from_pretrained(args.model, local_files_only=False)
     _ = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=False)
 

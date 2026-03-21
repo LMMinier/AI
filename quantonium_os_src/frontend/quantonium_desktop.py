@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
-﻿#!/usr/bin/env python3
+# (shebang removed; Windows/PyQt entrypoint)
 """
 QuantoniumOS Desktop Manager - Scientific Minimal Design with SVG Icons
 ======================================================
@@ -688,17 +688,33 @@ class QuantoniumDesktop(QMainWindow):
     def launch_app_subprocess(self, app_data):
         """Fallback subprocess launcher for apps that can't be integrated"""
         import subprocess
+        import datetime
         app_name = app_data["name"]
         app_path = app_data["path"]
         
         try:
             project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            venv_py = os.path.join(project_root, ".venv", "Scripts", "python.exe")
+            python_exe = venv_py if os.path.exists(venv_py) else sys.executable
+
+            stdout = subprocess.PIPE
+            stderr = subprocess.PIPE
+            if "qshll_chatbox" in app_path.lower():
+                os.makedirs(os.path.join(project_root, "logs"), exist_ok=True)
+                ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                stdout = open(os.path.join(project_root, "logs", f"chatbox_{ts}_stdout.log"), "w", encoding="utf-8")
+                stderr = open(os.path.join(project_root, "logs", f"chatbox_{ts}_stderr.log"), "w", encoding="utf-8")
+
             process = subprocess.Popen(
-                [sys.executable, app_path], 
+                [python_exe, "-X", "faulthandler", app_path], 
                 cwd=project_root,
-                stdout=subprocess.DEVNULL if "qshll_chatbox" in app_path.lower() else subprocess.PIPE,
-                stderr=subprocess.DEVNULL if "qshll_chatbox" in app_path.lower() else subprocess.PIPE,
-                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == 'win32' and "qshll_chatbox" in app_path.lower() else 0
+                stdout=stdout,
+                stderr=stderr,
+                creationflags=(
+                    subprocess.CREATE_NEW_PROCESS_GROUP
+                    if sys.platform == "win32" and "qshll_chatbox" in app_path.lower()
+                    else 0
+                )
             )
             print(f"Successfully launched {app_name} (PID: {process.pid})")
         except Exception as e:
@@ -850,44 +866,17 @@ class QuantoniumDesktop(QMainWindow):
             traceback.print_exc()
     
     def launch_ai_chat(self):
-        """Launch AI Chat within the OS environment with quantum AI integration"""
+        """Launch AI Chat in an isolated subprocess (protects the desktop UI)."""
         try:
-            print("≡ƒñû Launching AI Chat with Quantum AI System...")
-            
-            # Get project root and set up paths
             project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
             chatbox_path = os.path.join(project_root, "src", "apps", "qshll_chatbox.py")
-            
-            print(f"≡ƒôü Loading chatbox from: {chatbox_path}")
-            
-            # Add project root to Python path for quantum AI imports
-            if project_root not in sys.path:
-                sys.path.insert(0, project_root)
-            
-            # Check if file exists
             if not os.path.exists(chatbox_path):
-                print(f"Γ¥î Chatbox file not found: {chatbox_path}")
+                print(f"Chatbox file not found: {chatbox_path}")
                 return
-            
-            # Import the chatbox module
-            spec = importlib.util.spec_from_file_location("qshll_chatbox", chatbox_path)
-            chat_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(chat_module)
-            
-            print("Γ£à Chatbox module loaded successfully")
-            
-            # Create and show the chatbox window
-            self.ai_chat_window = chat_module.Chatbox()
-            
-            # Force window to be visible and on top
-            self.ai_chat_window.show()
-            self.ai_chat_window.raise_()
-            self.ai_chat_window.activateWindow()
-            
-            print("Γ£à AI Chat launched successfully with Quantum AI integration!")
-            
+
+            self.launch_app_subprocess({"name": "AI Chat", "path": chatbox_path})
         except Exception as e:
-            print(f"Γ¥î Error launching AI Chat: {e}")
+            print(f"Error launching AI Chat: {e}")
             import traceback
             traceback.print_exc()
     
@@ -908,54 +897,6 @@ class QuantoniumDesktop(QMainWindow):
             else:
                 print("Unknown RFT validator class structure")
                 return
-            
-        except Exception as e:
-            print(f"Error launching RFT Validator: {e}")
-            import traceback
-            traceback.print_exc()
-    
-    def launch_ai_chat(self):
-        """Launch AI Chat within the OS environment"""
-        try:
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            chat_path = os.path.join(project_root, "src", "apps", "qshll_chatbox.py")
-            
-            spec = importlib.util.spec_from_file_location("qshll_chatbox", chat_path)
-            chat_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(chat_module)
-            
-            # The class is called 'Chatbox'
-            if hasattr(chat_module, 'Chatbox'):
-                self.ai_chat_window = chat_module.Chatbox()
-                self.ai_chat_window.show()
-            else:
-                print("Unknown AI chat class structure")
-                return
-            
-        except Exception as e:
-            print(f"Error launching AI Chat: {e}")
-            import traceback
-            traceback.print_exc()
-    
-    def launch_rft_validator(self):
-        """Launch RFT Validator within the OS environment"""
-        try:
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-            rft_path = os.path.join(project_root, "src", "apps", "rft_validation_suite.py")
-            
-            spec = importlib.util.spec_from_file_location("rft_validation_suite", rft_path)
-            rft_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(rft_module)
-            
-            # Find the main class (it's called RFTValidationSuite)
-            if hasattr(rft_module, 'RFTValidationSuite'):
-                self.rft_validator_window = rft_module.RFTValidationSuite()
-                self.rft_validator_window.show()
-            else:
-                print("Unknown RFT validator class structure")
-                return
-                
-            self.rft_validator_window.show()
             
         except Exception as e:
             print(f"Error launching RFT Validator: {e}")

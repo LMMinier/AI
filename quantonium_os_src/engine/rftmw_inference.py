@@ -65,17 +65,20 @@ from __future__ import annotations
 import gc
 import hashlib
 import json as _json
+import os
+import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-try:
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    TORCH_AVAILABLE = True
-except ImportError:
-    TORCH_AVAILABLE = False
+import subprocess
+import sys as _sys
+
+TORCH_AVAILABLE: Optional[bool] = None
+torch = None  # type: ignore[assignment]
+AutoModelForCausalLM = None  # type: ignore[assignment]
+AutoTokenizer = None  # type: ignore[assignment]
 
 import sys
 from pathlib import Path
@@ -86,6 +89,50 @@ from quantonium_os_src.engine.rftmw_memory import (
     RFTMWMemoryLayer,
     CompressionMethod,
 )
+
+def _torch_import_healthcheck(*, timeout_s: float = 8.0) -> tuple[bool, str]:
+    """Check torch import in a subprocess (torch DLL issues can terminate the process)."""
+    try:
+        proc = subprocess.run(
+            [_sys.executable, "-c", "import torch; print(getattr(torch,'__version__','ok'))"],
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+        )
+        if proc.returncode == 0:
+            return True, (proc.stdout or "").strip()
+        msg = (proc.stderr or proc.stdout or "").strip()
+        return False, msg or f"torch import failed (exit {proc.returncode})"
+    except subprocess.TimeoutExpired:
+        return False, "torch import timed out"
+    except Exception as e:
+        return False, str(e)
+
+
+def _lazy_import_torch_transformers() -> None:
+    """Import torch/transformers lazily to avoid hard crashes on broken torch installs."""
+    global TORCH_AVAILABLE, torch, AutoModelForCausalLM, AutoTokenizer
+    if TORCH_AVAILABLE is True:
+        return
+    if TORCH_AVAILABLE is False:
+        raise RuntimeError("PyTorch/Transformers unavailable in this environment.")
+
+    ok, detail = _torch_import_healthcheck()
+    if not ok:
+        TORCH_AVAILABLE = False
+        raise RuntimeError(
+            "PyTorch failed to import safely (subprocess check failed). "
+            f"Details: {detail}"
+        )
+
+    import torch as _torch  # noqa: PLC0415
+    from transformers import AutoModelForCausalLM as _AutoModelForCausalLM  # noqa: PLC0415
+    from transformers import AutoTokenizer as _AutoTokenizer  # noqa: PLC0415
+
+    torch = _torch
+    AutoModelForCausalLM = _AutoModelForCausalLM
+    AutoTokenizer = _AutoTokenizer
+    TORCH_AVAILABLE = True
 
 
 class CompressedInferenceEngine:
@@ -103,16 +150,28 @@ class CompressedInferenceEngine:
         kv_keep_ratio: float = 0.30,
         compress_kv: bool = False,  # KV-cache compression (experimental)
         device: str = "cpu",
+        local_files_only: Optional[bool] = None,
+        max_rft_elements: Optional[int] = 2_000_000,
     ):
         self.model_name = model_name_or_path
         self.device = device
         self.compress_kv_flag = compress_kv
+        # If set, prevent Transformers from attempting network downloads.
+        if local_files_only is None:
+            self.local_files_only = (os.getenv("QUANTONIUM_LOCAL_ONLY") == "1")
+        else:
+            self.local_files_only = bool(local_files_only)
+        if self.local_files_only:
+            # Ensure we never attempt network lookups in offline mode.
+            os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
         # Memory layer
         self.memory = RFTMWMemoryLayer(
             entropy_threshold=entropy_threshold,
             weight_keep_ratio=weight_keep_ratio,
             kv_keep_ratio=kv_keep_ratio,
+            max_rft_elements=max_rft_elements,
         )
 
         # Model and tokenizer (loaded lazily)
@@ -165,7 +224,10 @@ class CompressedInferenceEngine:
         # --- Config hash ---------------------------------------------------
         try:
             from transformers import AutoConfig
-            cfg = AutoConfig.from_pretrained(self.model_name)
+            cfg = AutoConfig.from_pretrained(
+                self.model_name,
+                local_files_only=self.local_files_only,
+            )
             cfg_json = cfg.to_json_string(use_diff=False)
             prov["config_hash_sha256"] = hashlib.sha256(
                 cfg_json.encode()
@@ -179,7 +241,8 @@ class CompressedInferenceEngine:
             shapes: Dict[str, list] = {}
             for name in sorted(self._model.state_dict()):
                 tensor = self._model.state_dict()[name]
-                arr = tensor.detach().cpu().numpy().astype(np.float32)
+                # Torch can store weights in bf16; convert before numpy.
+                arr = tensor.detach().to(dtype=torch.float32).cpu().numpy()
                 h.update(name.encode())
                 h.update(arr.tobytes())
                 shapes[name] = list(arr.shape)
@@ -224,16 +287,20 @@ class CompressedInferenceEngine:
 
     def _load_model(self):
         """Load the model and tokenizer."""
-        if not TORCH_AVAILABLE:
-            raise RuntimeError("PyTorch and Transformers required.  "
-                               "pip install torch transformers")
+        _lazy_import_torch_transformers()
 
         print(f"Loading {self.model_name}...")
-        self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+        self._tokenizer = AutoTokenizer.from_pretrained(
+            self.model_name,
+            local_files_only=self.local_files_only,
+        )
         if self._tokenizer.pad_token is None:
             self._tokenizer.pad_token = self._tokenizer.eos_token
 
-        self._model = AutoModelForCausalLM.from_pretrained(self.model_name)
+        self._model = AutoModelForCausalLM.from_pretrained(
+            self.model_name,
+            local_files_only=self.local_files_only,
+        )
         self._model.eval()
         self._model.to(self.device)
 
@@ -254,6 +321,28 @@ class CompressedInferenceEngine:
         """
         Ingest all model weights into the compressed memory layer.
         """
+        _lazy_import_torch_transformers()
+
+        cache_path = os.getenv("QUANTONIUM_RFTMW_CACHE_PATH", "").strip()
+        if not cache_path:
+            cache_dir = os.getenv("QUANTONIUM_RFTMW_CACHE_DIR", "").strip()
+            if cache_dir:
+                safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", self.model_name).strip("_")
+                cache_path = os.path.join(cache_dir, f"{safe_name}.rftmwpk")
+
+        if cache_path and os.path.exists(cache_path):
+            # Fast path: load compressed weights pack, avoid recompressing.
+            self._load_tokenizer()
+            header = self.memory.load_pack(cache_path)
+            meta = header.get("meta") if isinstance(header, dict) else None
+            if isinstance(meta, dict):
+                prov = meta.get("provenance")
+                if isinstance(prov, dict):
+                    self._provenance = dict(prov)
+                self._original_size_bytes = int(meta.get("fp32_size_bytes", 0) or 0)
+            self._compressed = True
+            return
+
         if self._model is None:
             self._load_model()
 
@@ -262,6 +351,31 @@ class CompressedInferenceEngine:
                                  verbose=verbose)
         self._compress_time = time.perf_counter() - t0
         self._compressed = True
+
+        if cache_path:
+            try:
+                self.memory.save_pack(
+                    cache_path,
+                    extra_meta={
+                        "model_name": self.model_name,
+                        "fp32_size_bytes": self._original_size_bytes,
+                        "provenance": dict(self._provenance),
+                    },
+                )
+            except Exception:
+                # Cache is optional; never fail model build because persistence failed.
+                pass
+
+    def _load_tokenizer(self) -> None:
+        if self._tokenizer is not None:
+            return
+        _lazy_import_torch_transformers()
+        self._tokenizer = AutoTokenizer.from_pretrained(
+            self.model_name,
+            local_files_only=self.local_files_only,
+        )
+        if self._tokenizer.pad_token is None:
+            self._tokenizer.pad_token = self._tokenizer.eos_token
 
     def restore_and_generate(
         self,
@@ -291,7 +405,10 @@ class CompressedInferenceEngine:
         # Newer transformers rejects state_dict= with a model name, so we
         # load config-only, instantiate an empty model, and load manually.
         from transformers import AutoConfig
-        config = AutoConfig.from_pretrained(self.model_name)
+        config = AutoConfig.from_pretrained(
+            self.model_name,
+            local_files_only=self.local_files_only,
+        )
         model = AutoModelForCausalLM.from_config(config)
         # Use strict=False because our compressed dict may lack attn.bias
         # (buffer, not parameter) and we may have lm_head tied to wte.
@@ -299,16 +416,24 @@ class CompressedInferenceEngine:
         model.eval()
         model.to(self.device)
 
-        # Tokenize
-        input_ids = self._tokenizer.encode(
-            prompt + self._tokenizer.eos_token, return_tensors="pt"
-        ).to(self.device)
+        # Tokenize with attention mask to avoid generate() warning when pad==eos.
+        tokenized = self._tokenizer(
+            prompt + self._tokenizer.eos_token,
+            return_tensors="pt",
+            padding=False,
+            truncation=False,
+        )
+        input_ids = tokenized["input_ids"].to(self.device)
+        attention_mask = tokenized.get("attention_mask")
+        if attention_mask is not None:
+            attention_mask = attention_mask.to(self.device)
 
         # Generate
         t_gen_start = time.perf_counter()
         with torch.no_grad():
             outputs = model.generate(
                 input_ids,
+                attention_mask=attention_mask,
                 max_new_tokens=max_new_tokens,
                 temperature=temperature,
                 do_sample=do_sample,
@@ -325,7 +450,12 @@ class CompressedInferenceEngine:
         del model, state_dict
         gc.collect()
 
-        return response
+        # Best-effort chat stop: prevent the model from starting a new turn.
+        for stop in ("<|user|>", "<|system|>", "<|assistant|>", "</s>"):
+            idx = response.find(stop)
+            if idx >= 0:
+                response = response[:idx]
+        return response.strip()
 
     # ----------------------------------------------------------------
     # Coherence test

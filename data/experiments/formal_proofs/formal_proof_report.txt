@@ -4,7 +4,7 @@
 ==============================================================================
 
   Axiom count:   7
-  Theorem count: 8
+  Theorem count: 10
   Test sizes:    [8, 16, 32, 64, 128]
 
 ─── AXIOM SYSTEM ─────────────────────────────────────────────
@@ -24,19 +24,19 @@
     Proof steps: 12
     Key bounds:
       condition_N128 = 10.172489931247673
-      condition_N16 = 3.5861685912386347
-      condition_N32 = 6.40092420056765
-      condition_N64 = 12.21238865287141
-      condition_N8 = 1.65437888655517
+      condition_N16 = 3.5861685912386356
+      condition_N32 = 6.400924200567646
+      condition_N64 = 12.212388652871416
+      condition_N8 = 1.6543788865551698
       min_gap_N128 = 0.005024998740630338
       min_gap_N16 = 0.03444185374863373
       min_gap_N32 = 0.021286236252203494
       min_gap_N64 = 0.008130618755773256
       min_gap_N8 = 0.09016994374947451
-      sigma_min_N128 = 0.12632894950690454
+      sigma_min_N128 = 0.12632894950690457
       sigma_min_N16 = 0.36982974188792117
-      sigma_min_N32 = 0.19573075503939738
-      sigma_min_N64 = 0.11120756584922864
+      sigma_min_N32 = 0.19573075503939755
+      sigma_min_N64 = 0.11120756584922857
       sigma_min_N8 = 0.7363769101077327
 
   [THM2] Canonical U Unitary  [CONSTRUCTIVE] [✓ VERIFIED]
@@ -44,63 +44,111 @@
     Dependencies: ['THM1']
     Proof steps: 9
     Key bounds:
-      unitarity_err_N128 = 7.332183290708775e-14
-      unitarity_err_N16 = 1.1140793092687816e-14
-      unitarity_err_N32 = 2.9010835143024775e-14
-      unitarity_err_N64 = 4.615937948824566e-14
-      unitarity_err_N8 = 4.557643562776648e-15
+      unitarity_err_N128 = 7.775719598034445e-14
+      unitarity_err_N16 = 1.2418254858170472e-14
+      unitarity_err_N32 = 3.3065792383689895e-14
+      unitarity_err_N64 = 4.952295402698405e-14
+      unitarity_err_N8 = 4.750192385413552e-15
 
   [THM6] Φ ≠ DFT  [CONSTRUCTIVE] [✓ VERIFIED]
     Statement: U_φ is not equivalent to any permuted/rephased DFT matrix
     Dependencies: ['THM2']
     Proof steps: 8
     Key bounds:
-      dft_dist_N128 = 0.22359364255011452
-      dft_dist_N16 = 0.2558914818315494
-      dft_dist_N32 = 0.1736289541416475
-      dft_dist_N64 = 0.15604300669368343
-      dft_dist_N8 = 0.31645443624186537
-      mag_std_N128 = 0.01883787649044358
-      mag_std_N16 = 0.05396808297749148
-      mag_std_N32 = 0.029965092444100703
-      mag_std_N64 = 0.03783480013528804
-      mag_std_N8 = 0.03706048782094687
+      dft_dist_N128 = 0.2235936425501145
+      dft_dist_N16 = 0.2558914818315503
+      dft_dist_N32 = 0.1736289541416477
+      dft_dist_N64 = 0.15604300669368365
+      dft_dist_N8 = 0.31645443624186526
+      mag_std_N128 = 0.01883787649044354
+      mag_std_N16 = 0.053968082977491574
+      mag_std_N32 = 0.02996509244410072
+      mag_std_N64 = 0.03783480013528779
+      mag_std_N8 = 0.03706048782094691
+
+  [THM8] Golden Spectral Concentration  [CONSTRUCTIVE] [✓ VERIFIED]
+    Statement: The Golden-Hull Analytic Ensemble signals reside in an O(log N)-dimensional subspace (rank K = O(log N)). The oracle basis achieves K₀.₉₉ = O(log N). The canonical RFT achieves K₀.₉₉(U_φ) < K₀.₉₉(F) with growing gap ΔK₀.₉₉ ∝ N^α.
+    Dependencies: ['THM1']
+    Proof steps: 28
+    Key bounds:
+      N128_delta = 23.424999999999997
+      N128_dft_k99 = 78.765
+      N128_oracle_k99 = 14.44
+      N128_rank = 16
+      N128_rft_k99 = 55.34
+      N32_delta = 4.205000000000002
+      N32_dft_k99 = 24.91
+      N32_oracle_k99 = 11.03
+      N32_rank = 12
+      N32_rft_k99 = 20.705
+      N64_delta = 7.280000000000001
+      N64_dft_k99 = 44.83
+      N64_oracle_k99 = 12.8
+      N64_rank = 14
+      N64_rft_k99 = 37.55
+      computational_count = 2
+      constructive_count = 3
+      dft_scaling_exponent = 0.8311147064702915
+      gap_scaling_exponent = 1.2389356711457016
+      total_lemmas = 5
+      trials_per_size = 200
+      verified_lemmas = 5
+
+  [THM8D] Golden Spectral Concentration (Diophantine)  [DIOPHANTINE] [✓ VERIFIED]
+    Statement: The DFT spectral leakage for golden signals is a NUMBER-THEORETIC THEOREM (Hurwitz 1891): golden frequencies never align with DFT bins, causing Dirichlet-kernel leakage. The RFT has zero structural mismatch (same φ-grid). Therefore K₀.₉₉(U_φ) < K₀.₉₉(F) is Diophantine, not empirical.
+    Dependencies: ['THM1', 'THM8']
+    Proof steps: 42
+    Key bounds:
+      N128_ci_lo = 21.924750000000003
+      N128_gap = 22.779999999999994
+      N32_ci_lo = 3.870000000000001
+      N32_gap = 4.120000000000001
+      N64_ci_lo = 6.8098749999999955
+      N64_gap = 7.210000000000001
+      classical_count = 3
+      constructive_count = 1
+      diophantine_count = 2
+      gap_scaling_exponent = 1.2335257522624457
+      hurwitz_constant = 0.4472135954999579
+      total_lemmas = 6
+      trials_per_size = 200
+      verified_lemmas = 6
 
   [THM9] Maassen-Uffink Uncertainty  [DEDUCTIVE] [✓ VERIFIED]
     Statement: ∀x: H(|x|²) + H(|U_φ†x|²) ≥ -2 log μ(U_φ)
     Dependencies: ['THM2']
     Proof steps: 23
     Key bounds:
-      H_sum_delta_N128 = 6.861445315225794
-      H_sum_delta_N16 = 3.8627915240612993
-      H_sum_delta_N32 = 4.930448289532694
-      H_sum_delta_N64 = 5.70166241133836
-      H_sum_delta_N8 = 2.9855459730774085
-      H_sum_gaussian_N128 = 12.664912560260822
+      H_sum_delta_N128 = 6.861445315225786
+      H_sum_delta_N16 = 3.862791524061298
+      H_sum_delta_N32 = 4.9304482895327
+      H_sum_delta_N64 = 5.7016624113383445
+      H_sum_delta_N8 = 2.9855459730774077
+      H_sum_gaussian_N128 = 12.664912560260817
       H_sum_gaussian_N16 = 6.628192964674509
       H_sum_gaussian_N32 = 9.118447017655697
-      H_sum_gaussian_N64 = 10.997924275746598
-      H_sum_gaussian_N8 = 4.904806621376868
+      H_sum_gaussian_N64 = 10.997924275746595
+      H_sum_gaussian_N8 = 4.904806621376869
       H_sum_golden_qp_N128 = 8.537601188951811
       H_sum_golden_qp_N16 = 5.220083482496364
-      H_sum_golden_qp_N32 = 6.498167376252857
-      H_sum_golden_qp_N64 = 7.5519370725260995
-      H_sum_golden_qp_N8 = 4.107574924301462
-      H_sum_uniform_N128 = 10.82509088070882
-      H_sum_uniform_N16 = 6.690424200287632
-      H_sum_uniform_N32 = 8.913209975254034
-      H_sum_uniform_N64 = 8.828533656930514
+      H_sum_golden_qp_N32 = 6.4981673762528604
+      H_sum_golden_qp_N64 = 7.551937072526097
+      H_sum_golden_qp_N8 = 4.1075749243014625
+      H_sum_uniform_N128 = 10.825090880708826
+      H_sum_uniform_N16 = 6.6904242002876355
+      H_sum_uniform_N32 = 8.913209975254045
+      H_sum_uniform_N64 = 8.828533656930494
       H_sum_uniform_N8 = 4.580613953897935
-      bound_N128 = 5.46807171469331
-      bound_N16 = 3.1314602780764518
-      bound_N32 = 4.1901818172561285
-      bound_N64 = 3.9422282182497406
-      bound_N8 = 2.5581114826736626
-      mu_N128 = 0.1503049203244191
-      mu_N16 = 0.3378067031049917
-      mu_N32 = 0.2340533129786679
-      mu_N64 = 0.2550559905091149
-      mu_N8 = 0.4120651212293706
+      bound_N128 = 5.4680717146933215
+      bound_N16 = 3.131460278076453
+      bound_N32 = 4.190181817256126
+      bound_N64 = 3.942228218249752
+      bound_N8 = 2.558111482673661
+      mu_N128 = 0.1503049203244185
+      mu_N16 = 0.3378067031049916
+      mu_N32 = 0.23405331297866816
+      mu_N64 = 0.25505599050911393
+      mu_N8 = 0.41206512122937083
 
   [THM10] Polar Uniqueness  [CONSTRUCTIVE] [✓ VERIFIED]
     Statement: U_φ = Φ(Φ†Φ)^{-1/2} is the unique unitary polar factor of Φ
@@ -112,53 +160,53 @@
       beat_count_N32 = 0
       beat_count_N64 = 0
       beat_count_N8 = 0
-      min_eig_N128 = 0.12632894950690357
-      min_eig_N16 = 0.3698297418879209
-      min_eig_N32 = 0.1957307550393992
-      min_eig_N64 = 0.11120756584922908
-      min_eig_N8 = 0.7363769101077332
-      polar_err_N128 = 4.5792576136899164e-14
-      polar_err_N16 = 7.545475574959074e-15
-      polar_err_N32 = 1.6941916533332554e-14
-      polar_err_N64 = 2.745476010854689e-14
-      polar_err_N8 = 3.50055721268764e-15
+      min_eig_N128 = 0.1263289495069035
+      min_eig_N16 = 0.36982974188792167
+      min_eig_N32 = 0.19573075503939935
+      min_eig_N64 = 0.1112075658492272
+      min_eig_N8 = 0.736376910107732
+      polar_err_N128 = 4.8098865676336354e-14
+      polar_err_N16 = 7.812675868312065e-15
+      polar_err_N32 = 1.8767611580799037e-14
+      polar_err_N64 = 2.907073362128334e-14
+      polar_err_N8 = 2.434739399832161e-15
 
   [THM11] No Exact Diagonalization  [CONSTRUCTIVE] [✓ VERIFIED]
     Statement: U_φ does not diagonalize C_φ: ||offdiag(U†C_φU)||_F > 0
     Dependencies: ['THM2']
     Proof steps: 7
     Key bounds:
-      normality_err_N128 = 27.298579989369525
+      normality_err_N128 = 27.29857998936951
       normality_err_N16 = 5.464003971561917
       normality_err_N32 = 23.329788691099097
-      normality_err_N64 = 19.340464207948305
+      normality_err_N64 = 19.3404642079483
       normality_err_N8 = 1.7172041137250584
-      offdiag_ratio_N128 = 0.3036244331381539
-      offdiag_ratio_N16 = 0.30275350374819504
-      offdiag_ratio_N32 = 0.4736480313316127
-      offdiag_ratio_N64 = 0.34704186057571634
-      offdiag_ratio_N8 = 0.18290623321530794
+      offdiag_ratio_N128 = 0.3036244331381525
+      offdiag_ratio_N16 = 0.3027535037481951
+      offdiag_ratio_N32 = 0.4736480313316133
+      offdiag_ratio_N64 = 0.34704186057571323
+      offdiag_ratio_N8 = 0.1829062332153079
 
   [THMA] Nearest Unitary Optimality  [DEDUCTIVE] [✓ VERIFIED]
     Statement: U_φ = argmin_{V unitary} ||Φ - V||_F
     Dependencies: ['THM10']
     Proof steps: 8
     Key bounds:
-      margin_N128 = 12.658642375479111
-      margin_N16 = 4.078034901696869
-      margin_N32 = 6.301847682326627
-      margin_N64 = 8.714539343998906
-      margin_N8 = 2.9423619997361303
+      margin_N128 = 12.658642375479118
+      margin_N16 = 4.078034901696867
+      margin_N32 = 6.301847682326624
+      margin_N64 = 8.714539343998911
+      margin_N8 = 2.942361999736131
 
   [CONJ12] Variational Minimality (Conjecture)  [EMPIRICAL] [✓ VERIFIED]
     Statement: U_φ = argmin_U J(U) = Σ_{m=1}^{M} 2^{-m} ||offdiag(U†C_φ^m U)||²_F
     Dependencies: ['THM2', 'THM11']
     Proof steps: 6
     Key bounds:
-      J_identity_N16 = 3.098862593126219
-      J_identity_N24 = 4.944569729100965
-      J_identity_N32 = 15.809141547604677
-      J_identity_N8 = 0.48389316087392725
+      J_identity_N16 = 3.098862593126224
+      J_identity_N24 = 4.944569729100944
+      J_identity_N32 = 15.809141547604783
+      J_identity_N8 = 0.4838931608739273
       beat_count_N16 = 0
       beat_count_N24 = 0
       beat_count_N32 = 0
@@ -168,6 +216,8 @@
   THM1 ← (axioms only)
   THM2 ← THM1
   THM6 ← THM2
+  THM8 ← THM1
+  THM8D ← THM1, THM8
   THM9 ← THM2
   THM10 ← THM1
   THM11 ← THM2
@@ -175,16 +225,18 @@
   CONJ12 ← THM2, THM11
 
 ─── SUMMARY ────────────────────────────────────────────────
-  Verified:     8/8
-  Constructive: 5
+  Verified:     10/10
+  Constructive: 6
   Deductive:    2
+  Diophantine:  1
   Empirical:    1 (conjectures, not fully proven)
 
   CLASSIFICATION:
     CONSTRUCTIVE = proven by exhibiting witness + axioms
     DEDUCTIVE    = follows from published theorems + prior results
+    DIOPHANTINE  = number-theoretic proof (Hurwitz, Weyl, Steinhaus)
     EMPIRICAL    = numerical evidence only; remains a conjecture
 
 ==============================================================================
 
-Verification time: 1.90s
+Verification time: 19.90s
