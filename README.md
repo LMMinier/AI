@@ -1,3 +1,10 @@
+I see exactly what happened here. When you copied the text, the top half kept its formatting, but the bottom half lost all of its code blocks and tables (they turned into plain, unformatted text).
+
+Here is the **fully repaired** version. I fixed the code blocks in the Quick Start section and rebuilt the tables at the bottom so they will render perfectly on GitHub.
+
+Just copy this entire block and replace the text in your `README.md`:
+
+````markdown
 # Resonant Fourier Transform (RFT) — Research Framework
 
 [![RFT Framework DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17712905.svg)](https://doi.org/10.5281/zenodo.17712905)
@@ -25,12 +32,12 @@ This is **classical signal processing**. No qubits, no quantum gates, no exponen
 ### Canonical RFT Definition
 
 $$
-\Phi_{n,k} = \frac{1}{\sqrt{N}} \exp\!\bigl(j\,2\pi\,\text{frac}((k{+}1)\,\phi)\,n\bigr), \qquad
-\widetilde{\Phi} = \Phi\,(\Phi^\dagger\Phi)^{-1/2}
+\Phi_{n,k} = \frac{1}{\sqrt{N}} \exp\left(j 2\pi \text{frac}((k+1)\phi) n\right), \qquad
+\widetilde{\Phi} = \Phi(\Phi^\dagger\Phi)^{-1/2}
 $$
 
 $$
-\text{RFT}(x) = \widetilde{\Phi}^\dagger\,x, \qquad x = \widetilde{\Phi}\,\hat{x}
+\text{RFT}(x) = \widetilde{\Phi}^\dagger x, \qquad x = \widetilde{\Phi}\hat{x}
 $$
 
 | Property | Status | Proof |
@@ -84,9 +91,9 @@ git clone [https://github.com/LMMinier/quantoniumos.git](https://github.com/LMMi
 cd quantoniumos
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
+````
 
-Python
-
+```python
 from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
 import numpy as np
 
@@ -95,46 +102,65 @@ x = np.random.randn(256)
 y = rft.forward_transform(x)
 x_rec = rft.inverse_transform(y)
 print(f"Roundtrip error: {np.linalg.norm(x - x_rec) / np.linalg.norm(x):.2e}")
+```
 
-Reproducibility
-Bash
+## Reproducibility
 
+```bash
 ./verify_setup.sh          # Environment check
 ./reproduce_results.sh     # Full verification pipeline
 pytest tests/proofs/ -v    # All theorem tests
+```
 
-Additional Components
+-----
+
+## Additional Components
 
 Beyond the core RFT, this repository includes exploratory/supporting work:
-Area	Location	Status
-Hybrid codecs	algorithms/rft/hybrids/	DCT–RFT cascade compression (research)
-Crypto primitives	algorithms/rft/crypto/	RFT-SIS hash — research only, NOT for production
-Hardware RTL	hardware/	RFTPU accelerator concept (TL-Verilog, no silicon)
-C++/SIMD engine	src/rftmw_native/	Optional 3–10x speedup for large N
 
-These are not the primary novelty. They are applications of or experiments with the canonical RFT.
-Documentation
-Doc	Purpose
-docs/THEOREMS_RFT_IRONCLAD.md	Formal proofs (Theorems 1–11)
-docs/MATHEMATICAL_CLAIMS_INVENTORY.md	Complete claims inventory with status
-docs/NON_CLAIMS.md	What RFT does NOT claim
-docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md	Pre-answered reviewer questions
-docs/NOVEL_ALGORITHMS.md	Full algorithm inventory (36 distinct)
-docs/TECHNICAL_DETAILS.md	Variants, benchmarks, API reference
-docs/guides/GETTING_STARTED.md	First run, examples, learning path
-Licensing
-License	Applies To	Commercial	Research
-AGPL-3.0	Non-claiming files	With AGPL compliance	Free
-Research-Only (NC)	Patent-practicing files (list)	Requires license	Free
+| Area | Location | Status |
+|------|----------|--------|
+| **Hybrid codecs** | [algorithms/rft/hybrids/](https://www.google.com/search?q=algorithms/rft/hybrids/) | DCT–RFT cascade compression (research) |
+| **Crypto primitives** | [algorithms/rft/crypto/](https://www.google.com/search?q=algorithms/rft/crypto/) | RFT-SIS hash — **research only, NOT for production** |
+| **Hardware RTL** | [hardware/](https://www.google.com/search?q=hardware/) | RFTPU accelerator concept (TL-Verilog, no silicon) |
+| **C++/SIMD engine** | [src/rftmw\_native/](https://www.google.com/search?q=src/rftmw_native/) | Optional 3–10x speedup for large $N$ |
 
-USPTO Application: 19/169,399 — Hybrid Computational Framework for Quantum and Resonance Simulation
+These are **not** the primary novelty. They are applications of or experiments with the canonical RFT.
+
+-----
+
+## Documentation
+
+| Doc | Purpose |
+|-----|---------|
+| [docs/THEOREMS\_RFT\_IRONCLAD.md](https://www.google.com/search?q=docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs (Theorems 1–11) |
+| [docs/MATHEMATICAL\_CLAIMS\_INVENTORY.md](https://www.google.com/search?q=docs/MATHEMATICAL_CLAIMS_INVENTORY.md) | Complete claims inventory with status |
+| [docs/NON\_CLAIMS.md](https://www.google.com/search?q=docs/NON_CLAIMS.md) | What RFT does NOT claim |
+| [docs/LIMITATIONS\_AND\_REVIEWER\_CONCERNS.md](https://www.google.com/search?q=docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md) | Pre-answered reviewer questions |
+| [docs/NOVEL\_ALGORITHMS.md](https://www.google.com/search?q=docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory (36 distinct) |
+| [docs/TECHNICAL\_DETAILS.md](https://www.google.com/search?q=docs/TECHNICAL_DETAILS.md) | Variants, benchmarks, API reference |
+| [docs/guides/GETTING\_STARTED.md](https://www.google.com/search?q=docs/guides/GETTING_STARTED.md) | First run, examples, learning path |
+
+## Licensing
+
+| License | Applies To | Commercial | Research |
+|---------|------------|------------|----------|
+| **AGPL-3.0** | Non-claiming files | With AGPL compliance | Free |
+| **Research-Only (NC)** | Patent-practicing files ([list](https://www.google.com/search?q=docs/project/CLAIMS_PRACTICING_FILES.txt)) | Requires license | Free |
+
+**USPTO Application:** 19/169,399 — *Hybrid Computational Framework for Quantum and Resonance Simulation*
 ("Quantum" in the patent title refers to mathematical structure — unitarity, phase coherence — not quantum computing.)
-For commercial licensing: luisminier79@gmail.com | PATENT_NOTICE.md
-Author
+For commercial licensing: **luisminier79@gmail.com** | [PATENT\_NOTICE.md](https://www.google.com/search?q=docs/project/PATENT_NOTICE.md)
 
-Luis M. Minier — independent, self-funded researcher. No university/corporate affiliation.
+## Author
+
+**Luis M. Minier** — independent, self-funded researcher. No university/corporate affiliation.
 Built with AI coding assistants (Copilot, Gemini, GPT-4) under human architectural direction.
-Contributing
+
+## Contributing
 
 PRs welcome for: fast kernels, numerical analysis, formal proofs, compression benchmarks, docs/tests.
-Respect the license split (AGPL vs research-only). See CONTRIBUTING.md.
+Respect the license split (AGPL vs research-only). See [CONTRIBUTING.md](https://www.google.com/search?q=CONTRIBUTING.md).
+
+```
+```
