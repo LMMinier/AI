@@ -1,10 +1,3 @@
-I see exactly what happened here. When you copied the text, the top half kept its formatting, but the bottom half lost all of its code blocks and tables (they turned into plain, unformatted text).
-
-Here is the **fully repaired** version. I fixed the code blocks in the Quick Start section and rebuilt the tables at the bottom so they will render perfectly on GitHub.
-
-Just copy this entire block and replace the text in your `README.md`:
-
-````markdown
 # Resonant Fourier Transform (RFT) — Research Framework
 
 [![RFT Framework DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17712905.svg)](https://doi.org/10.5281/zenodo.17712905)
