@@ -39,6 +39,9 @@
 #include <cstdint>
 #include <algorithm>
 #include <stdexcept>
+#include <memory>
+#include <mutex>
+#include <unordered_map>
 
 #ifdef __AVX2__
 #include <immintrin.h>
@@ -79,6 +82,18 @@ constexpr double TWO_PI = 2.0 * PI;
 using Complex = std::complex<double>;
 using ComplexVec = std::vector<Complex>;
 using RealVec = std::vector<double>;
+
+// ============================================================================
+// Safety Limits (production guardrails)
+// ============================================================================
+
+// Computing the true canonical basis uses an O(N^3) eigendecomposition and stores
+// an N×N complex matrix. In production streaming mode, keep this strictly bounded.
+#ifndef RFTMW_CANONICAL_MAX_N
+#define RFTMW_CANONICAL_MAX_N 256
+#endif
+
+constexpr size_t RFTMW_CANONICAL_MAX_N_RUNTIME = static_cast<size_t>(RFTMW_CANONICAL_MAX_N);
 
 // ============================================================================
 // Gram Normalization for True Canonical RFT
@@ -294,6 +309,32 @@ inline ComplexVec compute_canonical_basis(size_t N) {
 }
 
 // ============================================================================
+// Canonical Basis Global Cache (shared across threads)
+// ============================================================================
+
+inline std::shared_ptr<const ComplexVec> get_canonical_basis_shared(size_t n) {
+    if (n > RFTMW_CANONICAL_MAX_N_RUNTIME) {
+        throw std::runtime_error(
+            "Canonical basis disabled for n > RFTMW_CANONICAL_MAX_N (O(N^3) build / O(N^2) apply). "
+            "Use forward_hybrid()/inverse_hybrid() for streaming.");
+    }
+
+    static std::mutex mu;
+    static std::unordered_map<size_t, std::weak_ptr<const ComplexVec>> cache;
+
+    std::lock_guard<std::mutex> lock(mu);
+    if (auto it = cache.find(n); it != cache.end()) {
+        if (auto existing = it->second.lock()) {
+            return existing;
+        }
+    }
+
+    auto basis = std::make_shared<ComplexVec>(compute_canonical_basis(n));
+    cache[n] = basis;
+    return basis;
+}
+
+// ============================================================================
 // SIMD-Accelerated Phase Modulation Kernels
 // ============================================================================
 
@@ -498,6 +539,62 @@ inline void fft_radix2_inplace(Complex* data, size_t n, bool inverse = false) {
     // NO normalization here - handled by RFTMWEngine
 }
 
+inline size_t next_pow2(size_t v) {
+    if (v <= 1) return 1;
+    size_t p = 1;
+    while (p < v) p <<= 1;
+    return p;
+}
+
+/**
+ * Bluestein FFT (chirp-Z) for arbitrary n in O(m log m), m=pow2(2n-1).
+ *
+ * Computes the unnormalized DFT (no 1/n scaling), matching fft_radix2_inplace
+ * conventions in this file.
+ */
+inline void fft_bluestein_inplace(Complex* data, size_t n, bool inverse = false) {
+    if (n <= 1) return;
+
+    const int s = inverse ? +1 : -1;  // sign in exp(i*s*2πkn/n)
+    const size_t m = next_pow2(2 * n - 1);
+
+    ComplexVec a(m, Complex(0.0, 0.0));
+    ComplexVec b(m, Complex(0.0, 0.0));
+
+    for (size_t k = 0; k < n; ++k) {
+        const double kk = static_cast<double>(k) * static_cast<double>(k);
+        const double angle_a = static_cast<double>(s) * PI * kk / static_cast<double>(n);
+        const double angle_b = -static_cast<double>(s) * PI * kk / static_cast<double>(n);
+        const Complex w_a(std::cos(angle_a), std::sin(angle_a));
+        const Complex w_b(std::cos(angle_b), std::sin(angle_b));
+
+        a[k] = data[k] * w_a;
+        b[k] = w_b;
+        if (k != 0) {
+            b[m - k] = w_b;
+        }
+    }
+
+    fft_radix2_inplace(a.data(), m, false);
+    fft_radix2_inplace(b.data(), m, false);
+
+    for (size_t i = 0; i < m; ++i) {
+        a[i] *= b[i];
+    }
+
+    fft_radix2_inplace(a.data(), m, true);
+
+    // Normalize the inverse FFT for convolution (our inverse FFT is unnormalized).
+    const double inv_m = 1.0 / static_cast<double>(m);
+
+    for (size_t k = 0; k < n; ++k) {
+        const double kk = static_cast<double>(k) * static_cast<double>(k);
+        const double angle_post = static_cast<double>(s) * PI * kk / static_cast<double>(n);
+        const Complex w_post(std::cos(angle_post), std::sin(angle_post));
+        data[k] = (a[k] * inv_m) * w_post;
+    }
+}
+
 /**
  * Mixed-radix FFT for non-power-of-2 sizes.
  * Falls back to DFT for prime factors.
@@ -511,21 +608,10 @@ inline void fft_mixed_radix(Complex* data, size_t n, bool inverse = false) {
         fft_radix2_inplace(data, n, inverse);
         return;
     }
-    
-    // General DFT for non-power-of-2 (O(n^2) fallback)
-    ComplexVec result(n);
-    double sign = inverse ? 1.0 : -1.0;
-    
-    for (size_t k = 0; k < n; ++k) {
-        result[k] = Complex(0.0, 0.0);
-        for (size_t j = 0; j < n; ++j) {
-            double angle = sign * TWO_PI * static_cast<double>(k * j) / static_cast<double>(n);
-            result[k] += data[j] * Complex(std::cos(angle), std::sin(angle));
-        }
-        // NO normalization here - handled by RFTMWEngine
-    }
-    
-    std::copy(result.begin(), result.end(), data);
+
+    // Production-safe path: avoid O(n^2) fallbacks (time-bomb in streaming).
+    // Use Bluestein's algorithm to compute the exact n-point DFT in O(n log n).
+    fft_bluestein_inplace(data, n, inverse);
 }
 
 // ============================================================================
@@ -562,7 +648,7 @@ private:
     Variant variant_;
     RealVec phase_cache_;
     ComplexVec basis_cache_;  // For ASM kernel basis matrix
-    ComplexVec canonical_U_;  // Gram-normalized canonical basis U = Φ(Φ†Φ)^{-1/2}
+    std::shared_ptr<const ComplexVec> canonical_U_;  // shared Gram-normalized basis U (global cache)
     size_t canonical_N_ = 0;  // Size of cached canonical basis
     bool use_simd_;
     bool use_asm_;
@@ -871,18 +957,25 @@ public:
     ComplexVec forward(const RealVec& input) {
         size_t n = input.size();
         if (n == 0) return {};
+
+        // Production guardrail: do not build/apply the O(N^2)/O(N^3) canonical path at large N.
+        // Automatically fall back to the O(N log N) hybrid surrogate.
+        if (n > RFTMW_CANONICAL_MAX_N_RUNTIME) {
+            return forward_hybrid(input);
+        }
         
         // Ensure canonical basis is computed for this size
         ensure_canonical_basis(n);
         
         ComplexVec result(n);
+        const ComplexVec& U = *canonical_U_;
         
         // X = U† × x  (analysis transform)
         for (size_t k = 0; k < n; ++k) {
             Complex sum(0.0, 0.0);
             for (size_t m = 0; m < n; ++m) {
                 // U†[k,m] = conj(U[m,k])
-                sum += std::conj(canonical_U_[m * n + k]) * input[m];
+                sum += std::conj(U[m * n + k]) * input[m];
             }
             result[k] = sum;
         }
@@ -895,12 +988,19 @@ public:
      * Caches the result for reuse.
      */
     void ensure_canonical_basis(size_t n) {
-        if (canonical_N_ == n && !canonical_U_.empty()) {
+        if (n > RFTMW_CANONICAL_MAX_N_RUNTIME) {
+            // Refuse to allocate/build canonical basis beyond the production cap.
+            canonical_U_.reset();
+            canonical_N_ = 0;
+            return;
+        }
+
+        if (canonical_N_ == n && canonical_U_) {
             return;  // Already computed
         }
         
-        // Compute true canonical basis with Gram normalization
-        canonical_U_ = compute_canonical_basis(n);
+        // Compute/load true canonical basis with Gram normalization (shared across threads)
+        canonical_U_ = get_canonical_basis_shared(n);
         canonical_N_ = n;
     }
     
@@ -917,18 +1017,25 @@ public:
     RealVec inverse(const ComplexVec& input) {
         size_t n = input.size();
         if (n == 0) return {};
+
+        // Production guardrail: do not build/apply the O(N^2)/O(N^3) canonical path at large N.
+        // Automatically fall back to the O(N log N) hybrid surrogate.
+        if (n > RFTMW_CANONICAL_MAX_N_RUNTIME) {
+            return inverse_hybrid(input);
+        }
         
         // Ensure canonical basis is computed for this size
         ensure_canonical_basis(n);
         
         RealVec result(n);
+        const ComplexVec& U = *canonical_U_;
         
         // x = U × X  (synthesis transform)
         for (size_t m = 0; m < n; ++m) {
             Complex sum(0.0, 0.0);
             for (size_t k = 0; k < n; ++k) {
                 // U[m,k]
-                sum += canonical_U_[m * n + k] * input[k];
+                sum += U[m * n + k] * input[k];
             }
             result[m] = sum.real();
         }
