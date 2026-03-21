@@ -27,8 +27,8 @@ Let $\phi := (1+\sqrt{5})/2$.
 
 ### D1 (Raw φ-grid exponential basis Φ)
 Fix $N$ and define the golden frequency grid
-$$f_k := \operatorname{frac}((k+1)\phi) \in [0,1), \quad k \in \{0,\dots,N-1\},$$
-where $\operatorname{frac}(t)=t-\lfloor t\rfloor$.
+$$f_k := \text{frac}((k+1)\phi) \in [0,1), \quad k \in \{0,\dots,N-1\},$$
+where $\text{frac}(t)=t-\lfloor t\rfloor$.
 
 Define the raw (generally non-orthogonal) basis $\Phi \in \mathbb{C}^{N\times N}$ by
 $$\Phi[n,k] := \exp(i2\pi f_k n)/\sqrt{N}, \quad n,k \in \{0,\dots,N-1\}.$$
