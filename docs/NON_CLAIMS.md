@@ -2,7 +2,7 @@
 
 > **Purpose:** Explicitly state what Φ-RFT does NOT do to prevent overclaiming by omission.
 >
-> **Last Updated:** February 2026
+> **Last Updated:** March 2026
 
 ---
 
@@ -34,9 +34,11 @@ where $E[k] = e^{i \cdot 2\pi \cdot \text{frac}((k+1)\phi)}$ (phase schedule: `P
 
 **Power-of-2 Requirement**: Native FFT requires power-of-2 sizes. Non-power-of-2 inputs are automatically padded to the next power of 2 (e.g., N=12800 → N=16384).
 
-**Benchmark Results** (vs quantum simulators):
-| N | RFTMW-Hybrid | Qiskit | Cirq | PennyLane | Speedup |
-|---|--------|--------|------|-----------|---------|
+> **⚠️ Speedup Caveat:** The table below compares RFTMW-Hybrid **against quantum circuit simulators** (Qiskit, Cirq, PennyLane) — **NOT against FFTW or numpy.fft**. RFTMW-Hybrid does NOT outperform optimized FFT libraries for general use. The speedup is relevant only when the use case requires quantum-like simulation semantics.
+
+**Benchmark Results** (vs quantum simulators only — see caveat above):
+| N | RFTMW-Hybrid | Qiskit | Cirq | PennyLane | Speedup vs simulators |
+|---|--------|--------|------|-----------|---------------------|
 | 64 | 0.004ms | 0.406ms | 0.872ms | 0.758ms | **105×** |
 | 1024 | 0.035ms | 0.505ms | 1.265ms | 1.165ms | **14×** |
 | 16384 | 0.700ms | 1.220ms | 1.635ms | 2.663ms | **1.7×** |
@@ -193,11 +195,7 @@ No. The hybrid algorithm applies golden-ratio phase modulation **after** the FFT
 
 **Pure RFT** (naive): O(N²) eigendecomposition — slower than FFT.
 
-**Hybrid FFT/RFT**: O(N log N) via FFT + O(N) phase modulation — **faster than quantum simulators** (Qiskit, Cirq, PennyLane) due to:
-- AVX2/FMA SIMD acceleration in native C++
-- Zero framework overhead
-- Golden-ratio phase precomputation
-- Cooley-Tukey radix-2 FFT with bit-reversal
+**Hybrid FFT/RFT**: O(N log N) via FFT + O(N) phase modulation — **faster than quantum simulators** (Qiskit, Cirq, PennyLane) due to AVX2/FMA SIMD acceleration, zero framework overhead, and golden-ratio phase precomputation. It is **not faster than FFTW** for general-purpose FFT workloads.
 
 ### "Isn't this cherry-picked?"
 
@@ -247,11 +245,11 @@ Speed matters less than representation quality for these applications.
 ## References
 
 - [HYBRID_FFT_RFT_ALGORITHM.md](HYBRID_FFT_RFT_ALGORITHM.md) — Complete hybrid algorithm specification
-- [VERIFIED_BENCHMARKS.md](research/benchmarks/VERIFIED_BENCHMARKS.md) — Reproducible benchmark results  
+- [VERIFIED_BENCHMARKS.md](research/benchmarks/VERIFIED_BENCHMARKS.md) — Reproducible benchmark results
 - [GLOSSARY.md](GLOSSARY.md) — Term definitions
 - [manuals/BENCHMARK_PROTOCOL.md](manuals/BENCHMARK_PROTOCOL.md) — How to reproduce benchmarks
 - [../LICENSE-CLAIMS-NC.md](../LICENSE-CLAIMS-NC.md) — Patent-practicing files license
 
 ---
 
-*Last updated: February 2026*
+*Last updated: March 2026*
