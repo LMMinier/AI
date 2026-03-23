@@ -1,13 +1,13 @@
-# QuantoniumOS User Documentation
+# quantoniumos OS User Documentation
 
-User guides and tutorials for QuantoniumOS applications and features.
+User guides and tutorials for quantoniumos OS applications and features.
 
 ## User Guide Categories
 
 ### Getting Started
 - **Installation Guide** - System setup and requirements
 - **Quick Start Tutorial** - Basic usage walkthrough
-- **System Overview** - Understanding QuantoniumOS architecture
+- **System Overview** - Understanding quantoniumos OS architecture
 - **First Steps** - Creating your first quantum simulation
 
 ### Application Guides
@@ -18,7 +18,7 @@ User guides and tutorials for QuantoniumOS applications and features.
 
 ### Advanced Usage
 - **Algorithm Integration** - Using RFT algorithms in your code
-- **Custom Applications** - Building apps on QuantoniumOS
+- **Custom Applications** - Building apps on quantoniumos OS
 - **Performance Optimization** - Maximizing system performance
 - **Troubleshooting** - Common issues and solutions
 
