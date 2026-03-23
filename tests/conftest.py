@@ -2,6 +2,7 @@
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # Ensure repository root is importable so tests can import `core.*` shims
 import os
+if os.path.exists(r'C:\mingw64\bin'): os.add_dll_directory(r'C:\mingw64\bin')
 import sys
 import random
 import numpy as np
