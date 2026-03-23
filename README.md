@@ -16,7 +16,7 @@ A novel **unitary transform basis** — the Resonant Fourier Transform (RFT) —
 
 This is **classical signal processing**. No qubits, no quantum gates, no exponential speedup.
 
-> **Note:** "QuantoniumOS" is a legacy project name. This repository is a research-grade signal processing library, not an operating system.
+> **Note:** "quantoniumos OS" is a legacy project name. This repository is a research-grade signal processing library, not an operating system.
 
 ---
 
@@ -33,16 +33,16 @@ $$
 \text{RFT}(x) = \widetilde{\Phi}^\dagger x, \qquad x = \widetilde{\Phi}\hat{x}
 $$
 
-| Property | Status | Proof |
-|----------|--------|-------|
+| Property | Status | Proof / Source |
+|----------|--------|----------------|
 | **Unitary** ($\widetilde{\Phi}^\dagger\widetilde{\Phi}=I$) | **Proven (Theorem 2)** | Gram normalization of full-rank $\Phi$. |
-| **Numerical Stability** | **Proven (Observation 11 & Polar Law)** | $\kappa(\widetilde{\Phi}) = 1.00$; avoids the growth of floating-point errors at large $N$ via deterministic polar-factor normalization. |
+| **Numerical Stability** | **Empirical (Observation 11)** | $\kappa(\widetilde{\Phi}) = 1.00$; avoids floating-point growth via deterministic polar-factor normalization. Not yet proved asymptotically (see Non-theorem 12). |
 | **Not a DFT** (up to phases) | **Proven (Theorem 6)** | $\phi$ irrational $\Rightarrow$ frequencies never rational. |
-| **Golden spectral concentration** | **Proven (Theorem 8)** | Eliminates the Diophantine frequency-offset $\epsilon$ causing spectral leakage in DFT. Constant-factor advantage on golden quasi-periodic signals: $\mathbb{E}[K_{0.99}(\widetilde{\Phi},x)] \approx c_\phi N + o(N)$ vs $\mathbb{E}[K_{0.99}(F,x)] \approx c_F N + o(N)$, with $c_\phi < c_F$ (3–8 % fewer coefficients). |
+| **Golden spectral concentration** | **Empirically observed / Theorem E (engineering-grade)** | Constant-factor advantage on golden quasi-periodic signals: $\mathbb{E}[K_{0.99}(\widetilde{\Phi},x)] \approx c_\phi N + o(N)$ vs $\mathbb{E}[K_{0.99}(F,x)] \approx c_F N + o(N)$, with $c_\phi < c_F$ (3–8% fewer coefficients). Supported by Weyl equidistribution / Diophantine theory but not yet a closed formal proof. |
 | **Invertibility** | **Proven (Theorem 1)** | Full rank via Vandermonde + irrational nodes. |
 | **Twisted convolution** | **Proven (Theorem 4)** | $\widetilde{\Phi}(x \star_\Phi h) = (\widetilde{\Phi}x) \odot (\widetilde{\Phi}h)$. |
 
-**Theorem 8** is the key result: it establishes a reproducible constant-factor reduction in spectral support size for the golden quasi-periodic ensemble $\mathcal{E}_\phi$, with the advantage now proven as a **number-theoretic theorem** (Diophantine upgrade via Hurwitz 1891, Steinhaus–Sós 1957, Weyl 1916, Erdős–Turán 1948). The oracle (rank-$K$ subspace) achieves $O(\log N)$ sparsity; the actual RFT basis improves the constant in linear scaling. See the precise statement in [docs/THEOREMS_RFT_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md).
+> **Theorem numbering note:** Theorem 8 in [`docs/THEOREMS_RFT_IRONCLAD.md`](docs/THEOREMS_RFT_IRONCLAD.md) refers to the **Maassen–Uffink entropic uncertainty** bound. The spectral concentration result above is labeled **Theorem E** (engineering-grade / test-backed) in that file. See the theorems doc for precise statements.
 
 Full proofs: [docs/THEOREMS_RFT_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Claims inventory: [docs/MATHEMATICAL_CLAIMS_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md)
 
@@ -78,7 +78,7 @@ Implementation: [algorithms/rft/](algorithms/rft/) | Variant reference: [algorit
 * **Fast Surrogate (** $\Psi$ **):** $O(N \log N)$ utilizing the factorized $\phi$-phase FFT algorithm.
 
 ### In-Progress: The Short-Time Resonance Transform (STRT)
-For long-context sequence modeling (like LLM KV-cache compression), chunking activations into hard non-overlapping blocks severs global resonance and introduces severe boundary artifacts. We are actively developing the **Short-Time Resonance Transform (STRT)**. 
+For long-context sequence modeling (like LLM KV-cache compression), chunking activations into hard non-overlapping blocks severs global resonance and introduces severe boundary artifacts. We are actively developing the **Short-Time Resonance Transform (STRT)**.
 
 Recent empirical benchmarks on real models demonstrate that utilizing an overlapping Hann window scheme (e.g., $N=256$, hop=128) reduces relative boundary error by ~47% compared to hard blockwise compression, while maintaining the exact same retained coefficient budget. This bridges local feature extraction with global energy redistribution.
 
@@ -87,11 +87,11 @@ Recent empirical benchmarks on real models demonstrate that utilizing an overlap
 ## Quick Start
 
 ```bash
-git clone [https://github.com/LMMinier/quantoniumos.git](https://github.com/LMMinier/quantoniumos.git)
+git clone https://github.com/LMMinier/quantoniumos.git
 cd quantoniumos
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-````
+```
 
 ```python
 from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
@@ -133,11 +133,11 @@ These are **not** the primary novelty. They are applications of or experiments w
 
 | Doc | Purpose |
 |-----|---------|
-| [docs/THEOREMS\_RFT\_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs (Theorems 1–11) |
+| [docs/THEOREMS\_RFT\_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs (Theorems 1–15, Observations, Non-theorems) |
 | [docs/MATHEMATICAL\_CLAIMS\_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md) | Complete claims inventory with status |
 | [docs/NON\_CLAIMS.md](docs/NON_CLAIMS.md) | What RFT does NOT claim |
 | [docs/LIMITATIONS\_AND\_REVIEWER\_CONCERNS.md](docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md) | Pre-answered reviewer questions |
-| [docs/NOVEL\_ALGORITHMS.md](docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory (36 distinct) |
+| [docs/NOVEL\_ALGORITHMS.md](docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory |
 | [docs/TECHNICAL\_DETAILS.md](docs/TECHNICAL_DETAILS.md) | Variants, benchmarks, API reference |
 | [docs/guides/GETTING\_STARTED.md](docs/guides/GETTING_STARTED.md) | First run, examples, learning path |
 
@@ -161,6 +161,3 @@ Built with AI coding assistants (Copilot, Gemini, GPT-4) under human architectur
 
 PRs welcome for: fast kernels, numerical analysis, formal proofs, compression benchmarks, docs/tests.
 Respect the license split (AGPL vs research-only). See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-```
-```
