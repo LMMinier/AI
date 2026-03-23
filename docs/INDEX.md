@@ -299,5 +299,5 @@ When adding new documentation:
 
 **End of Documentation Index**
 
-*This index organizes all QuantoniumOS documentation for easy navigation.*  
+*This index organizes all quantoniumos documentation for easy navigation.*  
 *Update this file whenever major documentation changes occur.*
