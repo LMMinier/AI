@@ -48,6 +48,30 @@ Full proofs: [docs/THEOREMS_RFT_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Cl
 
 ---
 
+## Relationship to Prior Art
+
+> **For peer reviewers:** This section is the canonical novelty boundary statement. The full technical treatment is in [`docs/THEOREMS_RFT_IRONCLAD.md § Relationship to Prior Art`](docs/THEOREMS_RFT_IRONCLAD.md).
+
+### vs. NUDFT (Non-Uniform Discrete Fourier Transform)
+
+The raw basis matrix $\Phi$ is a **Type-I NUDFT matrix** — this overlap is acknowledged. The canonical RFT departs from NUDFT in three precise ways:
+
+1. **Inversion:** NUDFT uses pseudo-inverse or iterative solvers. Canonical RFT applies Löwdin polar orthogonalization $U := \Phi(\Phi^\dagger\Phi)^{-1/2}$, yielding an **exact unitary** with $U^\dagger U = I$ (Theorem 2, Theorem 9).
+2. **Orthogonality:** NUDFT does not orthogonalize its basis. Canonical RFT constructs the **unique nearest unitary** to $\Phi$ via the polar decomposition (Theorem A).
+3. **Signal-class design:** NUDFT is a general framework with no preferred grid. The $\phi$-grid is specifically chosen for Weyl equidistribution and Diophantine irrationality properties, enabling the sparsity result for $S_\phi(K)$ signals (Theorem 15).
+
+Löwdin orthogonalization has been applied to UWB waveform design (Wang et al., *Signal Processing* 92:649, 2012) but not to a golden-ratio frequency grid for signal-class-specific sparsity. That combination is the claimed contribution.
+
+### vs. LCT / FrFT (Linear Canonical Transform / Fractional Fourier Transform)
+
+The Fast RFT surrogate $\Psi = D_\phi C_\sigma F$ superficially resembles LCT chirp structure. The distinction is exact: LCT/FrFT frequency grids are always **rational** multiples of $1/N$, while $f_k = \operatorname{frac}((k+1)\phi)$ is **irrational** for all $k$. This means $\Psi$ cannot be expressed as any LCT/FrFT variant up to diagonal phases and permutation — proven by rational/irrational contradiction in Theorem 6.
+
+### vs. Frame Theory
+
+The raw $\Phi$ is a frame in the sense of Duffin & Schaeffer (1952). The dual-frame coefficient recovery in Theorem 15 is a standard frame-theory application. The novelty is not in frame theory itself but in the specific $\phi$-grid design, the Löwdin orthogonalization to a unitary polar factor, and the signal-class sparsity characterization.
+
+---
+
 ## RFT Variants
 
 The canonical RFT has 14 operator/geometric variants, each targeting different signal families:
@@ -112,7 +136,7 @@ print(f"Roundtrip error: {np.linalg.norm(x - x_rec) / np.linalg.norm(x):.2e}")
 pytest tests/proofs/ -v    # All theorem tests
 ```
 
------
+---
 
 ## Additional Components
 
@@ -127,13 +151,13 @@ Beyond the core RFT, this repository includes exploratory/supporting work:
 
 These are **not** the primary novelty. They are applications of or experiments with the canonical RFT.
 
------
+---
 
 ## Documentation
 
 | Doc | Purpose |
 |-----|---------|
-| [docs/THEOREMS\_RFT\_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs (Theorems 1–15, Observations, Non-theorems) |
+| [docs/THEOREMS\_RFT\_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs + full Prior Art positioning |
 | [docs/MATHEMATICAL\_CLAIMS\_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md) | Complete claims inventory with status |
 | [docs/NON\_CLAIMS.md](docs/NON_CLAIMS.md) | What RFT does NOT claim |
 | [docs/LIMITATIONS\_AND\_REVIEWER\_CONCERNS.md](docs/LIMITATIONS_AND_REVIEWER_CONCERNS.md) | Pre-answered reviewer questions |
