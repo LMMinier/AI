@@ -1,6 +1,6 @@
-# QuantoniumOS Project Roadmap
+# quantoniumos OS Project Roadmap
 
-This document outlines the high-level development roadmap for QuantoniumOS.
+This document outlines the high-level development roadmap for quantoniumos OS.
 
 ## Guiding Principles
 
