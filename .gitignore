@@ -214,3 +214,7 @@ recovered_weights/
 ai/training/models/
 ai/models/huggingface/
 *.optimizer.pt
+
+hardware/tb/obj_phi_rft/*.gch
+hardware/tb/obj_phi_rft/*.fast.gch
+hardware/tb/obj_phi_rft/*.slow.gch
