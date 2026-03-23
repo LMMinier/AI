@@ -207,3 +207,10 @@ libwinpthread-1.dll
 # Test result logs
 full_system_test_results.txt
 *_test_results.txt
+.venv/
+ai/hf_cache/
+ai/cache/
+recovered_weights/
+ai/training/models/
+ai/models/huggingface/
+*.optimizer.pt
