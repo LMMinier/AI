@@ -21,6 +21,57 @@ This file does **not** pretend to prove:
 
 ---
 
+## Relationship to Prior Art
+
+> **Purpose:** Precisely position the canonical RFT against the closest existing literature so reviewers have a clear novelty boundary. This section is the authoritative statement for peer review purposes.
+
+### P1 — Relationship to NUDFT (Non-Uniform Discrete Fourier Transform)
+
+The raw basis matrix $\Phi$ defined in D1 is **mathematically a Type-I NUDFT matrix**: it evaluates complex exponentials at non-uniform frequencies $f_k = \operatorname{frac}((k+1)\phi)$ on a uniform sample grid $n \in \{0,\dots,N-1\}$. This overlap must be explicitly acknowledged.
+
+The canonical RFT **departs from NUDFT in three precise ways:**
+
+| Dimension | NUDFT (standard) | Canonical RFT |
+|-----------|-----------------|---------------|
+| **Inversion** | Pseudo-inverse, iterative solvers (CGLS, LSQR), or Lagrange/Newton interpolation — no exact inverse in general | Löwdin polar orthogonalization $U := \Phi(\Phi^\dagger\Phi)^{-1/2}$ yields an **exact unitary** with $U^\dagger U = I$ (Theorem 2) |
+| **Basis orthogonality** | Raw $\Phi$ is non-orthogonal; NUDFT does not orthogonalize the basis — it solves a least-squares problem | Canonical RFT explicitly constructs a **unitary basis** via the unique polar factor (Theorem 9) |
+| **Frequency grid design** | NUDFT is a general framework — any frequency set works; no grid is preferred | RFT fixes $f_k = \operatorname{frac}((k+1)\phi)$ specifically, motivated by Weyl equidistribution (Weyl 1916) and the Diophantine irrationality of $\phi$ to ensure no two frequencies are rationally commensurate (Theorem 1 proof) |
+| **Signal-class claim** | NUDFT makes no claim about sparsity or energy compaction for any signal family | Canonical RFT claims KLT-like energy compaction specifically for $\phi$-quasi-periodic signals $S_\phi(K)$ (Theorem 15, Theorem E) |
+
+**Summary statement for reviewers:**
+> The raw basis $\Phi$ is a Type-I NUDFT matrix. The canonical RFT is distinguished by applying Löwdin orthogonalization to $\Phi$, yielding the unique unitary $U = \Phi(\Phi^\dagger\Phi)^{-1/2}$. Standard NUDFT literature uses pseudo-inverse or iterative solvers and does not construct a unitary basis. The novelty claim lies in this orthogonalization step combined with the specific $\phi$-grid design motivated by Weyl equidistribution theory, and the resulting signal-class-specific sparsity result (Theorem 15).
+
+**What has been done in NUDFT literature vs. here:**
+Gram matrices and Löwdin-style orthogonalization have been applied to UWB pulse design (Wetz et al. 2006, Lüke et al. 2012) and to spectrally efficient waveform families (Wang et al. 2012, *Signal Processing* 92:649). None of that literature applies the polar factor construction to a golden-ratio irrational frequency grid for the purpose of basis design and signal-class-specific sparsity. The application domain, grid choice, and sparsity characterization are the contributions here.
+
+### P2 — Relationship to LCT / FrFT (Linear Canonical Transform / Fractional Fourier Transform)
+
+The Linear Canonical Transform (LCT) and Fractional Fourier Transform (FrFT) generalize the DFT via chirp-phase modulation and rotation in the time-frequency plane. The Fast RFT surrogate $\Psi = D_\phi C_\sigma F$ superficially resembles LCT structure (chirp × FFT × phase).
+
+**The distinction is exact and proven (Theorem 6):**
+- LCT/FrFT frequency grids are always **rational** multiples of $1/N$ — the transform remains within the DFT family up to affine phase.
+- The Fast RFT phase $\theta_k = 2\pi \operatorname{frac}((k+1)\phi)$ uses **irrational** fractional parts. Since $\phi$ is irrational, $f_k$ is never rational, so $\Psi$ cannot be expressed as any LCT/FrFT variant up to diagonal phases and permutation.
+- This is the content of Theorem 6: the contradiction follows from rational vs. irrational frequency separation.
+
+### P3 — Relationship to Frame Theory
+
+The raw $\Phi$ is a **frame** (a possibly overcomplete or non-orthogonal spanning set) in the sense of Duffin & Schaeffer (1952). The dual-frame coefficient recovery in Theorem 15 Part 1 is a standard frame-theory result applied to our specific $\phi$-grid. The novelty is **not** in frame theory itself but in:
+1. The specific $\phi$-grid choice and its Diophantine properties.
+2. The Löwdin orthogonalization to the unitary polar factor $U$.
+3. The sparsity characterization for the $S_\phi(K)$ signal class (Theorem 15 Parts 2–3).
+
+### P4 — What the Number-Theoretic References Contribute
+
+The following classical results are **applied**, not originated, in this work:
+- **Weyl (1916):** Equidistribution of $\{n\phi\}$ mod 1 — used to motivate the $\phi$-grid's uniform frequency coverage.
+- **Hurwitz (1891):** Best rational approximations to $\phi$ — relevant to the Diophantine near-collision concern in Observation 11.
+- **Steinhaus–Sós (1957):** Three-distance theorem — provides the gap structure of $\{n\phi\}$ on the circle, supporting the quasi-uniform spacing of $f_k$.
+- **Erdős–Turán (1948):** Discrepancy bounds for exponential sums — relevant to Observation 14.
+
+Claiming these as novel contributions would be incorrect. They are the mathematical foundation on which the $\phi$-grid design rests.
+
+---
+
 ## Definitions
 
 Let $\phi := (1+\sqrt{5})/2$.
@@ -239,6 +290,8 @@ Taking the union over finitely many \(m\) preserves measure zero, so outside thi
 | **Complexity** | $O(N \log N)$ for Fast RFT | Theorem 13 |
 | **Decorrelation** | Mean cross-energy decreases (average case) | Observation 11 |
 | **Conditioning** | Not yet proved asymptotically | Non-theorem 12 |
+| **Distinct from NUDFT** | Löwdin ortho + $\phi$-grid design + sparsity claim | P1 (Prior Art section) |
+| **Distinct from LCT/FrFT** | Irrational $\phi$-phase ≠ any affine phase | Theorem 6 + P2 |
 
 ---
 
@@ -253,3 +306,11 @@ Taking the union over finitely many \(m\) preserves measure zero, so outside thi
 - Maassen & Uffink (1988), *Physical Review Letters*.
 - Kronecker-sequence discrepancy results (Koksma-Hlawka context).
 - Micciancio et al., Lattice-based cryptography (SIS context).
+- Weyl, H. (1916). Über die Gleichverteilung von Zahlen mod. Eins. *Mathematische Annalen* 77, 313–352.
+- Hurwitz, A. (1891). Ueber die angenäherte Darstellung der Irrationalzahlen durch rationale Brüche. *Mathematische Annalen* 39, 279–284.
+- Steinhaus, H. (1957). One hundred problems in elementary mathematics.
+- Erdős, P. & Turán, P. (1948). On a problem in the theory of uniform distribution. *Indagationes Mathematicae* 10.
+- Duffin, R.J. & Schaeffer, A.C. (1952). A class of nonharmonic Fourier series. *Transactions of the AMS* 72, 341–366. [Frame theory foundation]
+- Wang, X. et al. (2012). Approximation of Löwdin orthogonalization to a spectrally efficient waveform. *Signal Processing* 92(3), 649–660. [Closest prior art for Löwdin applied to waveform design]
+- Dutt, A. & Rokhlin, V. (1993). Fast Fourier transforms for nonequispaced data. *SIAM Journal on Scientific Computing* 14(6). [NUFFT foundation]
+- Potts, D. et al. (2001). Fast Fourier transforms for nonequispaced data: A tutorial. *Modern Sampling Theory*. [NUDFT survey]
