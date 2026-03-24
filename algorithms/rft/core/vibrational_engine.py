@@ -1,18 +1,15 @@
-#!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
-# Copyright (C) 2025 Luis M. Minier / quantoniumos
-"""
-Vibrational Engine Implementation - QuantoniumOS
-================================================
-
-Service that checks if a container resonates at a given frequency.
-"""
-
-from .geometric_container import GeometricContainer
-
-class VibrationalEngine:
-    def retrieve_data(self, container: GeometricContainer, frequency: float) -> str:
-        if container.check_resonance(frequency):
-            data = container.get_data()
-            return data if data is not None else ''
-        return ''
+# =============================================================================
+# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
+# Copyright (c) 2024-2026 Luis M. Minier. All rights reserved.
+#
+# Patent Pending: USPTO Application 19/169,399
+# "Hybrid Computational Framework for Quantum and Resonance Simulation"
+#
+# PERMITTED: View for peer review and academic verification only.
+#            Run to reproduce published experimental results.
+# NOT PERMITTED: Copy, modify, redistribute, fork, implement independently,
+#                or use commercially without a written patent license.
+#
+# Commercial licensing: luisminier79@gmail.com
+# See LICENSE-SPX-PROPRIETARY.md for full terms.
+# =============================================================================
