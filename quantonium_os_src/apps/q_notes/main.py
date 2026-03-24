@@ -1,13 +1,11 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
-# Copyright (C) 2026 Luis M. Minier / quantoniumos
-# This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
-# under LICENSE-CLAIMS-NC.md (research/education only). Commercial
-# rights require a separate patent license from the author.
+# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
+# Copyright (C) 2026 Luis M. Minier / QuantoniumOS
+# See LICENSE-SPX-PROPRIETARY.md for terms.
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
 """
-Q-Notes ΓÇö Quantum Text Editor (revamped)
+Q-Notes — Quantum Text Editor (revamped)
 - Minimal, fast, persistent
 - Debounced autosave to disk
 - Search + keyboard shortcuts
@@ -152,7 +150,7 @@ class QNotes(QMainWindow):
         slyt = QVBoxLayout(sidebar); slyt.setContentsMargins(16,16,16,16); slyt.setSpacing(10)
 
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search notesΓÇª  (Ctrl+K)")
+        self.search.setPlaceholderText("Search notes…  (Ctrl+K)")
         self.search.textChanged.connect(self._filter_notes)
         slyt.addWidget(self.search)
 
@@ -190,8 +188,8 @@ class QNotes(QMainWindow):
 
         row = QHBoxLayout()
         saveb   = QPushButton("Save (Ctrl+S)"); saveb.clicked.connect(self.save_note_dialog)
-        exportb = QPushButton("ExportΓÇª");       exportb.clicked.connect(self.export_current)
-        toggleb = QPushButton("Preview Γîÿ");     toggleb.clicked.connect(self.toggle_preview)
+        exportb = QPushButton("Export…");       exportb.clicked.connect(self.export_current)
+        toggleb = QPushButton("Preview ⇸");     toggleb.clicked.connect(self.toggle_preview)
         themeb  = QPushButton("Dark/Light");    themeb.clicked.connect(self.toggle_theme)
         row.addWidget(saveb); row.addWidget(exportb); row.addWidget(toggleb); row.addWidget(themeb)
         row.addStretch(1)
@@ -218,12 +216,11 @@ class QNotes(QMainWindow):
         w = QWidget(); w.setFixedHeight(56)
         l = QVBoxLayout(w); l.setContentsMargins(20,8,20,8); l.setSpacing(0)
         t = QLabel(APP_NAME); t.setObjectName("Title")
-        s = QLabel("Secure, minimal notes ΓÇó autosave ΓÇó local storage"); s.setObjectName("SubTitle")
+        s = QLabel("Secure, minimal notes · autosave · local storage"); s.setObjectName("SubTitle")
         l.addWidget(t); l.addWidget(s)
         return w
 
     def _apply_style(self, light=True):
-        # Minimal Quantonium aesthetic
         if light:
             base = """
             QMainWindow, QWidget { background:#fafafa; color:#243342; font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -265,7 +262,6 @@ class QNotes(QMainWindow):
     def _populate_list(self, keep_selection: bool=False):
         current_id = self.current.id if (self.current) else None
         self.list.clear()
-        # sort by updated desc
         for note in sorted(self.notes.values(), key=lambda n: n.updated, reverse=True):
             item = QListWidgetItem(f"{note.title}")
             item.setData(Qt.UserRole, note.id)
@@ -285,12 +281,11 @@ class QNotes(QMainWindow):
         self._load_into_editor(note)
 
     def _load_into_editor(self, note: Note):
-        # Save previous if dirty
         if self._dirty:
             self._save_current_silent()
 
         self.current = note
-        note.text = read_note_text(note)  # ensure latest from disk
+        note.text = read_note_text(note)
 
         self.titleEdit.blockSignals(True)
         self.editor.blockSignals(True)
@@ -317,7 +312,6 @@ class QNotes(QMainWindow):
         save_index(self.notes)
         write_note_text(note)
         self._populate_list()
-        # select the new
         items = self.list.findItems(note.title, Qt.MatchExactly)
         if items:
             self.list.setCurrentItem(items[0])
@@ -344,14 +338,12 @@ class QNotes(QMainWindow):
         new_title = self.titleEdit.text().strip()
         if not new_title: return
         if new_title == self.current.title: return
-        # update filename only if stem changed (keep id)
         old_path = note_path(self.current)
         stem = re.sub(r"[^a-zA-Z0-9\-_]+", "_", new_title).strip("_") or "note"
         new_fname = f"{stem}_{self.current.id}.md"
         self.current.title = new_title
         if new_fname != self.current.filename:
             self.current.filename = new_fname
-            # rename file if exists
             if os.path.exists(old_path):
                 os.replace(old_path, note_path(self.current))
         self.current.updated = time.time()
@@ -361,7 +353,7 @@ class QNotes(QMainWindow):
     def _on_text_change(self):
         self._dirty = True
         self._update_counts()
-        self.autosave.start()  # debounce
+        self.autosave.start()
 
     def _update_counts(self):
         text = self.editor.toPlainText()
@@ -382,7 +374,6 @@ class QNotes(QMainWindow):
         self.statusBar().showMessage(f"Saved at {time.strftime('%H:%M:%S')}")
 
     def save_note_dialog(self):
-        """Export current note to a chosen file (leaves the local store intact)."""
         if not self.current: return
         path, _ = QFileDialog.getSaveFileName(
             self, "Export Note", f"{self.current.title}.md",
@@ -412,7 +403,6 @@ class QNotes(QMainWindow):
         write_note_text(note)
         save_index(self.notes)
         self._populate_list()
-        # select imported
         items = self.list.findItems(note.title, Qt.MatchExactly)
         if items:
             self.list.setCurrentItem(items[0])
@@ -466,14 +456,10 @@ def main():
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
-
-    # Futuristic but readable default font
     app.setFont(QFont("Segoe UI", 10))
-
     win = QNotes()
     win.show()
     sys.exit(app.exec_())
 
 if __name__ == "__main__":
     main()
-

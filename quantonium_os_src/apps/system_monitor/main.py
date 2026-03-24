@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
-# Copyright (C) 2025 Luis M. Minier / quantoniumos
-# This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
-# under LICENSE-CLAIMS-NC.md (research/education only). Commercial
-# rights require a separate patent license from the author.
+# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
+# Copyright (C) 2025 Luis M. Minier / QuantoniumOS
+# See LICENSE-SPX-PROPRIETARY.md for terms.
 """System Monitor - Performance Monitoring Dashboard"""
 
 from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -139,7 +137,6 @@ class MainWindow(QMainWindow):
         proc_group.setLayout(proc_layout)
         layout.addWidget(proc_group)
         
-        # Vertex graph (RFT vertex resonance snapshot)
         self.vertex_fig = None
         self.vertex_canvas = None
         self.vertex_ax = None
@@ -162,7 +159,6 @@ class MainWindow(QMainWindow):
             vertex_group.setLayout(vertex_layout)
             layout.addWidget(vertex_group)
         
-        # Refresh button
         self.refresh_btn = QPushButton("🔄 Refresh")
         self.refresh_btn.clicked.connect(self.update_stats)
         layout.addWidget(self.refresh_btn)
@@ -170,10 +166,9 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Monitoring system performance")
         self.set_dark_theme()
         
-        # Auto-update timer
         self.timer = QTimer()
         self.timer.timeout.connect(self.update_stats)
-        self.timer.start(2000)  # Update every 2 seconds
+        self.timer.start(2000)
         self.update_stats()
     
     def set_dark_theme(self):
@@ -190,22 +185,18 @@ class MainWindow(QMainWindow):
     
     def update_stats(self):
         try:
-            # CPU
             cpu_percent = psutil.cpu_percent(interval=0.1)
             self.cpu_bar.setValue(int(cpu_percent))
             self.cpu_label.setText(f"{cpu_percent:.1f}% - {psutil.cpu_count()} cores")
             
-            # Memory
             mem = psutil.virtual_memory()
             self.mem_bar.setValue(int(mem.percent))
             self.mem_label.setText(f"{mem.used / 1024**3:.1f} GB / {mem.total / 1024**3:.1f} GB ({mem.percent:.1f}%)")
             
-            # Disk
             disk = psutil.disk_usage('/')
             self.disk_bar.setValue(int(disk.percent))
             self.disk_label.setText(f"{disk.used / 1024**3:.1f} GB / {disk.total / 1024**3:.1f} GB ({disk.percent:.1f}%)")
             
-            # Processes (top 5 by CPU)
             processes = []
             for proc in psutil.process_iter(['name', 'cpu_percent', 'memory_info']):
                 try:
@@ -230,7 +221,6 @@ class MainWindow(QMainWindow):
                 self._update_vertex_graph()
 
     def _update_vertex_graph(self):
-        """Render a rotating vertex resonance graph"""
         try:
             vertex_count = 32
             t = time.time()
