@@ -146,7 +146,7 @@ Löwdin orthogonalization has been applied to UWB waveform design (Wang et al., 
 
 ### vs. LCT / FrFT (Linear Canonical Transform / Fractional Fourier Transform)
 
-The Fast RFT surrogate $\Psi = D_\phi C_\sigma F$ superficially resembles LCT chirp structure. The distinction is exact: LCT/FrFT frequency grids are always **rational** multiples of $1/N$, while $f_k = \operatorname{frac}((k+1)\phi)$ is **irrational** for all $k$. This means $\Psi$ cannot be expressed as any LCT/FrFT variant up to diagonal phases and permutation — proven by rational/irrational contradiction in Theorem 6.
+The Fast RFT surrogate $\Psi = D_\phi C_\sigma F$ superficially resembles LCT chirp structure. The distinction is exact: LCT/FrFT frequency grids are always **rational** multiples of $1/N$, while $f_k = \text{frac}((k+1)\phi)$ is **irrational** for all $k$. This means $\Psi$ cannot be expressed as any LCT/FrFT variant up to diagonal phases and permutation — proven by rational/irrational contradiction in Theorem 6.
 
 ### vs. Frame Theory
 
