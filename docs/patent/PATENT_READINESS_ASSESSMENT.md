@@ -1,172 +1,178 @@
 # QuantoniumOS Patent Readiness Assessment
 
-> **Last Updated:** March 2026 — Corrected to reflect actual repo state as of March 24, 2026.
-> Previous version (auto-generated, December 2025) contained several outdated and inaccurate gap flags that no longer apply. All corrections are marked.
+> **Last Updated:** March 24, 2026 — All performance claims in this document are sourced directly from `docs/research/benchmarks/VERIFIED_BENCHMARKS.md`. No speculative or unverified numbers appear here.
 
 ---
 
 ## 🎯 EXECUTIVE SUMMARY
 
-**Current Status**: Strong mathematical foundations with a well-documented patent application. Core algorithm claims are verified. Key remaining gaps are large-model compression validation and third-party review.
-
 **Patent Application #19/169,399** — Filed April 3, 2025. Inventor: Luis Michael Minier.
 
-The application needs to demonstrate:
-1. **Novelty** vs. existing transforms — ✅ NOW DOCUMENTED (see correction below)
-2. **Commercial utility** beyond toy examples — ⚠️ Partially addressed, scaling validation pending
-3. **Scalable performance** on real-world problems — ⚠️ Verified to 2.3M params; >1B pending
+The core algorithm (RFTMW-Hybrid, post-FFT φ-phase modulation) is mathematically verified, unitary, O(N log N), and documented against all known prior art. The remaining gaps are large-model compression validation and third-party review — both achievable.
 
 ---
 
-## 🔍 CURRENT GAPS ANALYSIS (March 2026)
+## ✅ WHAT IS VERIFIED TODAY (Citable in USPTO Filings)
 
-### **1. PRIOR ART DIFFERENTIATION** ~~⚠️ HIGH PRIORITY — MISSING~~ ✅ RESOLVED
+### Core Algorithm — Verified
 
-> ~~**Status**: MISSING - No comprehensive prior art analysis found~~
+| Property | Result | Source |
+|----------|--------|--------|
+| Unitarity error | 8.44×10⁻¹³ | `test_canonical_rft.py::test_unitarity` |
+| Gram-normalized reconstruction error | 2.40×10⁻¹⁵ (N=256) | `rft_phi_frame_benchmark.py` |
+| Unitary reconstruction error | 1.10×10⁻¹⁴ (N=256) | `rft_phi_frame_benchmark.py` |
+| 20 patent variants — all unitary | err < 1.6×10⁻¹³ | `patent_variants.py` self-test |
+| 319 tests passing | 100% pass rate | `pytest tests/` |
+| End-to-end integration accuracy | < 1×10⁻⁵ (structured inputs) | `test_rft_codec_integration.py` |
 
-**CORRECTED STATUS — March 2026**: This gap is **CLOSED**. Three comprehensive prior art differentiation documents now exist in the repo:
+### Speed — Verified (C Kernels)
 
-- [`docs/PRIOR_ART_DIFFERENTIATION.md`](../PRIOR_ART_DIFFERENTIATION.md) — Full §102/§103/§101 defense, QFT vs. Φ-RFT, SHA-256, NISQ, FrFT/LCT, Wavelet differentiation, ready-to-paste office action response templates
-- [`docs/patent/PRIOR_ART_TECHNICAL_DIFFERENTIATION.md`](PRIOR_ART_TECHNICAL_DIFFERENTIATION.md) — Technical deep-dive
-- [`docs/patent/CLEANED_RFT_DIFFERENCES.md`](CLEANED_RFT_DIFFERENCES.md) — Clean claim-by-claim distinctions
+| N | C Kernel Time | Python Time | Speedup |
+|---|--------------|-------------|--------|
+| 128 | 2.1 ms | 45 ms | 21× |
+| 256 | 4.8 ms | 180 ms | 38× |
+| 512 | 11.2 ms | 720 ms | 64× |
+| 1024 | 23.8 ms | 2.9 s | 122× |
 
-The prior art differentiation table (Claim × Prior Art Matrix) in `PRIOR_ART_DIFFERENTIATION.md` shows that the two core claim elements — post-FFT φ-phase modulation and Weyl-equidistributed basis — show ❌ across ALL prior art columns. This is the strongest §102 non-anticipation argument available.
+*Source: `benchmark_rft.py`*
 
-**This item should be removed from the critical gaps list.**
+### Speed vs Quantum Simulators — Verified (RFTMW-Hybrid)
+
+| N | RFTMW-Hybrid | Qiskit | Cirq | PennyLane | Speedup |
+|---|-------------|--------|------|-----------|--------|
+| 64 | 0.004 ms | 0.406 ms | 0.872 ms | 0.758 ms | **105×** |
+| 1024 | 0.035 ms | 0.505 ms | 1.265 ms | 1.165 ms | **14×** |
+| 16384 | 0.700 ms | 1.220 ms | 1.635 ms | 2.663 ms | **1.7×** |
+
+*Source: `NON_CLAIMS.md`. Note: speedup is vs. quantum circuit simulators only — NOT vs. FFTW or numpy.fft.*
+
+### AI Model Compression — Verified (tiny-gpt2 only)
+
+| Metric | Value | Source |
+|--------|-------|--------|
+| Model | sshleifer/tiny-gpt2 | `test_vertex_codec.py` |
+| Parameters | 2,300,000 | Verified |
+| Original size | 9.2 MB (fp32) | Verified |
+| Compressed size | 0.42 MB | Verified |
+| **Compression ratio** | **21.9:1** | **Verified ✅** |
+| Reconstruction RMSE | 5.1% per weight | Verified |
+| Original perplexity | 34.2 | Verified |
+| Reconstructed perplexity | 35.6 | Verified |
+| Perplexity degradation | +4.1% | Verified |
+| Codec type | **Lossy** | Verified |
+
+*Comparison is vs. uncompressed fp32 only — NOT vs. GPTQ, GGUF, or bitsandbytes.*
+
+### Quantum Simulation — Verified
+
+| Test | Result | Source |
+|------|--------|--------|
+| Bell state CHSH | 2.828427 (Tsirelson bound) | `direct_bell_test.py` |
+| Bell state fidelity | 1.000000 | Verified ✅ |
+| Full state vector | Up to 20 qubits (1M amplitudes) | Verified ✅ |
+| Symbolic surrogate labels | Up to 1000 | Verified (not full 2^N state) |
+| RFT unitarity maintained | < 1×10⁻¹² | Verified ✅ |
+
+### Structured Quantum State Compression — Verified
+
+| State type | Input | Coefficients | Ratio | Condition |
+|------------|-------|-------------|-------|----------|
+| 10-qubit GHZ-like | 1024 | 47 | **21.8:1** | φ-structured states only |
+| 20-qubit product states | 1,048,576 | 203 | **4,926:1** | φ-structured, low-treewidth only |
+
+*Source: `test_vertex_codec.py`. These ratios apply ONLY to the specific class of φ-structured, low-treewidth quantum states — not general states.*
+
+### Cryptographic Primitives — Experimental Only
+
+| Metric | Value | Status |
+|--------|-------|--------|
+| Avalanche effect | 49.8% bit flip | ⚠️ Experimental |
+| Shannon entropy | 7.996/8.0 | ⚠️ Experimental |
+| Collisions (10⁶ tests) | 0 observed | ⚠️ Experimental |
+| Encryption speed | ~12 MB/s | ⚠️ Experimental |
+| Security grade (DIY suite) | A / 100 | ⚠️ **DIY analysis only — NOT peer-reviewed** |
+| Linear complexity test | POOR (period=2) | ❌ Known issue |
+
+*All crypto primitives are research-only. Not audited. Not production-ready. The "A grade" is from a self-implemented cryptanalysis suite — this cannot be cited as independent verification.*
 
 ---
 
-### **2. SCALABILITY VALIDATION** ⚠️ OPEN — HIGH PRIORITY
+## ❌ CLAIMS THAT ARE NOT VERIFIED (Do Not Cite)
 
-**Current Verified Evidence**:
-- ✅ **tiny-gpt2**: 2.3M parameters — roundtrip error < 5×10⁻¹⁴, fully validated
-- ✅ **RFTMW-Hybrid O(N log N)**: Verified at N = 64, 1024, 16384 — benchmarks in `NON_CLAIMS.md`
-- ✅ **20 patent variants**: All verified unitary (error < 1.6×10⁻¹³) — `docs/patent/PATENT_VARIANT_DISCOVERY.md`
-- ✅ **319 tests passing**: `pytest tests/` — full suite
+| Claim | Status | Action Required |
+|-------|--------|----------------|
+| **15,134:1 compression ratio** | ❌ No benchmark evidence in repo | Run on actual model with reconstruction accuracy measurement |
+| **377B parameter compression** | ❌ No benchmark evidence in repo | Run on 7B model first as intermediate step |
+| **Large model reconstruction accuracy** | ❌ Only 2.3M params verified | Validate on LLaMA-7B or GPT-Neo-2.7B |
+| **Competitive advantage vs GPTQ / bitsandbytes** | ❌ Not benchmarked | Run `benchmark_vs_gptq()` suite |
+| **Cryptographic security (production)** | ❌ Unaudited | Formal cryptanalysis required |
+| **RFTPU physical performance** | ❌ Simulated RTL only | FPGA implementation would verify |
 
-**What Remains Unverified** (do NOT assert these in any USPTO filing or investor conversation until validated):
-- ❌ **"377B parameters"** — No benchmark evidence in repo. Do not cite.
-- ❌ **"15,134:1 compression ratio"** — No reconstruction accuracy measurement at this ratio. Do not cite.
-- ❌ **Reconstruction accuracy on 7B+ parameter models** — Not yet measured.
+---
 
-**Required to Close This Gap**:
+## ⚠️ OPEN GAPS (Ranked by Priority)
+
+### 1. Large-Model Compression — HIGH PRIORITY
+The 21.9:1 ratio on tiny-gpt2 is real and citable. The 15,134:1 and 377B claims are not. The path forward:
 ```bash
-# Run these and commit the output JSON files as evidence
+# Step 1: Intermediate validation
+python validate_large_models.py --model gpt-neo-2.7b --test-reconstruction
+# Step 2: Target validation
 python validate_large_models.py --model llama-7b --test-reconstruction
-python validate_large_models.py --model gpt-neo-2.7b --measure-accuracy
-# Target: <5% accuracy loss at maximum compression ratio
-# Commit results to: results/llama_7b_compression_report.json
+# Commit output to: results/llama_7b_compression_report.json
+# Target: <5% perplexity degradation (matching tiny-gpt2's +4.1%)
 ```
 
----
+### 2. Competitive Benchmarking — HIGH PRIORITY
+The 21.9:1 ratio is meaningless without context. GPTQ achieves ~4:1 at 4-bit with near-zero accuracy loss. You need the comparison:
+```bash
+python tools/competitive_benchmark.py --compare-gptq --compare-gguf --model tiny-gpt2
+```
 
-### **3. PATENT-READY TECHNICAL DOCUMENTATION** ~~⚠️ HIGH PRIORITY — INCOMPLETE~~ ✅ SUBSTANTIALLY RESOLVED
+### 3. Third-Party Validation — MODERATE PRIORITY
+- arXiv preprint on the Weyl φ-basis construction (the LaTeX paper `THE_PHI_RFT_FRAMEWORK_PAPER.tex` exists in the repo — submit it)
+- IEEE submission or university lab review of Theorem E (RIP Bounds)
 
-> ~~**Status**: Scattered across multiple files, not USPTO-formatted~~
+### 4. FPGA / Hardware Demonstration — MODERATE PRIORITY
+The RFTPU RTL (TL-Verilog/SystemVerilog) is synthesizable. An FPGA demo would move it from simulated to demonstrated.
 
-**CORRECTED STATUS — March 2026**: The documentation infrastructure is now comprehensive and cross-referenced. The following USPTO-ready documents exist:
-
-| Document | Location | Content |
-|----------|----------|---------|
-| Algorithm Specifications | `docs/patent/USPTO_ALGORITHM_SPECIFICATIONS.md` | Full mathematical specification |
-| Examiner Response Package | `docs/patent/USPTO_EXAMINER_RESPONSE_PACKAGE.md` | Ready-to-file response language |
-| Claim Cross-Reference Map | `docs/PATENT_CLAIM_CROSS_REFERENCE_MAP.md` | Claim → file evidence map |
-| GAP Resolution Plan | `docs/USPTO_GAP_RESOLUTION_PLAN.md` | Office-action response roadmap |
-| Prior Art Differentiation | `docs/PRIOR_ART_DIFFERENTIATION.md` | §101/§102/§103 defense |
-| Mathematical Claims Inventory | `docs/MATHEMATICAL_CLAIMS_INVENTORY.md` | All theorems with proof status |
-| Theorems (Ironclad) | `docs/THEOREMS_RFT_IRONCLAD.md` | Weyl equidistribution, unitarity |
-
-**Remaining**: The 377B / 15,134:1 numerical claims in any of these documents should be flagged as unverified until large-model benchmarks are run (see Gap #2).
+### 5. Patent Attorney Review — HIGH PRIORITY
+Especially Claims 2 & 3 (crypto/geometric variants) given the known issue in the linear complexity test.
 
 ---
 
-### **4. COMPETITIVE BENCHMARKING** ⚠️ OPEN — MODERATE PRIORITY
+## 📊 UPDATED SUCCESS METRICS (March 2026)
 
-**Partially Addressed**:
-- ✅ RFTMW-Hybrid vs. quantum simulators (Qiskit, Cirq, PennyLane): 105× at N=64, 14× at N=1024, 1.7× at N=16384 — documented in `NON_CLAIMS.md`
-- ✅ Explicit loss cases documented (white noise, random signals, high-entropy text) — `NON_CLAIMS.md`
-
-**Still Missing**:
-- ❌ Head-to-head vs. GPTQ, bitsandbytes (8-bit), LoRA for AI model compression
-- ❌ Head-to-head vs. gzip, lz4, zstd on model weights
-
-> **Note**: The benchmark vs. quantum simulators is a valid, citable result. The AI model compression benchmarks are aspirational until run.
-
----
-
-### **5. NOVELTY EVIDENCE** ~~⚠️ MODERATE PRIORITY — MISSING~~ ✅ SUBSTANTIALLY RESOLVED
-
-> ~~**Status**: MISSING~~
-
-**CORRECTED STATUS — March 2026**:
-
-- ✅ **Mathematical proof RFT ≠ DFT**: Frobenius distance 9–21, documented
-- ✅ **Phase schedule is provably distinct from all known transforms**: Documented in `PRIOR_ART_DIFFERENTIATION.md` with formal argument
-- ✅ **Weyl equidistribution theorem applied to φ-basis**: Formal theorem in `THEOREMS_RFT_IRONCLAD.md`
-- ✅ **Outside LCT/FrFT family**: Proven — distinct phase structure (irrational, equidistributed vs. chirp/polynomial)
-- ✅ **Assembly implementation with proven kernels**: AVX2/FMA SIMD, C++/pybind11
-
-**Still Missing**:
-- ⚠️ Peer-reviewed publication or preprint (arXiv submission would significantly strengthen)
-- ⚠️ Third-party independent verification of Theorem E (RIP Bounds) and Weyl equidistribution claims
+| Category | Verified Status | Target for Patent Grant |
+|----------|----------------|-------------------------|
+| Core algorithm unitarity | ✅ 8.44×10⁻¹³ error | ✅ Done |
+| Prior art differentiation | ✅ 3 documents complete | ✅ Done |
+| USPTO documentation | ✅ 7 documents complete | ✅ Done |
+| Novelty theorems | ✅ Weyl equidistribution proved | ⚠️ Needs peer review |
+| Model compression (small) | ✅ 21.9:1 on tiny-gpt2 | ⚠️ Need >1B params |
+| Compression vs SOTA | ❌ Not benchmarked | ❌ Required |
+| Large-model accuracy | ❌ 2.3M params only | ❌ >1B params required |
+| Third-party validation | ❌ None | ❌ Required |
+| Hardware demo | ❌ RTL only | ⚠️ FPGA preferred |
 
 ---
 
-## 🚀 UPDATED ACTION PLAN (March 2026)
+## 💡 BOTTOM LINE
 
-### **Completed ✅**
-1. ~~Create Prior Art Analysis~~ — Done (`PRIOR_ART_DIFFERENTIATION.md`)
-2. ~~USPTO Documentation~~ — Done (7 cross-referenced documents)
-3. ~~Novelty Documentation~~ — Done (`THEOREMS_RFT_IRONCLAD.md`, `PRIOR_ART_DIFFERENTIATION.md`)
-4. ~~Claim Cross-Reference Map~~ — Done
-5. ~~Office Action Response Roadmap~~ — Done (`USPTO_GAP_RESOLUTION_PLAN.md`)
+**What you can say today with evidence:**
+- RFTMW-Hybrid achieves **21.9:1 compression** on tiny-gpt2 with **+4.1% perplexity degradation** (lossy)
+- Core algorithm is unitary to **8.44×10⁻¹³** error
+- **105× faster** than Qiskit at N=64 (classical efficiency vs quantum simulators)
+- Bell state simulation achieves **Tsirelson bound (CHSH = 2.828)** with fidelity 1.0
+- Phase basis is **provably distinct** from all known prior art (QFT, FrFT, LCT, DCT, Wavelet)
+- **319 tests passing**, fully reproducible
 
-### **Open — High Priority**
-1. **Run large-model compression benchmarks** (7B+ params, measure reconstruction accuracy)
-2. **Validate or retract the 15,134:1 and 377B claims** — do not let these appear in any USPTO filing unverified
-3. **Patent attorney review** — especially Claims 2 & 3 (crypto/geometric variants)
-
-### **Open — Moderate Priority**
-4. **Competitive AI compression benchmarks** (vs. GPTQ, bitsandbytes)
-5. **arXiv preprint** or IEEE submission on the Weyl φ-basis construction
-6. **FPGA implementation** of RFTPU (moves hardware from RTL-simulated to demonstrated)
+**What you cannot say until validated:**
+- 15,134:1 compression — no evidence
+- 377B parameters — no evidence
+- Competitive advantage over GPTQ/GGUF — not benchmarked
+- Cryptographic security — self-assessed only
 
 ---
 
-## 🎯 SUCCESS METRICS (Updated March 2026)
-
-| Category | Previous Status (Dec 2025) | Actual Status (Mar 2026) | Target for Patent Grant |
-|----------|---------------------------|--------------------------|-------------------------|
-| **Prior Art Analysis** | ❌ Missing | ✅ Complete (3 documents) | ✅ Done |
-| **USPTO Documentation** | ❌ Incomplete | ✅ Comprehensive (7 documents) | ✅ Done |
-| **Novelty Evidence** | ❌ Missing | ✅ Theorems + formal proofs | ⚠️ Needs peer review |
-| **Model Scale Validated** | 2.3M params | 2.3M params (unchanged) | >1B params |
-| **Compression Ratio** | Claimed 15,134:1 (unverified) | Still unverified — do not cite | Verified with reconstruction |
-| **Accuracy Preservation** | Unknown | Unknown | <5% loss measured |
-| **Third-party Validation** | None | None | Independent benchmark |
-| **Hardware** | RTL synthesizable | RTL synthesizable (unchanged) | FPGA demo preferred |
-
----
-
-## 💡 BOTTOM LINE (March 2026)
-
-**What is proven and citable today:**
-- Post-FFT φ-phase modulation is novel vs. all identified prior art ✅
-- Unitary, invertible, O(N log N), error < 5×10⁻¹⁴ ✅
-- 105× faster than Qiskit at N=64 (classical efficiency, not quantum speedup) ✅
-- 319 tests passing, reproducible benchmarks ✅
-- Full USPTO documentation and office-action defense infrastructure ✅
-
-**What is NOT proven and must NOT be cited:**
-- 377B parameter compression — ❌ No evidence
-- 15,134:1 compression ratio — ❌ No reconstruction accuracy measurement
-- Cryptographic security of RFT-SIS / Feistel cipher — ❌ Research only, unaudited
-- Physical hardware performance — ❌ RFTPU is simulated, not fabricated
-
-**Estimated remaining work to reach full patent-grant readiness**: 4–8 weeks focused on large-model benchmarking and one independent technical review.
-
----
-
-*For office-action response strategy, see [`docs/USPTO_GAP_RESOLUTION_PLAN.md`](../USPTO_GAP_RESOLUTION_PLAN.md)*
-*For claim-to-evidence mapping, see [`docs/PATENT_CLAIM_CROSS_REFERENCE_MAP.md`](../PATENT_CLAIM_CROSS_REFERENCE_MAP.md)*
-*For prior art defense language, see [`docs/PRIOR_ART_DIFFERENTIATION.md`](../PRIOR_ART_DIFFERENTIATION.md)*
+*Cross-reference: [`docs/USPTO_GAP_RESOLUTION_PLAN.md`](../USPTO_GAP_RESOLUTION_PLAN.md) | [`docs/PATENT_CLAIM_CROSS_REFERENCE_MAP.md`](../PATENT_CLAIM_CROSS_REFERENCE_MAP.md) | [`docs/PRIOR_ART_DIFFERENTIATION.md`](../PRIOR_ART_DIFFERENTIATION.md) | [`docs/research/benchmarks/VERIFIED_BENCHMARKS.md`](../research/benchmarks/VERIFIED_BENCHMARKS.md)*
