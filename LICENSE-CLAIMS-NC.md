@@ -1,14 +1,17 @@
 # PATENT-PRACTICING FILES LICENSE (LICENSE-CLAIMS-NC)
 
-**Version 2.1 — March 2026**
+**Version 2.2 — March 24, 2026**
 
-This license applies ONLY to the files explicitly listed in
-`docs/project/CLAIMS_PRACTICING_FILES.txt`. These files implement algorithms
-claimed in **U.S. Patent Application 19/169,399** ("Hybrid Computational
-Framework for Quantum and Resonance Simulation").
+This license applies to:
+1. Files explicitly listed in `docs/project/CLAIMS_PRACTICING_FILES.txt` ("Covered Files")
+2. All files bearing `SPDX-License-Identifier: LicenseRef-SPX-Proprietary` ("SPX Files") — governed exclusively by `LICENSE-SPX-PROPRIETARY.md`
+3. Research-sandbox files bearing `SPDX-License-Identifier: AGPL-3.0-or-later` ("Research Sandbox Files") — governed by AGPL-3.0 subject to the carve-outs in Section 2 below
 
-> **Key Claimed Algorithm**: Hybrid FFT/RFT Transform
-> Formula: Y = E ⊙ FFT(x) / √N where E[k] = e^{i·2π·frac((k+1)φ)}
+All files implement or validate algorithms claimed in **U.S. Patent Application 19/169,399**  
+("Hybrid Computational Framework for Quantum and Resonance Simulation").
+
+> **Key Claimed Algorithm**: Hybrid FFT/RFT Transform  
+> Formula: Y = E ⊙ FFT(x) / √N where E[k] = e^{i·2π·frac((k+1)φ)}  
 > See: `docs/HYBRID_FFT_RFT_ALGORITHM.md`
 
 ---
@@ -16,8 +19,7 @@ Framework for Quantum and Resonance Simulation").
 ## PREAMBLE
 
 This dual-license structure is designed to:
-1. **Protect IP:** Ensure commercial exploitation requires explicit authorization
-   from the independent inventor.
+1. **Protect IP:** Ensure commercial exploitation requires explicit authorization from the independent inventor.
 2. **Enable Research:** Allow unrestricted academic verification and reproducibility.
 3. **Support Open Science:** Maintain transparency for peer review and validation.
 
@@ -26,16 +28,12 @@ This dual-license structure is designed to:
 ## 1. DEFINITIONS
 
 - **"Covered Files"**: Files listed in `docs/project/CLAIMS_PRACTICING_FILES.txt`
-- **"SPX Files"**: Files bearing `SPDX-License-Identifier: LicenseRef-SPX-Proprietary`
-  (governed exclusively by `LICENSE-SPX-PROPRIETARY.md`, NOT by this document)
-- **"Research Sandbox Files"**: Files in `tests/`, `examples/`, `benchmarks/`
-  bearing `SPDX-License-Identifier: AGPL-3.0-or-later`
+- **"SPX Files"**: Files bearing `SPDX-License-Identifier: LicenseRef-SPX-Proprietary` (governed exclusively by `LICENSE-SPX-PROPRIETARY.md`, NOT by this document)
+- **"Research Sandbox Files"**: Files bearing `SPDX-License-Identifier: AGPL-3.0-or-later` — see explicit list in Section 2.1
 - **"Patent Claims"**: Methods described in USPTO Application 19/169,399
-- **"Non-Commercial Use"**: Use that does not generate revenue, competitive
-  advantage, or commercial products
+- **"Non-Commercial Use"**: Use that does not generate revenue, competitive advantage, or commercial products
 - **"Research Use"**: Scientific inquiry, validation, benchmarking, and peer review
-- **"Commercial Use"**: Any use intended for profit, competitive advantage, or
-  integration into commercial products/services
+- **"Commercial Use"**: Any use intended for profit, competitive advantage, or integration into commercial products/services
 - **"Derivative Work"**: Any work based upon or incorporating the Covered Files
 
 ---
@@ -45,13 +43,40 @@ This dual-license structure is designed to:
 ### 2.1 AGPL Scope — Strictly Limited to Research Sandbox Files
 
 The AGPL-3.0-or-later license in this repository applies **ONLY** to the
-following file categories:
+following explicitly named files:
 
-- `tests/test_*.py` — Verification harnesses that run proofs
-- `examples/*.py` — Demonstration scripts that reproduce published results
-- `benchmarks/*.py` — Performance benchmarking scripts
+**Root-level research sandbox files:**
 
-**The AGPL grant explicitly does NOT cover, transfer, or dilute rights to:**
+| File | Purpose | License |
+|------|---------|--------|
+| `theorem_e_proof_test.py` | Verifies Theorem E (RIP): δ₈ = 0.1603 < 0.2929 | AGPL-3.0-or-later |
+| `run_formal_verification.py` | Runs all 255 formal proof assertions + STRT benchmark | AGPL-3.0-or-later |
+
+**Test harnesses:**
+
+| File | Purpose | License |
+|------|---------|--------|
+| `tests/test_*.py` | Verification harnesses that run proofs | AGPL-3.0-or-later |
+
+**Examples and benchmarks:**
+
+| File | Purpose | License |
+|------|---------|--------|
+| `examples/*.py` | Demonstration scripts that reproduce published results | AGPL-3.0-or-later |
+| `benchmarks/*.py` | Performance benchmarking scripts | AGPL-3.0-or-later |
+
+**Hardware research scripts:**
+
+| File | Purpose | License |
+|------|---------|--------|
+| `hardware/generate_hardware_test_vectors.py` | Generates RTL test vectors | AGPL-3.0-or-later |
+| `hardware/run_capabilities_test.py` | Runs hardware capability tests | AGPL-3.0-or-later |
+| `hardware/run_full_verification.py` | Full hardware verification suite | AGPL-3.0-or-later |
+| `hardware/theorem8_concentration_test.py` | Theorem 8 concentration bound test | AGPL-3.0-or-later |
+| `hardware/visualize_hardware_results.py` | Hardware result visualization | AGPL-3.0-or-later |
+| `hardware/visualize_sw_hw_comparison.py` | SW/HW comparison visualization | AGPL-3.0-or-later |
+
+**The AGPL grant for all files above explicitly does NOT cover, transfer, or dilute rights to:**
 
 - The RFT mathematical formulation (Y = E ⊙ FFT(x)/√N)
 - The Gram-normalized basis construction (Φ̃ = Φ(ΦᴴΦ)^{-1/2})
@@ -112,34 +137,60 @@ You may **NOT**, without a separate commercial license:
 **NO PATENT LICENSE IS GRANTED** for commercial purposes. The algorithms in
 Covered Files are subject to:
 - **USPTO Application 19/169,399** (pending)
-- Any continuation, divisional, or foreign counterpart applications
+- Any continuation, divisional, continuation-in-part, or foreign counterpart applications
 
-Commercial practice of the claimed methods **requires a separate written
-patent license** from Luis M. Minier.
+Commercial practice of the claimed methods **requires a separate written patent license** from Luis M. Minier.
 
 ### 3.3 Trademark Restrictions
 
 The names "QuantoniumOS," "RFTPU," "Φ-RFT," "RFTMW," and associated logos
 are trademarks of Luis M. Minier and are **NOT licensed** under this agreement.
 
-### 3.4 RFTMW Memory Middleware (Claims 1, 4)
+### 3.4 Patent-Practicing Files — Complete Inventory
 
-The following files implement the novel **Spectral-Entropy-Routed Memory
-Middleware** (RFTMW) for LLM weight and KV-cache compression.
-These files are governed by `LICENSE-SPX-PROPRIETARY.md`:
+The following files implement patented methods and are governed by
+`LICENSE-SPX-PROPRIETARY.md`. All commercial use requires a written patent license.
 
-| File | IP Component | Claim |
-|------|-------------|-------|
-| `quantonium_os_src/engine/rftmw_memory.py` | Spectral-entropy router, φ-grid RFT compression, group-wise INT8 integration, KV-cache middleware | Claims 1, 4 |
-| `quantonium_os_src/engine/rftmw_inference.py` | Compressed inference engine with on-demand decompression, cryptographic provenance chain | Claims 1, 4 |
+#### Core Algorithm Files — `algorithms/rft/core/`
 
-**Open for research** (AGPL-3.0-or-later, NOT patent-practicing):
+| File | IP Component | Claims |
+|------|-------------|--------|
+| `resonant_fourier_transform.py` | Primary patented RFT algorithm | 1–3 |
+| `canonical_true_rft.py` | Gram-locked canonical RFT | 1–3 |
+| `gram_utils.py` | Gram-normalization kernel | 1 |
+| `fast_rft.py` | Fast RFT variant | 1–2 |
+| `fast_rft_surrogate.py` | Surrogate fast RFT | 1–2 |
+| `fibonacci_fast_rft.py` | Fibonacci-indexed φ-sampled RFT | 1–2 |
+| `continuous_compute.py` | Continuous RFT engine | 1–3 |
+| `kernel_truncation.py` | Kernel ROM truncation — φ-grid | 2 |
+| `sharp_coherence_bounds.py` | Theorem E: δ₈ certificate | 3 |
+| `transform_theorems.py` | Theorems 1–9 | 1–5 |
 
-| File | Purpose |
-|------|---------|
-| `tests/test_rftmw_memory.py` | Unit tests — validates claims, reproducibility |
-| `examples/rftmw_llm_demo.py` | Demo — reproduces published results |
-| `benchmarks/rft_compression_sweet_spot.py` | Honest benchmark — evaluates RFT vs DCT |
+#### RTL/Hardware Files — `hardware/`
+
+| File | IP Component | Claims |
+|------|-------------|--------|
+| `fpga_top.sv` | 16-mode FPGA top | 1–5 |
+| `fpga_top_minimal.sv` | 4-mode minimal FPGA top | 1–3 |
+| `fpga_top_webfpga.v` | WebFPGA 4-mode synthesis | 1–3 |
+| `rftpu_architecture.sv` | RFTPU full architecture | 1–5 |
+| `rftpu_architecture_gen.sv` | RFTPU generated architecture | 1–5 |
+| `rftpu_architecture_gen_gen.sv` | RFTPU double-generated RTL | 1–5 |
+| `rft_middleware_engine.sv` | RFTMW hardware engine | 1, 4 |
+| `tb_rft_middleware.sv` | RFTMW testbench | 1, 4 |
+| `fpga_top_tb.v` | FPGA top testbench | 1–3 |
+| `full_coverage_tb.v` | Full coverage testbench | 1–5 |
+| `testbench.v` | Base testbench | 1–3 |
+| `kernel_rom_cases.vh` | Kernel ROM — φ-grid coefficients | 2 |
+| `all_kernels.vh` | All-kernel multi-mode ROM | 2 |
+| `tlv_multikernel_rom.vh` | TLV multi-kernel ROM | 2 |
+
+#### Engine Files — `quantonium_os_src/engine/`
+
+| File | IP Component | Claims |
+|------|-------------|--------|
+| `rftmw_memory.py` | Spectral-entropy router, φ-grid RFT compression, KV-cache middleware | 1, 4 |
+| `rftmw_inference.py` | Compressed inference engine with on-demand decompression, cryptographic provenance chain | 1, 4 |
 
 ---
 
@@ -243,9 +294,9 @@ AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY.
 
 For commercial use of patent-practicing code, contact:
 
-**Luis M. Minier**
-📧 Email: luisminier79@gmail.com
-🔗 GitHub: https://github.com/LMMinier/quantoniumos/issues
+**Luis M. Minier**  
+📧 Email: luisminier79@gmail.com  
+🔗 GitHub: https://github.com/LMMinier/quantoniumos/issues  
 
 ### 9.2 Commercial License Tiers
 
@@ -266,6 +317,34 @@ state courts of **New York County, New York**.
 
 ---
 
-**Effective Date:** March 24, 2026
-**Version:** 2.1 (supersedes v2.0 of February 2026)
+## 11. NOTICE CROSS-REFERENCE
+
+This repository includes a `NOTICE` file at the root that provides a human-readable
+summary of all third-party components used. Third-party components are licensed
+separately and do not affect the scope of this license. See `NOTICE` for details.
+
+---
+
+## 12. EXPORT CONTROLS
+
+The algorithms and hardware designs covered by this license may be subject to
+U.S. Export Administration Regulations (EAR) or other applicable export control
+laws. Recipients are responsible for compliance with all applicable export control
+laws and regulations, including obtaining any required export licenses prior to
+export, re-export, or transfer of covered technology.
+
+---
+
+## VERSION HISTORY
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 2.0 | February 2026 | Initial public release |
+| 2.1 | March 2026 | AGPL scope clarification, RFTMW file table added |
+| 2.2 | March 24, 2026 | Added root sandbox files (theorem_e_proof_test.py, run_formal_verification.py) to explicit AGPL scope; added all RTL files to Section 3.4 inventory; added Section 11 (NOTICE cross-reference) and Section 12 (Export Controls); rftpu_architecture_gen_gen.sv added to file tables |
+
+---
+
+**Effective Date:** March 24, 2026  
+**Version:** 2.2 (supersedes v2.1 of March 2026)  
 **Copyright:** © 2024–2026 Luis M. Minier. All rights reserved.
