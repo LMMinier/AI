@@ -15,10 +15,10 @@ This IS a claim that for the specific quasi-periodic structure present in transf
 attention activations, the overlapping resonant windowing reduces boundary artifacts.
 
 Dependencies (all pip-installable, none proprietary):
-  pip install transformers torch numpy pytest
+  pip install transformers torch numpy scipy pytest
 
 Run:
-  pytest tests/research/test_strt_kvcache_real_activations.py -v
+  pytest tests/research/test_strt_kvcache_real_activations.py -v -s
 or:
   python tests/research/test_strt_kvcache_real_activations.py
 
@@ -29,33 +29,45 @@ import numpy as np
 import pytest
 
 # ---------------------------------------------------------------------------
-# Graceful dependency check — skip cleanly if torch/transformers not installed
+# Graceful dependency check
 # ---------------------------------------------------------------------------
 torch = pytest.importorskip("torch", reason="pip install torch required")
-transformers = pytest.importorskip(
-    "transformers", reason="pip install transformers required"
-)
+transformers = pytest.importorskip("transformers", reason="pip install transformers required")
 
 from transformers import GPT2Model, GPT2Tokenizer  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-BLOCK_SIZE = 64       # STRT window size N
-HOP_SIZE = 32         # 50% overlap (Hann window)
+BLOCK_SIZE = 32       # STRT window — sized so seq_len (300+ tokens) >> BLOCK_SIZE*2
+HOP_SIZE = 16         # 50% overlap (Hann window)
 RETAIN_FRAC = 0.40    # Keep top 40% of transform coefficients
+
+# Long enough text to produce 300+ tokens in GPT-2 tokenizer
 TEST_TEXT = (
     "The attention mechanism in transformer models computes queries, keys, and values "
     "from the input sequence. Each head independently attends to different aspects of "
     "the representation. The key matrix captures what information each token offers, "
     "while the value matrix carries the actual content. Long-context inference requires "
-    "storing all past key-value pairs, which grows linearly with sequence length."
+    "storing all past key-value pairs, which grows linearly with sequence length. "
+    "This memory bottleneck has motivated research into KV-cache compression techniques. "
+    "Methods such as token eviction, quantization, and spectral compression have been "
+    "proposed to reduce the memory footprint without significant degradation in output quality. "
+    "The Short-Time Resonance Transform approach applies overlapping windowed blocks to the "
+    "sequence dimension of each KV head, exploiting the quasi-periodic structure of "
+    "attention activations to reduce boundary artifacts relative to hard non-overlapping "
+    "block transforms. This benchmark validates that claim on real GPT-2 activations "
+    "extracted via forward hooks, providing a reproducible, open-source baseline "
+    "for comparison against block DCT at identical coefficient retention budgets. "
+    "The test covers all twelve attention layers of GPT-2 124M across four feature "
+    "dimensions each for both key and value projection matrices."
 )
+
 PHI = (1 + np.sqrt(5)) / 2
 
 
 # ---------------------------------------------------------------------------
-# RFT core (self-contained, no repo import needed for portability)
+# RFT core — self-contained, no repo import needed
 # ---------------------------------------------------------------------------
 
 def build_rft_basis(N: int) -> np.ndarray:
@@ -73,7 +85,6 @@ def build_rft_basis(N: int) -> np.ndarray:
 
 
 def _top_k_retain(coeffs: np.ndarray, retain_frac: float) -> np.ndarray:
-    """Zero out all but top retain_frac magnitude coefficients."""
     k = max(1, int(len(coeffs) * retain_frac))
     idx = np.argsort(np.abs(coeffs))[::-1]
     mask = np.zeros_like(coeffs)
@@ -84,15 +95,11 @@ def _top_k_retain(coeffs: np.ndarray, retain_frac: float) -> np.ndarray:
 def strt_compress_reconstruct(signal: np.ndarray, U: np.ndarray,
                                block_size: int, hop: int,
                                retain_frac: float) -> np.ndarray:
-    """
-    STRT: Overlap-Add with Hann window.
-    Forward: window -> RFT -> keep top-K -> iRFT -> OLA reconstruct.
-    """
+    """STRT: Overlap-Add with Hann window."""
     N = len(signal)
     window = np.hanning(block_size)
     output = np.zeros(N, dtype=np.float64)
     weight = np.zeros(N, dtype=np.float64)
-
     pos = 0
     while pos + block_size <= N:
         frame = signal[pos:pos + block_size] * window
@@ -102,8 +109,6 @@ def strt_compress_reconstruct(signal: np.ndarray, U: np.ndarray,
         output[pos:pos + block_size] += reconstructed * window
         weight[pos:pos + block_size] += window ** 2
         pos += hop
-
-    # Normalize by OLA weights (avoid div by zero)
     valid = weight > 1e-10
     output[valid] /= weight[valid]
     return output
@@ -111,10 +116,7 @@ def strt_compress_reconstruct(signal: np.ndarray, U: np.ndarray,
 
 def hard_block_dct_compress_reconstruct(signal: np.ndarray, block_size: int,
                                          retain_frac: float) -> np.ndarray:
-    """
-    Baseline: Hard non-overlapping block DCT at same coefficient budget.
-    No windowing, no overlap.
-    """
+    """Baseline: hard non-overlapping block DCT, identical coefficient budget."""
     from scipy.fft import dct, idct
     N = len(signal)
     output = np.zeros(N, dtype=np.float64)
@@ -132,11 +134,8 @@ def hard_block_dct_compress_reconstruct(signal: np.ndarray, block_size: int,
 
 
 def boundary_error(original: np.ndarray, reconstructed: np.ndarray,
-                   block_size: int, hop: int) -> float:
-    """
-    Measure mean squared error at block boundaries specifically.
-    Boundaries = first and last 4 samples of each hard block.
-    """
+                   block_size: int) -> float:
+    """MSE specifically at hard-block boundaries (±4 samples around each boundary)."""
     N = len(original)
     boundary_indices = []
     pos = block_size
@@ -159,56 +158,42 @@ def total_mse(original: np.ndarray, reconstructed: np.ndarray) -> float:
 
 @pytest.fixture(scope="module")
 def gpt2_kv_activations():
-    """
-    Extract real K and V matrices from GPT-2 forward pass.
-    Returns dict: {layer_idx: {'K': ndarray [seq, head_dim], 'V': ...}}
-    All numpy float64, no gradients.
-    """
     print("\n[STRT] Loading GPT-2 (open-source, Apache 2.0) from HuggingFace...")
     tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
     model = GPT2Model.from_pretrained("gpt2", output_attentions=False)
     model.eval()
 
-    inputs = tokenizer(TEST_TEXT, return_tensors="pt")
+    inputs = tokenizer(TEST_TEXT, return_tensors="pt", truncation=True, max_length=1024)
     seq_len = inputs["input_ids"].shape[1]
-    print(f"[STRT] Sequence length: {seq_len} tokens")
+    print(f"[STRT] Sequence length: {seq_len} tokens (need >= {BLOCK_SIZE * 2} = {BLOCK_SIZE*2})")
+    assert seq_len >= BLOCK_SIZE * 2, (
+        f"Text too short: {seq_len} tokens < {BLOCK_SIZE*2} required. "
+        f"Increase TEST_TEXT length."
+    )
 
-    # Hook to capture KV projections per layer
     kv_store = {}
 
     def make_hook(layer_idx):
         def hook(module, input, output):
-            # GPT-2 attention: project input to Q,K,V
-            hidden = input[0].detach()  # [1, seq, hidden_dim]
+            hidden = input[0].detach()
             with torch.no_grad():
-                # c_attn projects to [1, seq, 3*hidden]
-                qkv = module.c_attn(hidden)  # [1, seq, 3*768]
+                qkv = module.c_attn(hidden)
                 q, k, v = qkv.split(module.embed_dim, dim=2)
-                # Take head 0: [seq, head_dim]
                 head_dim = module.head_dim
                 K0 = k[0, :, :head_dim].cpu().numpy().astype(np.float64)
                 V0 = v[0, :, :head_dim].cpu().numpy().astype(np.float64)
                 kv_store[layer_idx] = {"K": K0, "V": V0, "seq_len": seq_len}
         return hook
 
-    hooks = []
-    for i, block in enumerate(model.h):
-        h = block.attn.register_forward_hook(make_hook(i))
-        hooks.append(h)
-
+    hooks = [block.attn.register_forward_hook(make_hook(i)) for i, block in enumerate(model.h)]
     with torch.no_grad():
         model(**inputs)
-
     for h in hooks:
         h.remove()
 
-    print(f"[STRT] Captured KV from {len(kv_store)} layers.")
+    print(f"[STRT] Captured KV from {len(kv_store)} layers. K shape: {kv_store[0]['K'].shape}")
     return kv_store
 
-
-# ---------------------------------------------------------------------------
-# Build RFT basis once per module
-# ---------------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
 def rft_basis():
@@ -227,145 +212,93 @@ def rft_basis():
 class TestSTRTvsHardBlockOnRealActivations:
     """Compare STRT (overlap-add RFT) vs hard-block DCT on real GPT-2 KV vectors."""
 
-    def test_strt_lower_boundary_error_than_hard_dct_K_vectors(
-        self, gpt2_kv_activations, rft_basis
-    ):
-        """
-        For each layer's K matrix (per-head key vectors across sequence),
-        STRT boundary error must be < hard-block DCT boundary error.
-        Tests all 12 GPT-2 layers, asserts majority win (>= 8/12 layers).
-        """
+    def _run_comparison(self, gpt2_kv_activations, rft_basis, mat_key: str):
+        """Shared logic for K and V tests."""
         U = rft_basis
         strt_wins = 0
         results = []
 
         for layer_idx, data in sorted(gpt2_kv_activations.items()):
-            K = data["K"]  # [seq_len, head_dim]
-            # Test on the sequence-axis signal for dim 0 (first feature dimension)
-            for dim in range(min(4, K.shape[1])):
-                signal = K[:, dim]
+            mat = data[mat_key]  # [seq_len, head_dim]
+            for dim in range(min(4, mat.shape[1])):
+                signal = mat[:, dim]
                 if len(signal) < BLOCK_SIZE * 2:
                     continue
-
-                strt_rec = strt_compress_reconstruct(
-                    signal, U, BLOCK_SIZE, HOP_SIZE, RETAIN_FRAC
-                )
-                dct_rec = hard_block_dct_compress_reconstruct(
-                    signal, BLOCK_SIZE, RETAIN_FRAC
-                )
-
-                strt_be = boundary_error(signal, strt_rec, BLOCK_SIZE, HOP_SIZE)
-                dct_be = boundary_error(signal, dct_rec, BLOCK_SIZE, HOP_SIZE)
+                strt_rec = strt_compress_reconstruct(signal, U, BLOCK_SIZE, HOP_SIZE, RETAIN_FRAC)
+                dct_rec = hard_block_dct_compress_reconstruct(signal, BLOCK_SIZE, RETAIN_FRAC)
+                strt_be = boundary_error(signal, strt_rec, BLOCK_SIZE)
+                dct_be = boundary_error(signal, dct_rec, BLOCK_SIZE)
                 win = strt_be < dct_be
                 if win:
                     strt_wins += 1
                 results.append(
-                    f"  Layer {layer_idx:2d} dim {dim}: "
-                    f"STRT_boundary={strt_be:.6f}  DCT_boundary={dct_be:.6f}  "
+                    f"  Layer {layer_idx:2d} {mat_key} dim {dim}: "
+                    f"STRT_bnd={strt_be:.6f}  DCT_bnd={dct_be:.6f}  "
                     f"{'STRT WINS' if win else 'DCT wins'}"
                 )
 
         total = len(results)
-        print(f"\n[STRT Boundary Error Results — Real GPT-2 K vectors]")
+        print(f"\n[STRT Boundary Error — GPT-2 {mat_key} vectors]")
         for r in results:
             print(r)
-        print(f"\n  STRT wins: {strt_wins}/{total}")
+        print(f"\n  STRT wins: {strt_wins}/{total} ({100*strt_wins/total:.1f}% )" if total else "  No results.")
+        return strt_wins, total
 
-        assert total > 0, "No signal segments long enough to test"
-        win_rate = strt_wins / total
-        assert win_rate >= 0.60, (
-            f"STRT did not win majority on boundary error: "
-            f"{strt_wins}/{total} = {win_rate:.1%}. "
-            f"Claim requires >= 60% win rate."
+    def test_strt_lower_boundary_error_K_vectors(self, gpt2_kv_activations, rft_basis):
+        strt_wins, total = self._run_comparison(gpt2_kv_activations, rft_basis, "K")
+        assert total > 0, "No signal segments long enough — increase TEST_TEXT"
+        assert strt_wins / total >= 0.60, (
+            f"STRT K-vector boundary win rate {strt_wins}/{total}={strt_wins/total:.1%} < 60%"
         )
 
-    def test_strt_lower_boundary_error_than_hard_dct_V_vectors(
-        self, gpt2_kv_activations, rft_basis
-    ):
-        """
-        Same test on V (value) matrices.
-        """
-        U = rft_basis
-        strt_wins = 0
-        results = []
-
-        for layer_idx, data in sorted(gpt2_kv_activations.items()):
-            V = data["V"]  # [seq_len, head_dim]
-            for dim in range(min(4, V.shape[1])):
-                signal = V[:, dim]
-                if len(signal) < BLOCK_SIZE * 2:
-                    continue
-
-                strt_rec = strt_compress_reconstruct(
-                    signal, U, BLOCK_SIZE, HOP_SIZE, RETAIN_FRAC
-                )
-                dct_rec = hard_block_dct_compress_reconstruct(
-                    signal, BLOCK_SIZE, RETAIN_FRAC
-                )
-
-                strt_be = boundary_error(signal, strt_rec, BLOCK_SIZE, HOP_SIZE)
-                dct_be = boundary_error(signal, dct_rec, BLOCK_SIZE, HOP_SIZE)
-                win = strt_be < dct_be
-                if win:
-                    strt_wins += 1
-                results.append(
-                    f"  Layer {layer_idx:2d} dim {dim}: "
-                    f"STRT_boundary={strt_be:.6f}  DCT_boundary={dct_be:.6f}  "
-                    f"{'STRT WINS' if win else 'DCT wins'}"
-                )
-
-        total = len(results)
-        print(f"\n[STRT Boundary Error Results — Real GPT-2 V vectors]")
-        for r in results:
-            print(r)
-        print(f"\n  STRT wins: {strt_wins}/{total}")
-
-        assert total > 0, "No signal segments long enough to test"
-        win_rate = strt_wins / total
-        assert win_rate >= 0.60, (
-            f"STRT did not win majority on V boundary error: "
-            f"{strt_wins}/{total} = {win_rate:.1%}."
+    def test_strt_lower_boundary_error_V_vectors(self, gpt2_kv_activations, rft_basis):
+        strt_wins, total = self._run_comparison(gpt2_kv_activations, rft_basis, "V")
+        assert total > 0, "No signal segments long enough — increase TEST_TEXT"
+        assert strt_wins / total >= 0.60, (
+            f"STRT V-vector boundary win rate {strt_wins}/{total}={strt_wins/total:.1%} < 60%"
         )
 
     def test_print_full_summary(self, gpt2_kv_activations, rft_basis):
-        """
-        Prints full per-layer summary table: STRT vs DCT total MSE and boundary MSE.
-        Not a pass/fail test — diagnostic output only.
-        """
+        """Diagnostic table — always passes, prints full per-layer results."""
         U = rft_basis
-        print("\n" + "=" * 90)
-        print("STRT KV-CACHE BENCHMARK — REAL GPT-2 ACTIVATIONS")
-        print(f"Model: GPT-2 124M (open-source, Apache 2.0) | Text: {len(TEST_TEXT)} chars")
+        print("\n" + "=" * 95)
+        print("STRT KV-CACHE BENCHMARK — REAL GPT-2 ACTIVATIONS (open-source, Apache 2.0)")
+        print(f"Model: GPT-2 124M | Text tokens: {list(gpt2_kv_activations.values())[0]['seq_len']}")
         print(f"Block={BLOCK_SIZE}, Hop={HOP_SIZE} (50% overlap), Retain={RETAIN_FRAC*100:.0f}%")
-        print("=" * 90)
-        print(f"{'Layer':>5} {'Mat':>3} {'Dim':>3}  "
-              f"{'STRT_total_MSE':>16} {'DCT_total_MSE':>16}  "
-              f"{'STRT_bnd_MSE':>14} {'DCT_bnd_MSE':>14}  {'Winner':>10}")
-        print("-" * 90)
+        print("=" * 95)
+        print(f"{'L':>2} {'M':>1} {'D':>3}  "
+              f"{'STRT_bnd_MSE':>14} {'DCT_bnd_MSE':>14}  "
+              f"{'STRT_tot_MSE':>14} {'DCT_tot_MSE':>14}  {'W':>1}")
+        print("-" * 95)
 
+        strt_w = dct_w = 0
         for layer_idx, data in sorted(gpt2_kv_activations.items()):
             for mat_name, mat in [("K", data["K"]), ("V", data["V"])]:
                 for dim in range(min(4, mat.shape[1])):
                     signal = mat[:, dim]
                     if len(signal) < BLOCK_SIZE * 2:
                         continue
-                    strt_rec = strt_compress_reconstruct(
-                        signal, U, BLOCK_SIZE, HOP_SIZE, RETAIN_FRAC
-                    )
-                    dct_rec = hard_block_dct_compress_reconstruct(
-                        signal, BLOCK_SIZE, RETAIN_FRAC
-                    )
-                    st_mse = total_mse(signal, strt_rec)
-                    dc_mse = total_mse(signal, dct_rec)
-                    st_be = boundary_error(signal, strt_rec, BLOCK_SIZE, HOP_SIZE)
-                    dc_be = boundary_error(signal, dct_rec, BLOCK_SIZE, HOP_SIZE)
-                    winner = "STRT" if st_be < dc_be else "DCT "
-                    print(
-                        f"{layer_idx:>5} {mat_name:>3} {dim:>3}  "
-                        f"{st_mse:>16.8f} {dc_mse:>16.8f}  "
-                        f"{st_be:>14.8f} {dc_be:>14.8f}  {winner:>10}"
-                    )
-        print("=" * 90)
+                    strt_rec = strt_compress_reconstruct(signal, U, BLOCK_SIZE, HOP_SIZE, RETAIN_FRAC)
+                    dct_rec = hard_block_dct_compress_reconstruct(signal, BLOCK_SIZE, RETAIN_FRAC)
+                    st_be = boundary_error(signal, strt_rec, BLOCK_SIZE)
+                    dc_be = boundary_error(signal, dct_rec, BLOCK_SIZE)
+                    st_me = total_mse(signal, strt_rec)
+                    dc_me = total_mse(signal, dct_rec)
+                    w = "S" if st_be < dc_be else "D"
+                    if w == "S":
+                        strt_w += 1
+                    else:
+                        dct_w += 1
+                    print(f"{layer_idx:>2} {mat_name:>1} {dim:>3}  "
+                          f"{st_be:>14.8f} {dc_be:>14.8f}  "
+                          f"{st_me:>14.8f} {dc_me:>14.8f}  {w}")
+
+        total = strt_w + dct_w
+        print("=" * 95)
+        if total:
+            print(f"STRT wins: {strt_w}/{total} ({100*strt_w/total:.1f}%)  "
+                  f"DCT wins: {dct_w}/{total} ({100*dct_w/total:.1f}%)")
+            print(f"Verdict (>=60% boundary win): {'PASS' if strt_w/total >= 0.60 else 'FAIL'}")
 
 
 # ---------------------------------------------------------------------------
@@ -373,16 +306,15 @@ class TestSTRTvsHardBlockOnRealActivations:
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    print("Running STRT KV-cache benchmark standalone...")
-    print("Extracting real GPT-2 activations...")
-
+    print("STRT KV-cache benchmark — real GPT-2 activations")
     tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
     model = GPT2Model.from_pretrained("gpt2")
     model.eval()
+    inputs = tokenizer(TEST_TEXT, return_tensors="pt", truncation=True, max_length=1024)
+    seq_len = inputs["input_ids"].shape[1]
+    print(f"Sequence length: {seq_len} tokens")
 
-    inputs = tokenizer(TEST_TEXT, return_tensors="pt")
     kv_store = {}
-
     def make_hook(layer_idx):
         def hook(module, input, output):
             hidden = input[0].detach()
@@ -390,62 +322,41 @@ if __name__ == "__main__":
                 qkv = module.c_attn(hidden)
                 q, k, v = qkv.split(module.embed_dim, dim=2)
                 head_dim = module.head_dim
-                K0 = k[0, :, :head_dim].cpu().numpy().astype(np.float64)
-                V0 = v[0, :, :head_dim].cpu().numpy().astype(np.float64)
-                kv_store[layer_idx] = {"K": K0, "V": V0}
+                kv_store[layer_idx] = {
+                    "K": k[0, :, :head_dim].cpu().numpy().astype(np.float64),
+                    "V": v[0, :, :head_dim].cpu().numpy().astype(np.float64),
+                }
         return hook
-
-    hooks = [block.attn.register_forward_hook(make_hook(i))
-             for i, block in enumerate(model.h)]
+    hooks = [block.attn.register_forward_hook(make_hook(i)) for i, block in enumerate(model.h)]
     with torch.no_grad():
         model(**inputs)
     for h in hooks:
         h.remove()
 
     U = build_rft_basis(BLOCK_SIZE)
-    print(f"RFT basis N={BLOCK_SIZE} built. Unitarity error: "
-          f"{np.max(np.abs(U.conj().T @ U - np.eye(BLOCK_SIZE))):.2e}")
+    print(f"RFT N={BLOCK_SIZE} unitary error: {np.max(np.abs(U.conj().T @ U - np.eye(BLOCK_SIZE))):.2e}")
+    print(f"\n{'='*95}")
+    print(f"{'L':>2} {'M':>1} {'D':>3}  {'STRT_bnd':>12} {'DCT_bnd':>12}  {'STRT_mse':>12} {'DCT_mse':>12}  W")
+    print(f"{'-'*95}")
 
-    print(f"\n{'='*90}")
-    print("STRT vs HARD-BLOCK DCT — REAL GPT-2 KV ACTIVATIONS")
-    print(f"Block={BLOCK_SIZE}, Hop={HOP_SIZE}, Retain={RETAIN_FRAC*100:.0f}%")
-    print(f"{'='*90}")
-    print(f"{'L':>2} {'M':>1} {'D':>3}  "
-          f"{'STRT_bnd':>12} {'DCT_bnd':>12}  {'STRT_mse':>12} {'DCT_mse':>12}  W")
-    print(f"{'-'*90}")
-
-    strt_wins = dct_wins = 0
-    for layer_idx in sorted(kv_store):
-        for mat_name, mat in [("K", kv_store[layer_idx]["K"]),
-                               ("V", kv_store[layer_idx]["V"])]:
+    sw = dw = 0
+    for li in sorted(kv_store):
+        for mn, mat in [("K", kv_store[li]["K"]), ("V", kv_store[li]["V"])]:
             for dim in range(min(4, mat.shape[1])):
-                signal = mat[:, dim]
-                if len(signal) < BLOCK_SIZE * 2:
+                sig = mat[:, dim]
+                if len(sig) < BLOCK_SIZE * 2:
                     continue
-                strt_rec = strt_compress_reconstruct(
-                    signal, U, BLOCK_SIZE, HOP_SIZE, RETAIN_FRAC
-                )
-                dct_rec = hard_block_dct_compress_reconstruct(
-                    signal, BLOCK_SIZE, RETAIN_FRAC
-                )
-                st_be = boundary_error(signal, strt_rec, BLOCK_SIZE, HOP_SIZE)
-                dc_be = boundary_error(signal, dct_rec, BLOCK_SIZE, HOP_SIZE)
-                st_mse = total_mse(signal, strt_rec)
-                dc_mse = total_mse(signal, dct_rec)
-                w = "S" if st_be < dc_be else "D"
-                if w == "S":
-                    strt_wins += 1
-                else:
-                    dct_wins += 1
-                print(
-                    f"{layer_idx:>2} {mat_name:>1} {dim:>3}  "
-                    f"{st_be:>12.6f} {dc_be:>12.6f}  "
-                    f"{st_mse:>12.6f} {dc_mse:>12.6f}  {w}"
-                )
+                sr = strt_compress_reconstruct(sig, U, BLOCK_SIZE, HOP_SIZE, RETAIN_FRAC)
+                dr = hard_block_dct_compress_reconstruct(sig, BLOCK_SIZE, RETAIN_FRAC)
+                sb = boundary_error(sig, sr, BLOCK_SIZE)
+                db = boundary_error(sig, dr, BLOCK_SIZE)
+                sm = total_mse(sig, sr)
+                dm = total_mse(sig, dr)
+                w = "S" if sb < db else "D"
+                sw += w == "S"; dw += w == "D"
+                print(f"{li:>2} {mn:>1} {dim:>3}  {sb:>12.6f} {db:>12.6f}  {sm:>12.6f} {dm:>12.6f}  {w}")
 
-    total = strt_wins + dct_wins
-    print(f"{'='*90}")
-    print(f"STRT wins: {strt_wins}/{total} ({100*strt_wins/total:.1f}%)")
-    print(f"DCT  wins: {dct_wins}/{total} ({100*dct_wins/total:.1f}%)")
-    verdict = "PASS" if strt_wins / total >= 0.60 else "FAIL"
-    print(f"Verdict (>=60% boundary win): {verdict}")
+    total = sw + dw
+    print(f"{'='*95}")
+    print(f"STRT wins: {sw}/{total} ({100*sw/total:.1f}%)")
+    print(f"Verdict (>=60%): {'PASS' if sw/total >= 0.60 else 'FAIL'}")
