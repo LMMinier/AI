@@ -1,3 +1,10 @@
+# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
+# Copyright (C) 2025 Luis M. Minier / quantoniumos
+# This file is governed by LICENSE-SPX-PROPRIETARY.md.
+# This build file compiles patent-practicing C++ and ASM sources.
+# Commercial use requires a separate written patent license from Luis M. Minier.
+# Patent pending: USPTO Application 19/169,399
+
 cmake_minimum_required(VERSION 3.18)
 project(rftmw_native VERSION 1.0.0 LANGUAGES CXX C)
 
@@ -109,18 +116,16 @@ set(KERNELS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../algorithms/rft/kernels")
 if(RFTMW_ENABLE_ASM AND EXISTS "${KERNELS_DIR}")
     message(STATUS "ASM kernel integration ENABLED")
     message(STATUS "  Kernels directory: ${KERNELS_DIR}")
-    
+
     add_definitions(-DRFTMW_ENABLE_ASM=1)
-    
-    # Include directories from existing kernel infrastructure
+
     set(KERNEL_INCLUDE_DIRS
         ${KERNELS_DIR}/include
         ${KERNELS_DIR}/kernel
         ${KERNELS_DIR}/engines/crypto/include
         ${KERNELS_DIR}/engines/orchestrator/include
     )
-    
-    # C source files from kernel infrastructure (always available)
+
     set(KERNEL_C_SOURCES_CANDIDATE
         ${KERNELS_DIR}/kernel/rft_kernel.c
         ${KERNELS_DIR}/kernel/rft_kernel_ui.c
@@ -129,8 +134,7 @@ if(RFTMW_ENABLE_ASM AND EXISTS "${KERNELS_DIR}")
         ${KERNELS_DIR}/engines/crypto/src/sha256_portable.c
         ${KERNELS_DIR}/engines/crypto/src/rft_sis.c
     )
-    
-    # Check which C sources exist
+
     set(KERNEL_C_SOURCES "")
     foreach(src ${KERNEL_C_SOURCES_CANDIDATE})
         if(EXISTS ${src})
@@ -140,19 +144,13 @@ if(RFTMW_ENABLE_ASM AND EXISTS "${KERNELS_DIR}")
             message(STATUS "  Missing C source: ${src}")
         endif()
     endforeach()
-    
-    # Assembly source files (only if NASM available)
-    # NOTE: Some ASM files have syntax issues, only include validated ones
+
     set(KERNEL_ASM_SOURCES "")
     if(HAVE_NASM)
         set(KERNEL_ASM_SOURCES_CANDIDATE
             ${KERNELS_DIR}/kernel/rft_kernel_asm.asm
             ${KERNELS_DIR}/kernel/quantum_symbolic_compression.asm
-            # These have addressing mode issues, skip for now:
-            # ${KERNELS_DIR}/engines/crypto/asm/feistel_round48.asm
-            # ${KERNELS_DIR}/engines/orchestrator/asm/rft_transform.asm
         )
-        
         foreach(src ${KERNEL_ASM_SOURCES_CANDIDATE})
             if(EXISTS ${src})
                 message(STATUS "  Found ASM source: ${src}")
@@ -164,7 +162,7 @@ if(RFTMW_ENABLE_ASM AND EXISTS "${KERNELS_DIR}")
     else()
         message(STATUS "  Skipping ASM sources (NASM not available)")
     endif()
-    
+
 else()
     message(STATUS "ASM kernel integration DISABLED")
     add_definitions(-DRFTMW_ENABLE_ASM=0)
@@ -177,10 +175,8 @@ endif()
 # Find Dependencies
 # ============================================================================
 
-# Find Python and pybind11
 find_package(Python3 COMPONENTS Interpreter Development NumPy REQUIRED)
 
-# Try to find pybind11 via different methods
 find_package(pybind11 CONFIG QUIET)
 
 if(NOT pybind11_FOUND)
@@ -213,14 +209,12 @@ message(STATUS "Python3 include dirs: ${Python3_INCLUDE_DIRS}")
 # RFTMW Native Library with Kernel Integration
 # ============================================================================
 
-# Header-only library target
 add_library(rftmw_headers INTERFACE)
 target_include_directories(rftmw_headers INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${KERNEL_INCLUDE_DIRS}
 )
 
-# Static library with kernel sources
 if(KERNEL_C_SOURCES OR KERNEL_ASM_SOURCES)
     add_library(rftmw_kernels STATIC
         ${KERNEL_C_SOURCES}
@@ -233,11 +227,8 @@ if(KERNEL_C_SOURCES OR KERNEL_ASM_SOURCES)
     if(UNIX)
         target_link_libraries(rftmw_kernels PUBLIC m)
     endif()
-    set_target_properties(rftmw_kernels PROPERTIES
-        OUTPUT_NAME rftmw_kernels
-    )
+    set_target_properties(rftmw_kernels PROPERTIES OUTPUT_NAME rftmw_kernels)
 else()
-    # Create empty library if no kernel sources
     add_library(rftmw_kernels INTERFACE)
 endif()
 
@@ -245,14 +236,9 @@ endif()
 # Python Extension Module
 # ============================================================================
 
-pybind11_add_module(rftmw_native MODULE
-    rftmw_python.cpp
-)
+pybind11_add_module(rftmw_native MODULE rftmw_python.cpp)
 
-target_link_libraries(rftmw_native PRIVATE
-    rftmw_headers
-    rftmw_kernels
-)
+target_link_libraries(rftmw_native PRIVATE rftmw_headers rftmw_kernels)
 
 target_include_directories(rftmw_native PRIVATE
     ${Python3_NumPy_INCLUDE_DIRS}
@@ -263,10 +249,7 @@ if(RFTMW_ENABLE_ASM)
     target_compile_definitions(rftmw_native PRIVATE RFTMW_ENABLE_ASM=1)
 endif()
 
-# Install the Python module to site-packages
-install(TARGETS rftmw_native
-    LIBRARY DESTINATION ${Python3_SITEARCH}
-)
+install(TARGETS rftmw_native LIBRARY DESTINATION ${Python3_SITEARCH})
 
 # ============================================================================
 # Tests (optional)
@@ -276,11 +259,9 @@ option(BUILD_TESTS "Build test executables" OFF)
 
 if(BUILD_TESTS)
     enable_testing()
-    
     add_executable(test_rftmw_core tests/test_core.cpp)
     target_link_libraries(test_rftmw_core PRIVATE rftmw_headers rftmw_kernels)
     add_test(NAME test_rftmw_core COMMAND test_rftmw_core)
-    
     add_executable(test_rftmw_compression tests/test_compression.cpp)
     target_link_libraries(test_rftmw_compression PRIVATE rftmw_headers rftmw_kernels)
     add_test(NAME test_rftmw_compression COMMAND test_rftmw_compression)
@@ -301,7 +282,6 @@ endif()
 # Installation
 # ============================================================================
 
-# Install headers
 install(FILES
     rftmw_core.hpp
     rftmw_compression.hpp
@@ -309,15 +289,12 @@ install(FILES
     DESTINATION include/rftmw
 )
 
-# Generate pkg-config file
 configure_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/rftmw.pc.in
     ${CMAKE_CURRENT_BINARY_DIR}/rftmw.pc
     @ONLY
 )
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/rftmw.pc
-    DESTINATION lib/pkgconfig
-)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/rftmw.pc DESTINATION lib/pkgconfig)
 
 # ============================================================================
 # Summary

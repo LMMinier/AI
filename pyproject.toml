@@ -1,3 +1,9 @@
+# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
+# Copyright (C) 2025 Luis M. Minier / quantoniumos
+# This file is governed by LICENSE-SPX-PROPRIETARY.md.
+# The algorithms packaged here are subject to USPTO Application 19/169,399.
+# Commercial use requires a separate written patent license from Luis M. Minier.
+
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
@@ -119,4 +125,4 @@ exclude = [
 ]
 
 [tool.setuptools]
-license-files = ["LICENSE", "LICENSE-CLAIMS-NC.md", "docs/project/CLAIMS_PRACTICING_FILES.txt"]
+license-files = ["LICENSE", "LICENSE-CLAIMS-NC.md", "LICENSE-SPX-PROPRIETARY.md", "docs/project/CLAIMS_PRACTICING_FILES.txt"]
