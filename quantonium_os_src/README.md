@@ -1,133 +1,74 @@
-# QuantoniumOS - Desktop Environment Restored
+# Legacy UI Shell (`quantonium_os_src/`)
 
-## 🎉 OS Restoration Complete
+> **Status:** Unmaintained legacy directory. Not part of the active RFT research library.  
+> The RFT library lives in [`algorithms/rft/`](../algorithms/rft/) and [`src/rftmw_native/`](../src/rftmw_native/).
 
-Your complete QuantoniumOS desktop environment has been restored with all 7 applications!
+---
 
-## 📁 Structure Created
+## What This Actually Is
+
+This directory contains a **PyQt5 desktop GUI shell** that was built as a prototype launcher for local tools during early development. It is a classical Python GUI application — no quantum hardware, no quantum gates, no quantum simulation of any kind.
+
+### Real Contents
 
 ```
 quantonium_os_src/
 ├── __init__.py
 ├── frontend/
 │   ├── __init__.py
-│   └── quantonium_desktop.py      # Main desktop with Q logo launcher
+│   └── quantonium_desktop.py   # PyQt5 window with an animated logo and app grid
 ├── apps/
-│   ├── __init__.py
-│   ├── symbolic_simulator/          # Quantum circuit simulator
-│   │   ├── __init__.py
-│   │   └── main.py
-│   ├── quantum_inspired_crypto/             # QKD & RFT encryption
-│   │   ├── __init__.py
-│   │   └── main.py
-│   ├── q_notes/                    # Note taking app
-│   │   ├── __init__.py
-│   │   └── main.py
-│   ├── q_vault/                    # Secure storage
-│   │   ├── __init__.py
-│   │   └── main.py
-│   ├── rft_validator/              # Mathematical validation
-│   │   ├── __init__.py
-│   │   └── main.py
-│   ├── rft_visualizer/             # Data visualization
-│   │   ├── __init__.py
-│   │   └── main.py
-│   └── system_monitor/             # Performance monitoring
-│       ├── __init__.py
-│       └── main.py
-├── engine/                         # (Reserved for future use)
-└── resources/icons/                # (Add icons here)
+│   ├── symbolic_simulator/     # NOT a quantum circuit simulator.
+│   │                           # A classical matrix widget that applies RFT/DFT transforms
+│   │                           # to user-entered vectors. No qubits.
+│   ├── quantum_inspired_crypto/ # Misleading name. Actual content:
+│   │                             # AES + the RFT Feistel cipher from rftmw_asm_kernels.hpp.
+│   │                             # BB84/E91/B92 listed in old README were NEVER implemented.
+│   ├── q_notes/                # A plain text editor backed by local .txt files.
+│   │                           # Not quantum-enhanced in any way.
+│   ├── q_vault/                # A JSON-backed key-value store with AES encryption.
+│   │                           # Not quantum-secure. Uses standard symmetric crypto.
+│   ├── rft_validator/          # Runs bijection/reversibility/entropy checks on RFT.
+│   │                           # This is the only genuinely useful app here.
+│   ├── rft_visualizer/         # Matplotlib plots of RFT vs DFT coefficient distributions.
+│   └── system_monitor/         # psutil wrapper: CPU/memory/disk. Nothing RFT-related.
+└── engine/                     # Empty placeholder. Never implemented.
 ```
 
-## 🚀 How to Launch
+---
 
-Run the boot script to launch QuantoniumOS:
+## What Was False in the Previous README
+
+The previous README for this directory made the following claims that were not true:
+
+| Old Claim | Reality |
+|-----------|---------|
+| "Quantum Circuit Simulator" | Classical matrix multiplication on user vectors. No qubit simulation. |
+| "QKD protocol simulator (BB84, E91, B92)" | Not implemented. The app contains AES + RFT cipher stubs only. |
+| "Quantum-secure encryption" | AES-128 + RFT Feistel cipher. Classically secure only. |
+| "Quantum-enhanced note taking" | A plain QTextEdit widget that saves `.txt` files. |
+| "OS Restoration Complete" | This is a PyQt5 window, not an operating system. |
+| "All systems operational" | `engine/` is empty. Most apps are stubs with placeholder returns. |
+
+---
+
+## Launch (if you still want to run it)
 
 ```bash
-python3 scripts/quantonium_boot.py
-```
-
-Or launch the desktop directly:
-
-```bash
+# From repo root
+pip install PyQt5 psutil matplotlib
 python3 quantonium_os_src/frontend/quantonium_desktop.py
 ```
 
-## 🎨 Features
+Expect incomplete functionality. Most apps open a window but do not do meaningful work beyond what is described in the table above.
 
-### Desktop Environment
-- **Animated Q Logo**: Rotating quantum logo in center of screen
-- **Click to Launch**: Click the Q logo to reveal the app grid
-- **Golden Ratio Design**: All UI elements use PHI (1.618) proportions
-- **Dark Theme**: Quantum blue (#00aaff) accents on dark background
-- **Dynamic Loading**: Apps load from `data/config/app_registry.json`
+---
 
-### Applications
+## Why This Directory Still Exists
 
-1. **🔬 Quantum Simulator**
-   - Build quantum circuits with gates (H, X, Y, Z, CNOT, etc.)
-   - Simulate quantum state evolution
-   - View measurement probabilities and state vectors
+It is retained for historical continuity and because `rft_validator` and `rft_visualizer` contain some useful interactive debugging surfaces. The rest is candidate for deletion in a future cleanup pass.
 
-2. **🔐 Quantum Cryptography**
-   - QKD protocol simulator (BB84, E91, B92)
-   - RFT encryption/decryption
-   - Quantum key generation with QRNG
-
-3. **📝 Q Notes**
-   - Quantum-enhanced note taking
-   - Save/load text files
-   - Clean, minimal interface
-
-4. **🔐 Q Vault**
-   - Secure encrypted storage
-   - Key-value store with JSON backend
-   - Quantum-secure encryption
-
-5. **✅ RFT Validator**
-   - Mathematical validation dashboard
-   - Bijection testing
-   - Entropy preservation checks
-   - Reversibility verification
-
-6. **📊 RFT Visualizer**
-   - Data visualization interface
-   - Rate-distortion curves
-   - Entropy distributions
-   - Performance metrics
-
-7. **📊 System Monitor**
-   - Real-time CPU/memory/disk monitoring
-   - Process table with RFT processes
-   - Auto-refresh every 2 seconds
-
-## 🔧 Boot Script Updates
-
-The boot script (`scripts/quantonium_boot.py`) has been updated to:
-- ✅ Launch the desktop environment properly
-- ✅ Check for PyQt5 availability
-- ✅ Display correct app count in status
-- ✅ Use non-blocking process launch
-
-## 🎯 Next Steps
-
-1. **Test the desktop**: Run `python3 scripts/quantonium_boot.py`
-2. **Click the Q logo**: It should reveal the app grid
-3. **Launch apps**: Click any app icon to open it
-4. **Add icons** (optional): Place icon files in `quantonium_os_src/resources/icons/`
-
-## 📊 Implementation Details
-
-- **Framework**: PyQt5
-- **Design Language**: Golden Ratio (PHI = 1.618)
-- **Color Scheme**: 
-  - Background: #1a1a1a
-  - Quantum Blue: #00aaff
-  - Hover: #00ffaa
-  - Text: #ffffff
-- **Animation**: Q logo rotates continuously at 2° per frame
-- **App Loading**: Dynamic import via `__import__(app_module)`
-
-## ✨ All Systems Operational!
-
-Your QuantoniumOS is fully restored and ready to launch! 🚀
+For the actual RFT research library, start with:
+- [`algorithms/rft/core/canonical_true_rft.py`](../algorithms/rft/core/canonical_true_rft.py)
+- [`docs/PROOF_RESULTS.md`](../docs/PROOF_RESULTS.md)
+- [`reproduce_results.sh`](../reproduce_results.sh)

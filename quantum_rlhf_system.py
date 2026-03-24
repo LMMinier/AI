@@ -1,15 +1,39 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: AGPL-3.0
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
-# This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
-# under LICENSE-CLAIMS-NC.md (research/education only). Commercial
-# rights require a separate patent license from the author.
-"""Stub RLHF scoring helper used by the chatbox UI."""
+"""
+Feedback logging stub for the chatbox GUI.
+
+This file was previously named to imply a Reinforcement Learning from
+Human Feedback system. It is a plain Python dict-based feedback logger.
+No reinforcement learning, no model training, and no quantum processing
+occurs here. It logs turn-level feedback to an in-memory list only.
+"""
 
 
-class QuantumRLHFSystem:
-    """Simple RLHF proxy that applies conservative scoring."""
+class FeedbackLogger:
+    """
+    In-memory logger for thumbs-up / thumbs-down feedback on chatbox turns.
 
-    def score_response(self, response: str) -> float:
-        if not response:
-            return 0.5
-        return max(0.5, min(0.95, 0.8 + min(len(response), 20) * 0.005))
+    Data is not persisted. No model is updated.
+    """
+
+    def __init__(self):
+        self._log: list[dict] = []
+
+    def record_feedback(self, turn_id: str, rating: int, comment: str = "") -> None:
+        """rating: 1 = positive, -1 = negative, 0 = neutral."""
+        self._log.append(
+            {"turn_id": turn_id, "rating": rating, "comment": comment}
+        )
+
+    def get_log(self) -> list[dict]:
+        return list(self._log)
+
+    def summary(self) -> dict:
+        pos = sum(1 for r in self._log if r["rating"] > 0)
+        neg = sum(1 for r in self._log if r["rating"] < 0)
+        return {"total": len(self._log), "positive": pos, "negative": neg}
+
+
+# Legacy alias retained for import compatibility
+QuantumRLHFSystem = FeedbackLogger
