@@ -1,9 +1,10 @@
 # RFT Core — File Map
 
 > **For reviewers and contributors:** This directory contains the canonical
-> Resonant Fourier Transform implementation plus accumulated research files
-> that have not yet been migrated to their correct subdirectories.
-> The active IP is exactly 4 files. Everything else is labelled below.
+> Resonant Fourier Transform implementation plus files pending final deletion
+> after migration is confirmed safe.
+> The active IP is exactly 4 files. Everything else is either migrated (with
+> originals preserved for import safety) or pending migration.
 
 ---
 
@@ -16,15 +17,32 @@
 | `canonical_true_rft.py` | `CanonicalTrueRFT` class — backward-compatible wrapper around `resonant_fourier_transform.py`. No independent logic. | **Wrapper** |
 | `fibonacci_fast_rft.py` | O(N log N) fast RFT surrogate via Fibonacci decomposition | **Engineering** |
 
-All four are listed in `CLAIMS_PRACTICING_FILES.txt` and licensed under
-`LICENSE-CLAIMS-NC.md`.
+All four are listed in `CLAIMS_PRACTICING_FILES.txt` and licensed under `LICENSE-CLAIMS-NC.md`.
 
 ---
 
-## 📐 Pending Migration → `algorithms/rft/theorems/`
+## ✅ Migrated to `algorithms/rft/legacy/` (originals preserved here)
 
-These files implement theoretical results and should live in `theorems/`,
-not in `core/`.
+| File in core/ | Migrated to | Notes |
+|--------------|-------------|-------|
+| `rft_phi_legacy.py` | `legacy/rft_phi_legacy.py` | Pre-Gram locked implementation |
+| `absolute_novelty.py` | `legacy/dft_distance_certificate.py` | **RENAMED** — content is a valid certified DFT-distance tool. Old import names kept as aliases. |
+
+---
+
+## ✅ Migrated to `algorithms/rft/utils/` (originals preserved here)
+
+| File in core/ | Migrated to | Notes |
+|--------------|-------------|-------|
+| `bloom_filter.py` | `utils/bloom_filter.py` | Imports unchanged |
+| `oscillator.py` | `utils/oscillator.py` | Imports unchanged |
+| `geometric_container.py` | `utils/geometric_container.py` | Circular dep on symbolic_wave_computer removed; now uses BinaryRFT |
+| `shard.py` | `utils/shard.py` | Internal imports updated to utils/ |
+| `vibrational_engine.py` | `utils/vibrational_engine.py` | Internal imports updated to utils/ |
+
+---
+
+## 📐 Pending Physical Migration → `algorithms/rft/theorems/`
 
 | File | What It Is |
 |------|------------|
@@ -34,57 +52,35 @@ not in `core/`.
 | `sharp_coherence_bounds.py` | Sharp coherence bounds for RFT vs DFT |
 | `theorem8_bootstrap_verification.py` | Empirical bootstrap verification of Theorem 8 |
 
+Re-exported via `algorithms/rft/theorems/__init__.py` already.
+Physical move blocked until test suite confirms no import breaks.
+
 ---
 
-## 🧪 Pending Migration → `algorithms/rft/experimental/`
-
-Research explorations. Not part of any current paper claim.
+## 🧪 Pending Physical Migration → `algorithms/rft/experimental/`
 
 | File | What It Is |
 |------|------------|
-| `unified_continuous.py` | Continuous-domain RFT extension (26KB, no benchmark) |
+| `unified_continuous.py` | Continuous-domain RFT extension (26KB) |
 | `continuous_compute.py` | Continuous computation variant (22KB) |
 | `true_wave_compute.py` | Wave-domain computation research |
 | `symbolic_wave_computer.py` | Symbolic computation layer |
 | `golden_reservoir.py` | Golden reservoir model |
 | `diophantine_rft_extension.py` | Diophantine number theory extension |
-| `kernel_truncation.py` | Kernel truncation approximation (no benchmark) |
-| `fast_rft.py` | Fast variant stub (no benchmark vs fibonacci_fast_rft) |
-| `fast_rft_surrogate.py` | Alternative surrogate (no benchmark) |
-| `oscillator.py` | Oscillator model |
+| `kernel_truncation.py` | Kernel truncation approximation |
+| `fast_rft.py` | Fast variant stub |
+| `fast_rft_surrogate.py` | Alternative fast surrogate |
 
 ---
 
-## 🗂 Pending Migration → `algorithms/rft/legacy/`
+## Migration Checklist
 
-| File | What It Is |
-|------|------------|
-| `rft_phi_legacy.py` | Explicitly named legacy — pre-Gram-normalization implementation |
-| `absolute_novelty.py` | Early research archive. Name is not appropriate for production code. |
-
----
-
-## 🔧 Pending Migration → `algorithms/rft/utils/`
-
-Infrastructure that does not belong in an algorithm core directory.
-
-| File | What It Is |
-|------|------------|
-| `bloom_filter.py` | Bloom filter data structure |
-| `shard.py` | Sharding utility |
-| `geometric_container.py` | Geometric container data structure |
-| `vibrational_engine.py` | 632-byte stub |
-
----
-
-## Migration Status
-
-- [ ] Move theory files to `theorems/`
-- [ ] Move experimental files to `experimental/`
-- [ ] Move legacy files to `legacy/`
-- [ ] Move utility files to `utils/`
-- [ ] Update all `import` paths after moves
-- [ ] Run full test suite to confirm no breakage
+- [x] legacy/ files migrated (`rft_phi_legacy`, `dft_distance_certificate`)
+- [x] utils/ cluster migrated (bloom\_filter, oscillator, geometric\_container, shard, vibrational\_engine)
+- [ ] theorems/ physical move (re-exported; move after test run)
+- [ ] experimental/ physical move
+- [ ] Delete originals in core/ after full test suite passes
+- [ ] Update CLAIMS\_PRACTICING\_FILES.txt
 
 ---
 

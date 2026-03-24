@@ -1,11 +1,25 @@
 # algorithms/rft/utils/__init__.py
 # ==================================
 # Infrastructure utilities for the RFT package.
+# MIGRATED FROM: algorithms/rft/core/ (bloom_filter, oscillator,
+#                geometric_container, shard, vibrational_engine)
 #
-# Files pending migration from core/:
-#   bloom_filter.py         — Bloom filter data structure
-#   shard.py                — Sharding utility
-#   geometric_container.py  — Geometric container
-#   vibrational_engine.py   — Stub (632 bytes)
-#
-# These are support utilities and are NOT part of the RFT algorithm itself.
+# These are support utilities. They are NOT part of the RFT algorithm
+# and are NOT cited in any paper claim.
+
+from .bloom_filter import SimplifiedBloomFilter, hash1, hash2
+from .oscillator import Oscillator
+from .geometric_container import GeometricContainer, LinearRegion
+from .shard import Shard
+from .vibrational_engine import VibrationalEngine
+
+__all__ = [
+    "SimplifiedBloomFilter",
+    "hash1",
+    "hash2",
+    "Oscillator",
+    "GeometricContainer",
+    "LinearRegion",
+    "Shard",
+    "VibrationalEngine",
+]
