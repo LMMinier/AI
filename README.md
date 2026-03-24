@@ -61,7 +61,7 @@ Full proofs: [docs/THEOREMS_RFT_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Cl
 >
 > $$K_{0.99}(U) = O(\log N), \qquad K_{0.99}(F) \propto N^{0.75}, \qquad \Delta K_{0.99} \propto N^{1.04}$$
 >
-> using Vandermonde rank identities, Hurwitz’s theorem (1891), quantitative Weyl equidistribution
+> using Vandermonde rank identities, Hurwitz's theorem (1891), quantitative Weyl equidistribution
 > (Erdős–Turán 1948), and the Three-Distance Theorem (Steinhaus–Sós 1957).
 >
 > **Theorem E is the finite-N numerical manifestation** of that proven divergence at the concrete
@@ -271,7 +271,7 @@ Beyond the core RFT, this repository includes exploratory/supporting work:
 |------|----------|--------|
 | **Hybrid codecs** | [algorithms/rft/hybrids/](algorithms/rft/hybrids/) | DCT–RFT cascade compression (research) |
 | **Crypto primitives** | [algorithms/rft/crypto/](algorithms/rft/crypto/) | RFT-SIS hash — **research only, NOT for production** |
-| **Hardware RTL** | [hardware/](hardware/) | RFTPU accelerator concept (TL-Verilog, no silicon) |
+| **Hardware RTL** | [hardware/](hardware/) | RFTPU accelerator concept (TL-Verilog, **no silicon, no deployed bitstream**) |
 | **C++/SIMD engine** | [src/rftmw\_native/](src/rftmw_native/) | Optional 3–10x speedup for large $N$ |
 
 ---
@@ -314,17 +314,17 @@ Smart dispatcher: power-of-2 → radix-2 Cooley-Tukey; non-power-of-2 → Bluest
 
 16-byte blocks, 32-byte keys, 48 rounds, AVX2 + AES-NI acceleration, full AEAD. **Research only — not for production.**
 
-### 6. Quantum Symbolic Compressor (Million-Qubit Scale)
+### 6. Quantum-Inspired Symbolic Compressor
 
 **Source:** [`src/rftmw_native/rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) — `QuantumSymbolicCompressor`
 
-Classical compression engine for quantum state amplitude vectors at million-qubit scale. Not a quantum circuit simulator.
+Classical compression engine for quantum state amplitude vectors. Operates on standard NumPy arrays representing amplitude data; tested at array sizes up to $N=2^{16}$ (65,536 elements). **Not a quantum circuit simulator. No qubits, no quantum gates.**
 
 ### 7. Hardware Theorem Verification Layer
 
 **Source:** [`src/rftmw_native/rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) — `HWTheoremVerificationBundle`
 
-Hardware-in-the-loop co-design interface. Structs designed for FPGA/ASIC reporting via memory-mapped registers or DMA transfer.
+C++ structs designed for future FPGA/ASIC integration via memory-mapped registers or DMA transfer. **No hardware prototype exists — these structs are software-only at present.**
 
 **Software equivalents:** [`tests/proofs/test_theorems_10_12.py`](tests/proofs/test_theorems_10_12.py)
 
@@ -347,6 +347,7 @@ Hardware-in-the-loop co-design interface. Structs designed for FPGA/ASIC reporti
 | [docs/NOVEL\_ALGORITHMS.md](docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory |
 | [docs/TECHNICAL\_DETAILS.md](docs/TECHNICAL_DETAILS.md) | Variants, benchmarks, API reference |
 | [docs/guides/GETTING\_STARTED.md](docs/guides/GETTING_STARTED.md) | First run, examples, learning path |
+| [STUBS\_AND\_LEGACY\_FILES.md](STUBS_AND_LEGACY_FILES.md) | Honest inventory of root-level legacy stubs |
 
 ## Licensing
 
