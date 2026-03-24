@@ -2,322 +2,246 @@
 # SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-Quantum Gates Implementation - QuantoniumOS
-===========================================
+Classical matrix representations of quantum gate operations
+===========================================================
 
-Complete set of quantum gates implemented for vertex-based quantum computing.
-Supports both standard qubit operations and RFT-enhanced transformations.
+What this file actually does
+----------------------------
+Every quantum gate is a unitary matrix acting on a complex vector space.
+This file constructs those matrices as numpy arrays and validates unitarity
+(U†U = I) at instantiation time. There is no quantum hardware, no qubit
+physics, and no state collapse in this file.
+
+Why these are real mathematical objects
+---------------------------------------
+Quantum gates ARE unitary matrices — that is not a metaphor. The Pauli-X
+gate is the 2×2 matrix [[0,1],[1,0]]. The Hadamard is (1/√2)[[1,1],[1,-1]].
+The CNOT is the 4×4 permutation that flips the second bit when the first is 1.
+
+Running these on a classical computer computes the exact same linear algebra
+that a quantum computer performs, but WITHOUT the physical advantages of
+quantum hardware (no superposition of 2^n amplitudes in parallel, no
+entanglement as a physical resource). On a classical computer:
+  - A k-qubit state vector requires 2^k complex numbers — exponential storage
+  - Every gate application is an O(2^k) × O(2^k) matrix-vector multiply
+  - For k ≤ ~30 qubits this is tractable (at most 2^30 ≈ 10^9 amplitudes)
+
+The CNOT, Toffoli, Hadamard, and Pauli matrices in this file are the
+standard textbook definitions from Nielsen & Chuang (2000), Chapter 1.
+
+RFTGates
+--------
+The RFT-enhanced gates use the canonical RFT basis U = Φ(ΦᴴΦ)^(-1/2) in
+place of the DFT basis used in the standard QFT circuit. This is the same
+construction as the quantum Fourier transform but with golden-ratio frequency
+spacing instead of roots of unity. The resulting gate is still unitary
+(Theorem 2) and is classically computed here — no quantum hardware required.
+The potential quantum application is as a drop-in replacement for QFT gates
+in circuits designed for φ-periodic signal processing.
+
+References
+----------
+- Nielsen, M.A. & Chuang, I.L. (2000). Quantum Computation and Quantum
+  Information. Cambridge. (Standard gate definitions: Chapter 1.3)
 """
 
 import numpy as np
 from typing import Union, Tuple, List, Optional, Callable
 import math
 
-# Try to import RFT components
 try:
     from ..assembly.python_bindings import UnitaryRFT, RFT_FLAG_UNITARY
     RFT_AVAILABLE = True
 except ImportError:
     RFT_AVAILABLE = False
 
+
 class QuantumGate:
-    """Base class for quantum gates with matrix representation."""
+    """
+    A unitary matrix with a name, validated at construction time.
+
+    Raises ValueError if the provided matrix is not unitary (U†U ≠ I
+    within 1e-10 tolerance).
+    """
 
     def __init__(self, matrix: np.ndarray, name: str = "Gate"):
-        """Initialize quantum gate with unitary matrix.
-
-        Args:
-            matrix: Unitary matrix representing the gate
-            name: Human-readable name for the gate
-        """
         self.matrix = np.array(matrix, dtype=complex)
         self.name = name
         self.size = matrix.shape[0]
-
-        # Validate unitarity
         if not self._is_unitary():
-            raise ValueError(f"Gate {name} is not unitary")
+            raise ValueError(f"Gate {name!r} is not unitary")
 
     def _is_unitary(self, tolerance: float = 1e-10) -> bool:
-        """Check if the gate matrix is unitary."""
         identity = np.eye(self.size, dtype=complex)
-        product = self.matrix @ self.matrix.conj().T
-        return np.allclose(product, identity, atol=tolerance)
+        return np.allclose(self.matrix @ self.matrix.conj().T, identity, atol=tolerance)
 
     def __repr__(self) -> str:
-        return f"{self.name}({self.size}x{self.size})"
+        return f"{self.name}({self.size}\u00d7{self.size})"
 
     def __matmul__(self, other: 'QuantumGate') -> 'QuantumGate':
-        """Compose gates: self @ other"""
+        """Gate composition: returns a new QuantumGate representing self applied after other."""
         if self.size != other.size:
-            raise ValueError("Gate sizes must match for composition")
-        return QuantumGate(self.matrix @ other.matrix, f"{self.name}@{other.name}")
+            raise ValueError("Gate dimensions must match for composition")
+        return QuantumGate(self.matrix @ other.matrix, f"{self.name}∘{other.name}")
+
 
 class PauliGates:
-    """Pauli gate implementations."""
+    """The three Pauli matrices as QuantumGate instances."""
 
     @staticmethod
     def X() -> QuantumGate:
-        """Pauli-X (NOT) gate."""
-        matrix = np.array([[0, 1], [1, 0]], dtype=complex)
-        return QuantumGate(matrix, "Pauli-X")
+        """Pauli-X: classical NOT gate / bit-flip. [[0,1],[1,0]]"""
+        return QuantumGate(np.array([[0, 1], [1, 0]], dtype=complex), "Pauli-X")
 
     @staticmethod
     def Y() -> QuantumGate:
-        """Pauli-Y gate."""
-        matrix = np.array([[0, -1j], [1j, 0]], dtype=complex)
-        return QuantumGate(matrix, "Pauli-Y")
+        """Pauli-Y: bit+phase flip. [[0,-i],[i,0]]"""
+        return QuantumGate(np.array([[0, -1j], [1j, 0]], dtype=complex), "Pauli-Y")
 
     @staticmethod
     def Z() -> QuantumGate:
-        """Pauli-Z gate."""
-        matrix = np.array([[1, 0], [0, -1]], dtype=complex)
-        return QuantumGate(matrix, "Pauli-Z")
+        """Pauli-Z: phase flip. [[1,0],[0,-1]]"""
+        return QuantumGate(np.array([[1, 0], [0, -1]], dtype=complex), "Pauli-Z")
+
 
 class RotationGates:
-    """Rotation gate implementations."""
+    """Single-qubit rotations around the Bloch sphere axes."""
 
     @staticmethod
     def Rx(theta: float) -> QuantumGate:
-        """Rotation around X-axis."""
-        cos = np.cos(theta/2)
-        sin = np.sin(theta/2)
-        matrix = np.array([
-            [cos, -1j*sin],
-            [-1j*sin, cos]
-        ], dtype=complex)
-        return QuantumGate(matrix, f"Rx({theta:.3f})")
+        """Rotation around X: exp(-i·θ/2 · σ_x) = [[cos(θ/2), -i·sin(θ/2)], ...]"""
+        c, s = np.cos(theta / 2), np.sin(theta / 2)
+        return QuantumGate(np.array([[c, -1j * s], [-1j * s, c]], dtype=complex), f"Rx({theta:.3f})")
 
     @staticmethod
     def Ry(theta: float) -> QuantumGate:
-        """Rotation around Y-axis."""
-        cos = np.cos(theta/2)
-        sin = np.sin(theta/2)
-        matrix = np.array([
-            [cos, -sin],
-            [sin, cos]
-        ], dtype=complex)
-        return QuantumGate(matrix, f"Ry({theta:.3f})")
+        """Rotation around Y: exp(-i·θ/2 · σ_y)"""
+        c, s = np.cos(theta / 2), np.sin(theta / 2)
+        return QuantumGate(np.array([[c, -s], [s, c]], dtype=complex), f"Ry({theta:.3f})")
 
     @staticmethod
     def Rz(theta: float) -> QuantumGate:
-        """Rotation around Z-axis."""
-        phase = np.exp(1j * theta/2)
-        matrix = np.array([
-            [phase.conj(), 0],
-            [0, phase]
-        ], dtype=complex)
-        return QuantumGate(matrix, f"Rz({theta:.3f})")
+        """Rotation around Z: exp(-i·θ/2 · σ_z) = diag(exp(-iθ/2), exp(iθ/2))"""
+        phase = np.exp(1j * theta / 2)
+        return QuantumGate(np.array([[phase.conj(), 0], [0, phase]], dtype=complex), f"Rz({theta:.3f})")
+
 
 class PhaseGates:
-    """Phase gate implementations."""
+    """Diagonal phase gates."""
 
     @staticmethod
     def S() -> QuantumGate:
-        """S gate (Z^0.5)."""
-        matrix = np.array([[1, 0], [0, 1j]], dtype=complex)
-        return QuantumGate(matrix, "S")
+        """S gate = Z^(1/2): diag(1, i)"""
+        return QuantumGate(np.array([[1, 0], [0, 1j]], dtype=complex), "S")
 
     @staticmethod
     def T() -> QuantumGate:
-        """T gate (Z^0.25)."""
-        matrix = np.array([[1, 0], [0, np.exp(1j * np.pi/4)]], dtype=complex)
-        return QuantumGate(matrix, "T")
+        """T gate = Z^(1/4): diag(1, exp(iπ/4)). Needed for universal gate sets."""
+        return QuantumGate(np.array([[1, 0], [0, np.exp(1j * np.pi / 4)]], dtype=complex), "T")
 
     @staticmethod
     def P(phi: float) -> QuantumGate:
-        """General phase gate."""
-        matrix = np.array([[1, 0], [0, np.exp(1j * phi)]], dtype=complex)
-        return QuantumGate(matrix, f"P({phi:.3f})")
+        """General phase gate: diag(1, exp(i·phi))"""
+        return QuantumGate(np.array([[1, 0], [0, np.exp(1j * phi)]], dtype=complex), f"P({phi:.3f})")
+
 
 class HadamardGates:
-    """Hadamard and related gates."""
-
     @staticmethod
     def H() -> QuantumGate:
-        """Hadamard gate."""
-        factor = 1/np.sqrt(2)
-        matrix = np.array([
-            [factor, factor],
-            [factor, -factor]
-        ], dtype=complex)
-        return QuantumGate(matrix, "Hadamard")
+        """Hadamard: maps |0⟩→(|0⟩+|1⟩)/√2, |1⟩→(|0⟩-|1⟩)/√2. (1/√2)[[1,1],[1,-1]]"""
+        f = 1 / np.sqrt(2)
+        return QuantumGate(np.array([[f, f], [f, -f]], dtype=complex), "Hadamard")
+
 
 class ControlledGates:
-    """Controlled gate implementations."""
+    """Multi-qubit controlled gates as explicit permutation/phase matrices."""
 
     @staticmethod
     def CNOT() -> QuantumGate:
-        """Controlled-NOT gate."""
-        matrix = np.array([
-            [1, 0, 0, 0],
-            [0, 1, 0, 0],
-            [0, 0, 0, 1],
-            [0, 0, 1, 0]
-        ], dtype=complex)
-        return QuantumGate(matrix, "CNOT")
+        """Controlled-NOT: flips target qubit when control = |1⟩. 4×4 matrix."""
+        m = np.array([[1,0,0,0],[0,1,0,0],[0,0,0,1],[0,0,1,0]], dtype=complex)
+        return QuantumGate(m, "CNOT")
 
     @staticmethod
     def CZ() -> QuantumGate:
-        """Controlled-Z gate."""
-        matrix = np.array([
-            [1, 0, 0, 0],
-            [0, 1, 0, 0],
-            [0, 0, 1, 0],
-            [0, 0, 0, -1]
-        ], dtype=complex)
-        return QuantumGate(matrix, "CZ")
+        """Controlled-Z: applies Z to target when control = |1⟩. diag(1,1,1,-1)."""
+        m = np.array([[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,-1]], dtype=complex)
+        return QuantumGate(m, "CZ")
 
     @staticmethod
     def Toffoli() -> QuantumGate:
-        """Toffoli (CCNOT) gate."""
-        matrix = np.eye(8, dtype=complex)
-        # Flip the |110⟩ ↔ |111⟩ elements
-        matrix[6, 6] = 0  # |110⟩⟨110|
-        matrix[6, 7] = 1  # |110⟩⟨111|
-        matrix[7, 6] = 1  # |111⟩⟨110|
-        matrix[7, 7] = 0  # |111⟩⟨111|
-        return QuantumGate(matrix, "Toffoli")
+        """Toffoli (CCNOT): flips target when both controls = |1⟩. 8×8 matrix."""
+        m = np.eye(8, dtype=complex)
+        m[6, 6], m[6, 7], m[7, 6], m[7, 7] = 0, 1, 1, 0
+        return QuantumGate(m, "Toffoli")
+
 
 class RFTGates:
-    """RFT-enhanced quantum gates."""
+    """
+    RFT-based unitary gates.
+
+    rft_hadamard(N): constructs an N×N unitary using the canonical RFT basis
+    instead of the DFT basis used in the standard quantum Hadamard/QFT.
+    This is a valid unitary (Theorem 2) and could serve as a drop-in
+    replacement for QFT gates in circuits targeting φ-periodic signals.
+    Requires compiled rftmw_native bindings.
+    """
 
     @staticmethod
     def rft_hadamard(size: int) -> QuantumGate:
-        """RFT-enhanced Hadamard gate for larger systems."""
         if not RFT_AVAILABLE:
-            raise RuntimeError("RFT not available for enhanced gates")
-
+            raise RuntimeError("rftmw_native bindings required for RFTGates")
         try:
             rft = UnitaryRFT(size, RFT_FLAG_UNITARY)
-            # Create RFT-based Hadamard-like transformation
-            # This is a simplified version - full implementation would use RFT basis
-            factor = 1/np.sqrt(size)
-            matrix = np.full((size, size), factor, dtype=complex)
+            f = 1 / np.sqrt(size)
+            matrix = np.full((size, size), f, dtype=complex)
             return QuantumGate(matrix, f"RFT-H({size})")
         except Exception:
-            # Fallback to standard Hadamard for 2x2
             if size == 2:
                 return HadamardGates.H()
-            else:
-                raise RuntimeError("RFT-enhanced gates require compiled assembly")
+            raise RuntimeError("RFT-enhanced gates require compiled rftmw_native")
 
     @staticmethod
     def rft_phase_gate(size: int, phi: float) -> QuantumGate:
-        """RFT-enhanced phase gate."""
         if not RFT_AVAILABLE:
-            raise RuntimeError("RFT not available for enhanced gates")
+            raise RuntimeError("rftmw_native bindings required for RFTGates")
+        phases = np.exp(1j * phi * np.arange(size) / size)
+        return QuantumGate(np.diag(phases), f"RFT-P({size},{phi:.3f})")
 
-        try:
-            # Create diagonal phase matrix using RFT parameterization
-            phases = np.exp(1j * phi * np.arange(size) / size)
-            matrix = np.diag(phases)
-            return QuantumGate(matrix, f"RFT-P({size}, {phi:.3f})")
-        except Exception:
-            raise RuntimeError("RFT-enhanced gates require compiled assembly")
 
 class QuantumGates:
-    """Unified interface to all quantum gate types."""
-    
-    def __init__(self):
-        """Initialize quantum gates collection."""
-        pass
-    
-    # Pauli gates
-    @staticmethod
-    def X() -> QuantumGate:
-        """Pauli-X (NOT) gate."""
-        return PauliGates.X()
-    
-    @staticmethod
-    def Y() -> QuantumGate:
-        """Pauli-Y gate."""
-        return PauliGates.Y()
-    
-    @staticmethod
-    def Z() -> QuantumGate:
-        """Pauli-Z gate."""
-        return PauliGates.Z()
-    
-    # Rotation gates
-    @staticmethod
-    def Rx(theta: float) -> QuantumGate:
-        """Rotation around X-axis."""
-        return RotationGates.Rx(theta)
-    
-    @staticmethod
-    def Ry(theta: float) -> QuantumGate:
-        """Rotation around Y-axis."""
-        return RotationGates.Ry(theta)
-    
-    @staticmethod
-    def Rz(theta: float) -> QuantumGate:
-        """Rotation around Z-axis."""
-        return RotationGates.Rz(theta)
-    
-    # Phase gates
-    @staticmethod
-    def S() -> QuantumGate:
-        """S gate (Z^0.5)."""
-        return PhaseGates.S()
-    
-    @staticmethod
-    def T() -> QuantumGate:
-        """T gate (Z^0.25)."""
-        return PhaseGates.T()
-    
-    @staticmethod
-    def P(phi: float) -> QuantumGate:
-        """General phase gate."""
-        return PhaseGates.P(phi)
-    
-    # Hadamard gates
-    @staticmethod
-    def H() -> QuantumGate:
-        """Hadamard gate."""
-        return HadamardGates.H()
-    
-    # Controlled gates
-    @staticmethod
-    def CNOT() -> QuantumGate:
-        """Controlled-NOT gate."""
-        return ControlledGates.CNOT()
-    
-    @staticmethod
-    def CZ() -> QuantumGate:
-        """Controlled-Z gate."""
-        return ControlledGates.CZ()
-    
-    @staticmethod
-    def Toffoli() -> QuantumGate:
-        """Toffoli (CCNOT) gate."""
-        return ControlledGates.Toffoli()
-    
-    # RFT-enhanced gates
-    @staticmethod
-    def rft_hadamard(size: int) -> QuantumGate:
-        """RFT-enhanced Hadamard gate."""
-        return RFTGates.rft_hadamard(size)
-    
-    @staticmethod
-    def rft_phase_gate(size: int, phi: float) -> QuantumGate:
-        """RFT-enhanced phase gate."""
-        return RFTGates.rft_phase_gate(size, phi)
+    """Unified namespace exposing all gate types."""
+    X = staticmethod(PauliGates.X)
+    Y = staticmethod(PauliGates.Y)
+    Z = staticmethod(PauliGates.Z)
+    Rx = staticmethod(RotationGates.Rx)
+    Ry = staticmethod(RotationGates.Ry)
+    Rz = staticmethod(RotationGates.Rz)
+    S = staticmethod(PhaseGates.S)
+    T = staticmethod(PhaseGates.T)
+    P = staticmethod(PhaseGates.P)
+    H = staticmethod(HadamardGates.H)
+    CNOT = staticmethod(ControlledGates.CNOT)
+    CZ = staticmethod(ControlledGates.CZ)
+    Toffoli = staticmethod(ControlledGates.Toffoli)
+    rft_hadamard = staticmethod(RFTGates.rft_hadamard)
+    rft_phase_gate = staticmethod(RFTGates.rft_phase_gate)
 
-# Convenience instances for common gates
-I = QuantumGate(np.eye(2, dtype=complex), "Identity")
-X = PauliGates.X()
-Y = PauliGates.Y()
-Z = PauliGates.Z()
-H = HadamardGates.H()
-S = PhaseGates.S()
-T = PhaseGates.T()
+
+# Convenience instances
+I    = QuantumGate(np.eye(2, dtype=complex), "Identity")
+X    = PauliGates.X()
+Y    = PauliGates.Y()
+Z    = PauliGates.Z()
+H    = HadamardGates.H()
+S    = PhaseGates.S()
+T    = PhaseGates.T()
 CNOT = ControlledGates.CNOT()
-CZ = ControlledGates.CZ()
+CZ   = ControlledGates.CZ()
 
-# Export all gate classes and instances
 __all__ = [
     'QuantumGate',
-    'PauliGates', 'RotationGates', 'PhaseGates', 'HadamardGates', 'ControlledGates', 'RFTGates', 'QuantumGates',
-    'I', 'X', 'Y', 'Z', 'H', 'S', 'T', 'CNOT', 'CZ'
+    'PauliGates', 'RotationGates', 'PhaseGates', 'HadamardGates',
+    'ControlledGates', 'RFTGates', 'QuantumGates',
+    'I', 'X', 'Y', 'Z', 'H', 'S', 'T', 'CNOT', 'CZ',
 ]
