@@ -1,11 +1,14 @@
 # PATENT-PRACTICING FILES LICENSE (LICENSE-CLAIMS-NC)
 
-**Version 2.0 — February 2026**
+**Version 2.1 — March 2026**
 
-This license applies ONLY to the files explicitly listed in `docs/project/CLAIMS_PRACTICING_FILES.txt`. These files implement algorithms claimed in **U.S. Patent Application 19/169,399** ("Hybrid Computational Framework for Quantum and Resonance Simulation").
+This license applies ONLY to the files explicitly listed in
+`docs/project/CLAIMS_PRACTICING_FILES.txt`. These files implement algorithms
+claimed in **U.S. Patent Application 19/169,399** ("Hybrid Computational
+Framework for Quantum and Resonance Simulation").
 
-> **Key Claimed Algorithm**: Hybrid FFT/RFT Transform  
-> Formula: $Y = E \odot \text{FFT}(x) / \sqrt{N}$ where $E[k] = e^{i \cdot 2\pi \cdot \text{frac}((k+1)\phi)}$  
+> **Key Claimed Algorithm**: Hybrid FFT/RFT Transform
+> Formula: Y = E ⊙ FFT(x) / √N where E[k] = e^{i·2π·frac((k+1)φ)}
 > See: `docs/HYBRID_FFT_RFT_ALGORITHM.md`
 
 ---
@@ -13,7 +16,8 @@ This license applies ONLY to the files explicitly listed in `docs/project/CLAIMS
 ## PREAMBLE
 
 This dual-license structure is designed to:
-1. **Protect IP:** Ensure commercial exploitation requires explicit authorization from the independent inventor.
+1. **Protect IP:** Ensure commercial exploitation requires explicit authorization
+   from the independent inventor.
 2. **Enable Research:** Allow unrestricted academic verification and reproducibility.
 3. **Support Open Science:** Maintain transparency for peer review and validation.
 
@@ -22,19 +26,46 @@ This dual-license structure is designed to:
 ## 1. DEFINITIONS
 
 - **"Covered Files"**: Files listed in `docs/project/CLAIMS_PRACTICING_FILES.txt`
+- **"SPX Files"**: Files bearing `SPDX-License-Identifier: LicenseRef-SPX-Proprietary`
+  (governed exclusively by `LICENSE-SPX-PROPRIETARY.md`, NOT by this document)
+- **"Research Sandbox Files"**: Files in `tests/`, `examples/`, `benchmarks/`
+  bearing `SPDX-License-Identifier: AGPL-3.0-or-later`
 - **"Patent Claims"**: Methods described in USPTO Application 19/169,399
-- **"Non-Commercial Use"**: Use that does not generate revenue, competitive advantage, or commercial products
+- **"Non-Commercial Use"**: Use that does not generate revenue, competitive
+  advantage, or commercial products
 - **"Research Use"**: Scientific inquiry, validation, benchmarking, and peer review
-- **"Commercial Use"**: Any use intended for profit, competitive advantage, or integration into commercial products/services
+- **"Commercial Use"**: Any use intended for profit, competitive advantage, or
+  integration into commercial products/services
 - **"Derivative Work"**: Any work based upon or incorporating the Covered Files
 
 ---
 
-## 2. GRANT OF LICENSE (Non-Commercial Research)
+## 2. GRANT OF LICENSE (Non-Commercial Research — AGPL Scope)
 
-Subject to the terms of this License, **Luis M. Minier** grants you a worldwide, royalty-free, non-exclusive, non-transferable license to:
+### 2.1 AGPL Scope — Strictly Limited to Research Sandbox Files
 
-### 2.1 Permitted Non-Commercial Uses
+The AGPL-3.0-or-later license in this repository applies **ONLY** to the
+following file categories:
+
+- `tests/test_*.py` — Verification harnesses that run proofs
+- `examples/*.py` — Demonstration scripts that reproduce published results
+- `benchmarks/*.py` — Performance benchmarking scripts
+
+**The AGPL grant explicitly does NOT cover, transfer, or dilute rights to:**
+
+- The RFT mathematical formulation (Y = E ⊙ FFT(x)/√N)
+- The Gram-normalized basis construction (Φ̃ = Φ(ΦᴴΦ)^{-1/2})
+- Theorems 1–9 and all associated proofs and derivations
+- The RFTMW spectral-entropy routing architecture
+- The Kernel ROM definition and φ-grid sampling scheme
+- The Hybrid FFT/RFT algorithm or any variant thereof
+- Any file bearing the `LicenseRef-SPX-Proprietary` SPDX identifier
+- Any file listed in `docs/project/CLAIMS_PRACTICING_FILES.txt`
+
+Running an AGPL-licensed Research Sandbox File does not grant any rights
+to the underlying SPX-licensed algorithms it invokes or validates.
+
+### 2.2 Permitted Non-Commercial Uses (Research Sandbox Files Only)
 
 | Use Case | Permitted | Notes |
 |----------|-----------|-------|
@@ -46,15 +77,17 @@ Subject to the terms of this License, **Luis M. Minier** grants you a worldwide,
 | **Benchmarking** | ✅ YES | Compare performance for research papers |
 | **Security Audits** | ✅ YES | Identify vulnerabilities (responsible disclosure) |
 
-### 2.2 Rights Granted for Research
+### 2.3 Rights Granted for Research (Research Sandbox Files Only)
 
-You may:
-- **Copy** the Covered Files for research purposes
-- **Modify** the Covered Files to test hypotheses or validate claims
-- **Run** the Covered Files to reproduce experimental results
-- **Publish** findings, benchmarks, and analyses derived from running the software
-- **Share** the unmodified Covered Files with attribution for collaborative research
+For Research Sandbox Files only, you may:
+- **Copy** for research purposes
+- **Modify** to test hypotheses or validate claims
+- **Run** to reproduce experimental results
+- **Publish** findings, benchmarks, and analyses
+- **Share** unmodified files with attribution for collaborative research
 - **Create** derivative works for non-commercial research only
+
+These rights do NOT extend to SPX Files or Covered Files.
 
 ---
 
@@ -76,19 +109,24 @@ You may **NOT**, without a separate commercial license:
 
 ### 3.2 Patent Rights Reserved
 
-**NO PATENT LICENSE IS GRANTED** for commercial purposes. The algorithms in Covered Files are subject to:
+**NO PATENT LICENSE IS GRANTED** for commercial purposes. The algorithms in
+Covered Files are subject to:
 - **USPTO Application 19/169,399** (pending)
 - Any continuation, divisional, or foreign counterpart applications
 
-Commercial practice of the claimed methods **requires a separate written patent license**.
+Commercial practice of the claimed methods **requires a separate written
+patent license** from Luis M. Minier.
 
 ### 3.3 Trademark Restrictions
 
-The names "QuantoniumOS," "RFTPU," "Φ-RFT," "RFTMW," and associated logos are trademarks of Luis M. Minier and are **NOT licensed** under this agreement.
+The names "QuantoniumOS," "RFTPU," "Φ-RFT," "RFTMW," and associated logos
+are trademarks of Luis M. Minier and are **NOT licensed** under this agreement.
 
 ### 3.4 RFTMW Memory Middleware (Claims 1, 4)
 
-The following files implement the novel **Spectral-Entropy-Routed Memory Middleware** (RFTMW) for LLM weight and KV-cache compression:
+The following files implement the novel **Spectral-Entropy-Routed Memory
+Middleware** (RFTMW) for LLM weight and KV-cache compression.
+These files are governed by `LICENSE-SPX-PROPRIETARY.md`:
 
 | File | IP Component | Claim |
 |------|-------------|-------|
@@ -137,7 +175,7 @@ If you publish research using this software, cite:
 
 To support open science, this license **explicitly permits**:
 
-1. **Claim Verification**: Running tests to verify mathematical claims (Theorems 1-9)
+1. **Claim Verification**: Running tests to verify mathematical claims (Theorems 1–9)
 2. **Benchmark Reproduction**: Reproducing published performance benchmarks
 3. **Security Analysis**: Testing cryptographic properties for academic publication
 4. **Negative Results**: Publishing findings that contradict claimed properties
@@ -155,12 +193,13 @@ This license does **NOT** restrict your ability to:
 
 ## 6. DERIVATIVE WORKS
 
-### 6.1 Non-Commercial Derivatives Permitted
+### 6.1 Non-Commercial Derivatives (Research Sandbox Files Only)
 
-You may create derivative works under the following conditions:
+For Research Sandbox Files only, you may create derivative works provided:
 - Derivative works inherit this license (LICENSE-CLAIMS-NC)
 - Attribution requirements (Section 4) apply
 - Commercial use of derivatives remains prohibited
+- Derivative works do not implement or expose SPX-protected algorithms
 
 ### 6.2 Upstream Contributions
 
@@ -177,19 +216,24 @@ Contributions to the original QuantoniumOS repository:
 
 Your rights under this license terminate automatically if you:
 - Use Covered Files commercially without a license
+- Use SPX Files beyond view/run-for-verification rights
 - Fail to comply with attribution requirements
 - Initiate patent litigation related to USPTO 19/169,399
 - Violate any other term of this license
 
 ### 7.2 Cure Period
 
-For minor violations (e.g., missing attribution), you have **30 days** to cure after written notice before termination is final.
+For minor violations (e.g., missing attribution), you have **30 days** to cure
+after written notice before termination is final.
 
 ---
 
 ## 8. WARRANTY DISCLAIMER
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY.
 
 ---
 
@@ -199,8 +243,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 For commercial use of patent-practicing code, contact:
 
-**Luis M. Minier**  
-📧 Email: luisminier79@gmail.com  
+**Luis M. Minier**
+📧 Email: luisminier79@gmail.com
 🔗 GitHub: https://github.com/LMMinier/quantoniumos/issues
 
 ### 9.2 Commercial License Tiers
@@ -216,10 +260,12 @@ For commercial use of patent-practicing code, contact:
 
 ## 10. GOVERNING LAW
 
-This license is governed by the laws of the United States and the State of [Your State]. Any disputes shall be resolved in the courts of [Your Jurisdiction].
+This license is governed by the laws of the **United States** and the
+**State of New York**. Any disputes shall be resolved in the federal or
+state courts of **New York County, New York**.
 
 ---
 
-**Effective Date:** February 3, 2026  
-**Version:** 2.0  
-**Copyright:** © 2024-2026 Luis M. Minier. All rights reserved.
+**Effective Date:** March 24, 2026
+**Version:** 2.1 (supersedes v2.0 of February 2026)
+**Copyright:** © 2024–2026 Luis M. Minier. All rights reserved.
