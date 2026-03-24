@@ -4,11 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantoniumos"
+# NOTE: "quantoniumos" is a retained legacy package name only.
+# This is NOT a quantum project and NOT an operating system.
+# It is a classical signal-processing library implementing the
+# Resonant Fourier Transform (RFT): a unitary transform with provable
+# spectral concentration advantages on golden-ratio quasi-periodic signals.
 version = "2.0.0"
 authors = [
   { name="Luis M. Minier", email="lmminier@users.noreply.github.com" },
 ]
-description = "A hybrid symbolic computing OS for quantum-inspired algorithms."
+description = "Resonant Fourier Transform (RFT): classical signal-processing library with provable spectral concentration for golden-ratio quasi-periodic signals."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -20,7 +25,8 @@ classifiers = [
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Operating System :: OS Independent",
     "Intended Audience :: Science/Research",
-    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = [
     "numpy>=1.26.0,<2.0",

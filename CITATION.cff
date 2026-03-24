@@ -1,5 +1,8 @@
 cff-version: 1.2.0
-title: QuantoniumOS
+title: "Resonant Fourier Transform (RFT) Research Library"
+# NOTE: The repository is hosted under the legacy name 'quantoniumos'.
+# This is NOT a quantum project and NOT an operating system.
+# It is a classical signal-processing library.
 message: >
   If you use this software, please cite it as below.
 authors:
@@ -28,7 +31,7 @@ identifiers:
     description: "TechRxiv Preprint"
 preferred-citation:
   type: software
-  title: "QuantoniumOS: Reciprocal Fibonacci Transform Framework"
+  title: "Resonant Fourier Transform (RFT): Classical Signal-Processing Library with Provable Spectral Concentration for Golden-Ratio Quasi-Periodic Signals"
   authors:
     - family-names: Minier
       given-names: Luis M.
@@ -38,8 +41,11 @@ preferred-citation:
   date-released: 2026-01-31
 keywords:
   - signal-processing
+  - fourier-transform
   - golden-ratio
   - resonant-fourier-transform
-  - quantum-inspired
-  - research-platform
+  - unitary-transform
+  - compressed-sensing
+  - spectral-analysis
+  - kv-cache-compression
 license: AGPL-3.0-or-later
