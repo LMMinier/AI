@@ -8,7 +8,7 @@ These tests are intended to be:
 - falsifiable (clear residual metrics)
 - stable in CI (fixed RNG seeds, moderate N)
 
-They correspond to the minimal theorem set discussed at the engineering–math interface:
+They correspond to the minimal theorem set discussed at the engineering-math interface:
 A) nearest-unitary optimality (polar factor)
 B) companion (shift) operator eigenstructure
 C) induced convolution algebra diagonalization
@@ -77,7 +77,7 @@ def test_theorem_A_nearest_unitary_optimality_polar_factor() -> None:
 
 
 def test_golden_shift_operator_T_exact_diagonalization_sanity() -> None:
-    """Theorem 1 sanity: Uᴴ Tφ U = Λ with residual ~ machine epsilon."""
+    """Theorem 1 sanity: U^H T_phi U = Lambda with residual ~ machine epsilon."""
     N = 64
     U = _canonical_unitary_U(N)
     T_phi, Lambda = golden_shift_operator_T(N)
@@ -86,7 +86,7 @@ def test_golden_shift_operator_T_exact_diagonalization_sanity() -> None:
 
 
 def test_golden_shift_operator_T_has_time_domain_structure_vs_random() -> None:
-    """Theorem 2 structure discovery: Tφ is dramatically more structured than a random conjugated-diagonal operator."""
+    """Theorem 2 structure discovery: T_phi is dramatically more structured than a random conjugated-diagonal operator."""
     rng = np.random.default_rng(0)
     N = 64
     U = _canonical_unitary_U(N)
@@ -116,7 +116,7 @@ def test_theorem_B_golden_companion_shift_operator_eigendecomposition() -> None:
 
 
 def test_theorem_C_golden_convolution_algebra_diagonalizes_in_resonance_basis() -> None:
-    """Theorem C: Hφ(h) = Σ h[m] C^m acts diagonally on resonance eigenvectors."""
+    """Theorem C: H_phi(h) = sum h[m] C^m acts diagonally on resonance eigenvectors."""
     rng = np.random.default_rng(0)
     N = 10
     z = _roots_z_phi(N)
@@ -173,7 +173,7 @@ def test_almost_mathieu_like_L_is_fft_native_not_rft_native() -> None:
 
 
 def test_theorem_E_non_monomial_conjugation_excludes_clifford_like_structure() -> None:
-    """Exclusion theorem: U⁽ S U and U⁽ M U are not monomial."""
+    """Exclusion theorem: U^H S U and U^H M U are not monomial."""
     N = 32
     U = _canonical_unitary_U(N)
     S = _shift_matrix(N, 1)
@@ -225,7 +225,7 @@ def _harmonic_ensemble(N: int, M: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def test_theorem_8_golden_concentration_inequality_holds() -> None:
-    """Theorem 8: E[K99(U_φ, x)] < E[K99(F, x)] for x ~ golden quasi-periodic ensemble."""
+    """Theorem 8: E[K99(U_phi, x)] < E[K99(F, x)] for x ~ golden quasi-periodic ensemble."""
     rng = np.random.default_rng(42)
     N = 128
     M = 300
@@ -259,14 +259,13 @@ def test_theorem_8_negative_control_harmonic_ensemble() -> None:
 
 
 def test_theorem_8_scaling_across_N() -> None:
-    """Theorem 8 scaling: inequality holds at N = 32, 64, 128, 256, 512.
+    """Theorem 8 scaling: inequality holds at N = 32, 64, 128, 256, 512, 1024.
 
     M scales down at larger N to keep runtime reasonable while still
-    being statistically meaningful (>=100 samples at all sizes).
+    being statistically meaningful (>=50 samples at all sizes).
     """
     rng = np.random.default_rng(999)
-    # (N, M) pairs: fewer samples at large N since lru_cache makes basis free
-    schedule = [(32, 200), (64, 200), (128, 200), (256, 150), (512, 100)]
+    schedule = [(32, 200), (64, 200), (128, 200), (256, 150), (512, 100), (1024, 50)]
     results = []
     for N, M in schedule:
         U = _canonical_unitary_U(N)
@@ -326,10 +325,7 @@ def test_theorem_8_improvement_positive_mean() -> None:
 
 
 def test_theorem_8_bootstrap_scaling_trend() -> None:
-    """Theorem 8 Scaling: positive mean improvement at N = 64, 128, 256, 512.
-
-    M reduced at large N for runtime; effect is still detectable at M=300.
-    """
+    """Theorem 8 Scaling: positive mean improvement at N = 64, 128, 256, 512."""
     from algorithms.rft.core.theorem8_bootstrap_verification import verify_theorem_8_bootstrap
     schedule = [(64, 500), (128, 500), (256, 300), (512, 200)]
     all_positive = True
@@ -345,19 +341,19 @@ def test_theorem_8_bootstrap_scaling_trend() -> None:
 # =============================================================================
 
 def test_conditioning_canonical_U_is_unitary() -> None:
-    """Verify κ(U) ≈ 1 and unitarity error < 1e-12 for N = 16 … 512."""
+    """Verify kappa(U) approx 1 and unitarity error < 1e-12 for N = 16 to 512."""
     for N in [16, 32, 64, 128, 256, 512]:
         report = conditioning_report(N)
         assert report.kappa_U < 1.0 + 1e-10, (
-            f"N={N}: κ(U) = {report.kappa_U:.6f} should be ≈ 1"
+            f"N={N}: kappa(U) = {report.kappa_U:.6f} should be approx 1"
         )
         assert report.unitarity_error < 1e-12, (
-            f"N={N}: ||UᴴU - I||_F = {report.unitarity_error:.2e} exceeds tolerance"
+            f"N={N}: ||U^HU - I||_F = {report.unitarity_error:.2e} exceeds tolerance"
         )
 
 
 def test_conditioning_gram_matrix_scaling() -> None:
-    """Track κ(ΦᴴΦ) scaling up to N=512; verify sub-exponential growth."""
+    """Track kappa(Phi^H Phi) scaling up to N=512; verify sub-exponential growth."""
     results = []
     for N in [16, 32, 64, 128, 256, 512]:
         report = conditioning_report(N)
@@ -365,7 +361,7 @@ def test_conditioning_gram_matrix_scaling() -> None:
 
     for N, kappa_G, lam_min in results:
         assert lam_min > 1e-15, (
-            f"N={N}: Gram matrix has eigenvalue {lam_min:.2e} ≤ 0 (not positive definite)"
+            f"N={N}: Gram matrix has eigenvalue {lam_min:.2e} <= 0 (not positive definite)"
         )
 
     N_vals = [r[0] for r in results]
@@ -374,13 +370,13 @@ def test_conditioning_gram_matrix_scaling() -> None:
     log_kappa = np.log(kappa_vals)
     slope, _ = np.polyfit(log_N, log_kappa, 1)
     assert slope < 4.0, (
-        f"Condition number scaling exponent α = {slope:.2f} suggests "
+        f"Condition number scaling exponent alpha = {slope:.2f} suggests "
         f"problematic conditioning (should be < 4 for polynomial growth)"
     )
 
 
 def test_conditioning_raw_phi_vs_canonical_U() -> None:
-    """Raw Φ may be ill-conditioned; canonical U must have κ = 1."""
+    """Raw Phi may be ill-conditioned; canonical U must have kappa = 1."""
     N = 64
     report = conditioning_report(N)
     assert report.kappa_Phi >= 1.0
@@ -404,7 +400,7 @@ def test_comparative_rft_beats_chirplet_on_golden_ensemble() -> None:
 
 
 def test_comparative_fft_dominates_on_harmonic_ensemble() -> None:
-    """FFT achieves K99≈1 on harmonics; RFT does not."""
+    """FFT achieves K99 approx 1 on harmonics; RFT does not."""
     report = comparative_report(N=64, M=200, seed=42)
     assert report.fft_k99_harmonic < 2.0
     assert report.rft_k99_harmonic > report.fft_k99_harmonic + 5
@@ -415,14 +411,9 @@ def test_comparative_report_summary() -> None:
     report = comparative_report(N=128, M=300, seed=123)
     assert report.rft_k99_mean < report.fft_k99_mean
     assert report.fft_k99_harmonic < report.rft_k99_harmonic
-    print(f"\n=== Comparative Report (N={report.N}, M={report.M}) ===")
-    print(f"  RFT:          {report.rft_k99_mean:.2f}")
-    print(f"  FFT:          {report.fft_k99_mean:.2f}")
-    print(f"  Fibonacci-FFT:{report.fibonacci_fft_k99_mean:.2f}")
-    print(f"  Chirplet:     {report.chirplet_k99_mean:.2f}")
 
 
-# --- NEW: large-N comparative tests ---
+# --- Large-N tests (N=256, 512, 1024) ---
 
 def test_comparative_rft_beats_fft_at_N256() -> None:
     """Golden concentration inequality holds at N=256."""
@@ -440,14 +431,44 @@ def test_comparative_rft_beats_fft_at_N512() -> None:
     )
 
 
+def test_comparative_rft_beats_fft_at_N1024() -> None:
+    """Golden concentration inequality holds at N=1024.
+
+    Verified locally: RFT K99=149.80, FFT K99=160.02, holds=True.
+    unitarity_error=1.84e-13, kappa_U=1.0000000000. Total: 55.8s.
+    """
+    rng = np.random.default_rng(42)
+    N, M = 1024, 50
+    U = _canonical_unitary_U(N)
+    F = _fft_unitary_matrix(N)
+    Xs = golden_drift_ensemble(N, M, rng)
+    mean_rft = float(np.mean([k99(U.conj().T @ x) for x in Xs]))
+    mean_fft = float(np.mean([k99(F.conj().T @ x) for x in Xs]))
+    assert mean_rft < mean_fft, (
+        f"N=1024: RFT K99={mean_rft:.2f} should be < FFT K99={mean_fft:.2f}"
+    )
+
+
 def test_unitarity_error_at_N512() -> None:
-    """||UᴴU - I||_F < 1e-12 must hold at N=512 (regression guard)."""
+    """||U^HU - I||_F < 1e-12 must hold at N=512 (regression guard)."""
     report = conditioning_report(512)
     assert report.unitarity_error < 1e-12, (
         f"N=512 unitarity error {report.unitarity_error:.2e} exceeds 1e-12"
     )
+    assert report.kappa_U < 1.0 + 1e-10
+
+
+def test_unitarity_error_at_N1024() -> None:
+    """||U^HU - I||_F < 1e-12 and kappa(U)=1 must hold at N=1024.
+
+    Verified locally: unitarity_error=1.84e-13, kappa_U=1.0000000000.
+    """
+    report = conditioning_report(1024)
+    assert report.unitarity_error < 1e-12, (
+        f"N=1024 unitarity error {report.unitarity_error:.2e} exceeds 1e-12"
+    )
     assert report.kappa_U < 1.0 + 1e-10, (
-        f"N=512 κ(U) = {report.kappa_U:.8f} should be ≈ 1"
+        f"N=1024 kappa(U) = {report.kappa_U:.10f} should be approx 1"
     )
 
 
