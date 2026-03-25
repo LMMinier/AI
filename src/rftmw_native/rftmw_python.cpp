@@ -9,14 +9,14 @@
  * =============================================
  *
  * pybind11 bindings exposing the C++ RFTMW engine to Python/NumPy.
- * 
+ *
  * Architecture:
- *   Python/NumPy ←→ pybind11 ←→ C++ Engine ←→ ASM Kernels
- * 
+ *   Python/NumPy <-> pybind11 <-> C++ Engine <-> ASM Kernels
+ *
  * ASM Kernels integrated from algorithms/rft/kernels/:
- *   - rft_kernel_asm.asm (unitary RFT transform)
- *   - quantum_symbolic_compression.asm (million-qubit compression)
- *   - feistel_round48.asm (48-round cipher, 9.2 MB/s target)
+ *   - rft_kernel_asm.asm  (unitary RFT transform)
+ *   - quantum_symbolic_compression.asm
+ *   - feistel_round48.asm
  */
 
 #include <pybind11/pybind11.h>
@@ -37,8 +37,11 @@
 #endif
 
 namespace py = pybind11;
-
 using namespace rftmw;
+
+// ---------------------------------------------------------------------------
+// NumPy <-> std::vector helpers
+// ---------------------------------------------------------------------------
 
 RealVec numpy_to_realvec(py::array_t<double> arr) {
     auto buf = arr.request();
@@ -75,19 +78,75 @@ py::array_t<std::complex<double>> dense_to_numpy(const rftmw::theorems::Dense& m
     return result;
 }
 
+// ---------------------------------------------------------------------------
+// Module definition
+// ---------------------------------------------------------------------------
+
 PYBIND11_MODULE(rftmw_native, m) {
-    m.doc() = "RFTMW Native Extension — high-performance RFT transform and compression.";
-    m.attr("__version__") = "1.0.0";
-    m.attr("HAS_AVX2") = RFTMW_HAS_AVX2;
-    m.attr("HAS_AVX512") = RFTMW_HAS_AVX512;
-    m.attr("HAS_FMA") = RFTMW_HAS_FMA;
-    m.attr("PHI") = PHI;
-    m.attr("HAS_ASM_KERNELS") = RFTMW_ENABLE_ASM;
-    m.def("asm_kernels_available", []() {
+    m.doc() = "RFTMW Native Extension -- high-performance Phi-RFT transform and compression.";
+    m.attr("__version__") = "1.1.0";
+    m.attr("HAS_AVX2")       = RFTMW_HAS_AVX2;
+    m.attr("HAS_AVX512")     = RFTMW_HAS_AVX512;
+    m.attr("HAS_FMA")        = RFTMW_HAS_FMA;
+    m.attr("PHI")            = PHI;
+    m.attr("HAS_ASM_KERNELS") = static_cast<int>(RFTMW_ENABLE_ASM);
+
+    m.def("asm_kernels_available", []() -> bool {
 #if RFTMW_ENABLE_ASM
         return true;
 #else
         return false;
 #endif
-    });
+    }, "Returns True if the module was compiled with ASM kernel support.");
+
+    // -----------------------------------------------------------------------
+    // RFTMWEngine -- the core Phi-RFT forward/inverse engine
+    // -----------------------------------------------------------------------
+    py::class_<RFTMWEngine>(m, "RFTMWEngine",
+        "High-performance Phi-RFT engine. Provides forward() and inverse() "
+        "transforms using AVX2-accelerated C++ with optional ASM kernels.")
+        .def(py::init<size_t>(),
+             py::arg("max_size") = 65536,
+             "Construct an RFTMWEngine. max_size is a capacity hint (unused "
+             "in current implementation but reserved for future pooling).")
+        // forward: numpy float64 array -> numpy complex128 array
+        .def("forward",
+             [](RFTMWEngine& self, py::array_t<double> arr) {
+                 return complexvec_to_numpy(self.forward(numpy_to_realvec(arr)));
+             },
+             py::arg("signal"),
+             "Apply forward Phi-RFT to a real 1-D signal.\n"
+             "Returns complex128 NumPy array of coefficients.")
+        // inverse: numpy complex128 array -> numpy float64 array
+        .def("inverse",
+             [](RFTMWEngine& self, py::array_t<std::complex<double>> arr) {
+                 return realvec_to_numpy(self.inverse(numpy_to_complexvec(arr)));
+             },
+             py::arg("coeffs"),
+             "Apply inverse Phi-RFT to complex coefficients.\n"
+             "Returns real float64 NumPy array.");
+
+    // -----------------------------------------------------------------------
+    // Smoke-test helper: roundtrip a random signal and return max abs error
+    // -----------------------------------------------------------------------
+    m.def("roundtrip_error",
+          [](size_t n) -> double {
+              RFTMWEngine eng(n);
+              RealVec signal(n);
+              // deterministic pseudo-random using phi seed
+              double phi = PHI;
+              for (size_t i = 0; i < n; ++i) {
+                  phi = phi * PHI - std::floor(phi * PHI);
+                  signal[i] = phi * 2.0 - 1.0;
+              }
+              ComplexVec coeffs  = eng.forward(signal);
+              RealVec   recovered = eng.inverse(coeffs);
+              double max_err = 0.0;
+              for (size_t i = 0; i < n; ++i)
+                  max_err = std::max(max_err, std::abs(recovered[i] - signal[i]));
+              return max_err;
+          },
+          py::arg("n") = 64,
+          "Run a forward+inverse roundtrip on a pseudo-random signal of length n.\n"
+          "Returns max absolute reconstruction error (should be < 1e-10).");
 }
