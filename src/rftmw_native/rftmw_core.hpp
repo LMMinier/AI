@@ -169,4 +169,48 @@ inline void jacobi_eigen_hermitian(
     }
 }
 
+// ============================================================================
+// RFTMWEngine — forward/inverse Φ-RFT transform engine
+// Used by RFTMWCompressor and pybind11 bindings.
+// ============================================================================
+
+class RFTMWEngine {
+public:
+    explicit RFTMWEngine(size_t max_size = 65536) : max_size_(max_size) {}
+
+    // Forward Φ-RFT: real input → complex coefficient vector
+    ComplexVec forward(const RealVec& input) const {
+        size_t N = input.size();
+        ComplexVec basis = compute_raw_phi_basis(N);
+        ComplexVec output(N, Complex(0.0, 0.0));
+        for (size_t k = 0; k < N; ++k) {
+            Complex sum(0.0, 0.0);
+            for (size_t n = 0; n < N; ++n) {
+                // basis is column-major: basis[n*N + k] = Phi_{n,k}
+                sum += std::conj(basis[n * N + k]) * Complex(input[n], 0.0);
+            }
+            output[k] = sum;
+        }
+        return output;
+    }
+
+    // Inverse Φ-RFT: complex coefficients → real reconstruction
+    RealVec inverse(const ComplexVec& coeffs) const {
+        size_t N = coeffs.size();
+        ComplexVec basis = compute_raw_phi_basis(N);
+        RealVec output(N, 0.0);
+        for (size_t n = 0; n < N; ++n) {
+            Complex sum(0.0, 0.0);
+            for (size_t k = 0; k < N; ++k) {
+                sum += basis[n * N + k] * coeffs[k];
+            }
+            output[n] = sum.real();
+        }
+        return output;
+    }
+
+private:
+    size_t max_size_;
+};
+
 } // namespace rftmw
