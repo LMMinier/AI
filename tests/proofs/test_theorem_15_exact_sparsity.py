@@ -11,6 +11,11 @@ Note: The *canonical* (Gram-normalized) RFT basis is unitary but mixes the raw
 columns, so raw Φ-sparsity does not imply sparsity in the canonical RFT
 coordinates. Theorem 15 is specifically about the raw φ-grid frame Φ and its
 dual-frame coefficient extraction map.
+
+FIX (v2): rft_forward_frame now requires dual_frame=True when the caller passes
+a raw (non-Gram-normalized) frame matrix. Without it, the function computes
+Φᴴ s (adjoint-only), which is NOT the dual-frame operator (ΦᴴΦ)^{-1} Φᴴ s
+needed for exact coefficient recovery.
 """
 
 from __future__ import annotations
@@ -54,8 +59,10 @@ def test_theorem_15_exact_sparsity_raw_phi_frame_vs_dft_density(K_sparse: int) -
     s /= norm_s
     c_true = c / norm_s
 
-    # Dual-frame coefficient recovery: ĉ = (Φ†Φ)^(-1) Φ† s.
-    c_hat = rft_forward_frame(s, Phi)
+    # Dual-frame coefficient recovery: ĉ = (ΦᴴΦ)^{-1} Φᴴ s.
+    # dual_frame=True is required because Φ is raw (not Gram-normalized);
+    # the default adjoint-only path (Φᴴ s) does not recover c exactly.
+    c_hat = rft_forward_frame(s, Phi, dual_frame=True)
 
     # Exact recovery (numerically).
     np.testing.assert_allclose(c_hat, c_true, rtol=0, atol=1e-10)
@@ -77,4 +84,3 @@ def test_theorem_15_exact_sparsity_raw_phi_frame_vs_dft_density(K_sparse: int) -
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
-
