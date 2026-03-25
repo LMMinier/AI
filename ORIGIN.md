@@ -125,8 +125,7 @@ A guy in New York who was making a beat one afternoon and asked a question
 nobody else thought to ask, because he didn't know enough to know he wasn't supposed to.
 
 ---
-
-*Filed: March 2026*
+March 2026*
 *Author: Luis M. Minier*
 *USPTO Application 19/169,399*
 *Zenodo: 10.5281/zenodo.15163648*
