@@ -60,14 +60,20 @@ class TestSpreadFunctionals:
         assert df < 0.1, f"Pure tone should have small frequency spread, got {df}"
     
     def test_phi_frequencies_irrational(self):
-        """Verify φ-grid frequencies are irrational (mod 1 distinct)."""
+        """Verify φ-grid frequencies (k≥1) are irrational (not equal to any m/N).
+
+        k=0 trivially gives frac(0*φ) = 0 = 0/N, which is rational; it is excluded.
+        For all k≥1, {k*φ} is irrational because φ is a quadratic irrational
+        (Weyl equidistribution / three-distance theorem).
+        """
         N = 32
-        f = phi_frequencies(N)
+        # skip_dc=True returns {k*phi} for k=1..N, excluding the k=0 DC component
+        f = phi_frequencies(N, skip_dc=True)
         
-        # All frequencies should be distinct
+        # All non-DC frequencies should be distinct
         assert len(np.unique(np.round(f, 10))) == N, "φ-frequencies should all be distinct"
         
-        # None should be k/N for any integer k
+        # None should be exactly k/N for any integer k
         for fk in f:
             for m in range(N):
                 assert abs(fk - m/N) > 1e-10, f"f={fk} is too close to {m}/{N}"
