@@ -2,67 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-RFT Vertex Codec
-=================
-
-Purpose
--------
-Provide a FIRST REAL implementation path for lossless (numerically reversible)
-re-expression of model weight tensors into a sequence of RFT coefficient
-"vertices" capturing amplitude (A), phase (phi), and optional entropy metrics.
-
-Scope (MVP)
------------
-1. Deterministic, unitary forward transform using existing CanonicalTrueRFT
-   (optionally upgraded to assembly UnitaryRFT when available and stable).
-2. Per-tensor flatten → chunk → transform → coefficient extraction.
-3. Vertex representation:
-      {
-        'idx': int,              # coefficient index within chunk
-        'real': float,           # raw real part (for exact reconstruction)
-        'imag': float,           # raw imaginary part
-        'A': float,              # amplitude (magnitude of complex coeff)
-        'phi': float,            # phase in radians (-pi, pi]
-      }
-   Storing (real, imag) makes it strictly lossless; (A, phi) are derivable.
-4. Container (chunk) metadata with original tensor shape, dtype, and chunk id.
-5. Decoder that regenerates complex coefficient vectors and applies inverse RFT
-   to restore the original tensor (verifying max absolute error).
-
-NOT Included (Future Extensions)
---------------------------------
-* Entropy-adaptive pruning or lossy compression.
-* Multi-tensor graph packing / symbolic container allocation.
-* Streaming / memory-mapped large model handling.
-* Assembly acceleration path (will be wired later via feature flag).
-
-Design Rationale
-----------------
-We deliberately keep the container format explicit and transparent; storing
-the raw complex coefficients preserves information content exactly while
-still enabling higher-level research on vertex-based reasoning. The A/phi
-fields are convenience redundancy; they could be recomputed on decode but
-are cheap and useful for downstream analytics (entropy, clustering, etc.).
-
-API Overview
-------------
-encode_tensor(tensor: np.ndarray, chunk_size: Optional[int]) -> dict
-    Returns a structured container with vertices and metadata.
-
-decode_tensor(container: dict, verify_checksum: bool = False) -> np.ndarray
-    Restores the original tensor; raises if shape mismatch or checksum fails (if enabled).
-
-encode_state_dict(state: Dict[str, np.ndarray]) -> Dict[str, Any]
-decode_state_dict(encoded: Dict[str, Any]) -> Dict[str, np.ndarray]
-
-Round-trip test utility: roundtrip_tensor(tensor, atol: float = 1e-10) -> (ok: bool, max_err: float)
-
-Integrity & Validation
-----------------------
-* SHA256 of original raw bytes stored for integrity check (default False due to FP sensitivity).
-* Unitarity implicitly guaranteed by QR-based construction; post-decode numerical checks recommended.
-
-License: MIT (inherits project license)
+RFT Vertex Codec — see module docstring for full details.
 """
 
 from __future__ import annotations
@@ -77,23 +17,32 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from .ans import RANS_PRECISION_DEFAULT, ans_decode, ans_encode
-# RANS_PRECISION_DEFAULT = 12
-# ans_decode = None
-# ans_encode = None
 
 from algorithms.rft.core.resonant_fourier_transform import rft_forward_square as rft_forward, rft_inverse_square as rft_inverse
 
-try:  # pragma: no cover - optional assembly backend
-    from unitary_rft import UnitaryRFT  # type: ignore
+try:  # pragma: no cover - optional native backend
+    import rftmw_native as _rftmw_native
+    # Wrap RFTMWEngine so it matches the UnitaryRFT interface the codec expects
+    class UnitaryRFT:
+        def __init__(self, size: int, seed: int = 0):
+            self._engine = _rftmw_native.RFTMWEngine(size) if hasattr(_rftmw_native, 'RFTMWEngine') else None
+            self._size = size
+
+        def forward(self, arr):
+            if self._engine is None:
+                return None
+            return self._engine.forward(arr.tolist())
+
+        def inverse(self, coeffs):
+            if self._engine is None:
+                return None
+            return self._engine.inverse(list(coeffs))
 except Exception:  # pragma: no cover
     UnitaryRFT = None  # type: ignore
 
 ASSEMBLY_AVAILABLE = UnitaryRFT is not None
 ASSEMBLY_ENABLED = False
 
-# ------------------------------------------------------------
-# Data Structures
-# ------------------------------------------------------------
 
 @dataclass
 class RFTVertex:
@@ -113,7 +62,7 @@ class RFTVertex:
         }
 
 
-DEFAULT_MAX_CHUNK = 4096  # conservative starting point; adjust after perf tests
+DEFAULT_MAX_CHUNK = 4096
 
 
 def _sha256_bytes(arr: np.ndarray) -> str:
@@ -137,12 +86,11 @@ def _quantized_checksum(flat: np.ndarray, tolerance: float) -> str:
 
 
 def enable_assembly_rft(enable: bool) -> bool:
-    """Globally enable (or disable) the assembly UnitaryRFT backend when available."""
     global ASSEMBLY_ENABLED
     ASSEMBLY_ENABLED = bool(enable) and ASSEMBLY_AVAILABLE
     if enable and not ASSEMBLY_ENABLED:
         warnings.warn(
-            "Assembly RFT requested but unitary_rft module is unavailable; continuing with Python implementation.",
+            "Assembly RFT requested but rftmw_native module is unavailable; continuing with Python implementation.",
             RuntimeWarning,
             stacklevel=2,
         )
@@ -159,59 +107,52 @@ def _generate_seed(size: int) -> int:
 
 
 def _python_forward(segment: np.ndarray, size: int) -> np.ndarray:
-    # Use the verified closed-form Φ-RFT transform
-    # Note: rft_forward handles complex casting internally if needed,
-    # but we ensure input is treated as signal.
     return rft_forward(segment)
 
 
 def _python_inverse(coeffs: np.ndarray, size: int) -> np.ndarray:
-    # Use the verified closed-form Φ-RFT inverse
     return rft_inverse(coeffs)
 
 
-def _get_assembly_engine(size: int, seed: Optional[int]) -> Optional[Any]:  # pragma: no cover - depends on extension
+def _get_assembly_engine(size: int, seed: Optional[int]) -> Optional[Any]:
     if not ASSEMBLY_ENABLED or UnitaryRFT is None:
         return None
     try:
-        if seed is None:
-            seed = _generate_seed(size)
-        try:
-            engine = UnitaryRFT(size, seed=seed)
-        except TypeError:
-            engine = UnitaryRFT(size)
-            if hasattr(engine, "set_seed"):
-                engine.set_seed(seed)
+        engine = UnitaryRFT(size, seed=seed if seed is not None else _generate_seed(size))
         return engine
     except Exception as exc:
         warnings.warn(
-            f"Assembly UnitaryRFT initialisation failed (fallback to Python): {exc}",
+            f"Assembly RFTMWEngine initialisation failed (fallback to Python): {exc}",
             RuntimeWarning,
             stacklevel=2,
         )
         return None
 
 
-def _assembly_forward(segment: np.ndarray, size: int, seed: int) -> Optional[np.ndarray]:  # pragma: no cover
+def _assembly_forward(segment: np.ndarray, size: int, seed: int) -> Optional[np.ndarray]:
     engine = _get_assembly_engine(size, seed)
     if engine is None:
         return None
-    if hasattr(engine, "forward"):
-        coeffs = engine.forward(segment.astype(np.float64))
-    else:
+    try:
+        result = engine.forward(segment.astype(np.float64))
+        if result is None:
+            return None
+        return np.asarray(result, dtype=np.complex128)
+    except Exception:
         return None
-    return np.asarray(coeffs, dtype=np.complex128)
 
 
-def _assembly_inverse(coeffs: np.ndarray, size: int, seed: int) -> Optional[np.ndarray]:  # pragma: no cover
+def _assembly_inverse(coeffs: np.ndarray, size: int, seed: int) -> Optional[np.ndarray]:
     engine = _get_assembly_engine(size, seed)
     if engine is None:
         return None
-    if hasattr(engine, "inverse"):
-        segment = engine.inverse(coeffs)
-    else:
+    try:
+        result = engine.inverse(coeffs)
+        if result is None:
+            return None
+        return np.asarray(result, dtype=np.float64)
+    except Exception:
         return None
-    return np.asarray(segment, dtype=np.float64)
 
 
 def _select_uint_dtype(bits: int) -> np.dtype:
@@ -278,12 +219,12 @@ def _decode_numeric_payload(payload: Optional[Dict[str, Any]], dtype: np.dtype) 
         return arr.astype(dtype, copy=False)
     if encoding == 'ans':
         if ans_decode is None:
-             raise ImportError("ANS decoder not available")
+            raise ImportError("ANS decoder not available")
         data = base64.b64decode(payload['data'])
         freq_data = payload.get('freq_data')
         num_symbols = payload.get('num_symbols')
         if freq_data is None or num_symbols is None:
-             raise ValueError("ANS payload missing frequency data or symbol count")
+            raise ValueError("ANS payload missing frequency data or symbol count")
         symbols = ans_decode(data, freq_data, num_symbols)
         return np.asarray(symbols, dtype=dtype)
     raise ValueError(f"Unsupported numeric payload encoding '{encoding}'")
@@ -309,11 +250,6 @@ def _make_numeric_payload(
             symbols = array.astype(np.int64, copy=False).tolist()
             try:
                 encoded, freq_data = ans_encode(symbols, precision=ans_precision)
-                # Verify roundtrip immediately to be safe
-                # decoded = ans_decode(encoded, freq_data, len(symbols))
-                # if len(decoded) != len(symbols):
-                #    raise RuntimeError("ANS roundtrip length mismatch")
-                
                 return {
                     'encoding': 'ans',
                     'dtype': str(array.dtype),
@@ -328,7 +264,6 @@ def _make_numeric_payload(
                     RuntimeWarning,
                     stacklevel=3,
                 )
-
     return _serialize_numeric_array(array)
 
 
@@ -340,16 +275,11 @@ def _quantize_amplitudes(values: np.ndarray, bits: Optional[int]) -> Tuple[np.nd
     }
     if meta['bits'] is None or meta['max_amplitude'] <= 0.0:
         return amplitudes, meta
-    if meta['bits'] > 30:  # guard against enormous alphabets without ans precision
-        meta['bits'] = int(meta['bits'])
     levels = (1 << meta['bits']) - 1
     meta['levels'] = int(levels)
     dtype = _select_uint_dtype(meta['bits'])
-    if meta['max_amplitude'] == 0.0:
-        quantized = np.zeros_like(amplitudes, dtype=dtype)
-    else:
-        normalized = amplitudes / meta['max_amplitude']
-        quantized = np.clip(np.rint(normalized * levels), 0, levels).astype(dtype)
+    normalized = amplitudes / meta['max_amplitude']
+    quantized = np.clip(np.rint(normalized * levels), 0, levels).astype(dtype)
     return quantized, meta
 
 
@@ -366,9 +296,7 @@ def _dequantize_amplitudes(data: np.ndarray, meta: Dict[str, Any]) -> np.ndarray
 
 def _quantize_phases(values: np.ndarray, bits: Optional[int]) -> Tuple[np.ndarray, Dict[str, Any]]:
     phases = values.astype(np.float64, copy=False)
-    meta: Dict[str, Any] = {
-        'bits': int(bits) if bits and bits > 0 else None,
-    }
+    meta: Dict[str, Any] = {'bits': int(bits) if bits and bits > 0 else None}
     if meta['bits'] is None:
         return phases, meta
     levels = (1 << meta['bits']) - 1
@@ -392,12 +320,8 @@ def _dequantize_phases(data: np.ndarray, meta: Dict[str, Any]) -> np.ndarray:
 
 
 def _encode_chunk_lossless(
-    chunk_index: int,
-    offset: int,
-    seg_len: int,
-    coeffs: np.ndarray,
-    backend: str,
-    seed: Optional[int],
+    chunk_index: int, offset: int, seg_len: int,
+    coeffs: np.ndarray, backend: str, seed: Optional[int],
 ) -> Dict[str, Any]:
     vertices: List[Dict[str, float]] = []
     for i, c in enumerate(coeffs):
@@ -406,27 +330,18 @@ def _encode_chunk_lossless(
         v = RFTVertex(idx=i, real=float(c.real), imag=float(c.imag), A=A, phi=phi)
         vertices.append(v.to_dict())
     return {
-        'chunk_index': int(chunk_index),
-        'offset': int(offset),
-        'length': int(seg_len),
-        'rft_size': int(len(coeffs)),
-        'vertices': vertices,
-        'backend': backend,
+        'chunk_index': int(chunk_index), 'offset': int(offset),
+        'length': int(seg_len), 'rft_size': int(len(coeffs)),
+        'vertices': vertices, 'backend': backend,
         'seed': int(seed) if (seed is not None and backend == 'assembly') else None,
         'codec': {'mode': 'lossless'},
     }
 
 
 def _encode_chunk_lossy(
-    chunk_index: int,
-    offset: int,
-    seg_len: int,
-    coeffs: np.ndarray,
-    backend: str,
-    seed: Optional[int],
-    prune_threshold: Optional[float],
-    quant_bits_amplitude: Optional[int],
-    quant_bits_phase: Optional[int],
+    chunk_index: int, offset: int, seg_len: int, coeffs: np.ndarray,
+    backend: str, seed: Optional[int], prune_threshold: Optional[float],
+    quant_bits_amplitude: Optional[int], quant_bits_phase: Optional[int],
     ans_precision: Optional[int],
 ) -> Optional[Dict[str, Any]]:
     rft_size = len(coeffs)
@@ -449,52 +364,35 @@ def _encode_chunk_lossy(
     phase_data, phase_meta = _quantize_phases(phases, quant_bits_phase)
 
     quantized = bool(amp_meta.get('bits')) or bool(phase_meta.get('bits'))
-    mask_changed = not keep_mask.all()
-
     alphabet_amp = (amp_meta.get('levels', 0) + 1) if amp_meta.get('bits') else None
     alphabet_phase = (phase_meta.get('levels', 0) + 1) if phase_meta.get('bits') else None
 
     amp_payload = _make_numeric_payload(np.asarray(amp_data), bits=amp_meta.get('bits'), ans_precision=ans_precision, alphabet_size=alphabet_amp)
     phase_payload = _make_numeric_payload(np.asarray(phase_data), bits=phase_meta.get('bits'), ans_precision=ans_precision, alphabet_size=alphabet_phase)
 
-    ans_used = amp_payload.get('encoding') == 'ans' or phase_payload.get('encoding') == 'ans'
-
-    # if not (quantized or mask_changed or ans_used):
-    #    return None
-    # Always return the lossy chunk if lossy parameters were requested, even if it looks lossless
-    # This simplifies logic and ensures we don't silently fall back to lossless when user asked for quantization
-    
     codec_mode = 'quantized' if quantized else 'pruned'
     mask_payload = None if keep_mask.all() else _pack_bool_mask(keep_mask)
 
-    chunk = {
-        'chunk_index': int(chunk_index),
-        'offset': int(offset),
-        'length': int(seg_len),
-        'rft_size': int(rft_size),
+    return {
+        'chunk_index': int(chunk_index), 'offset': int(offset),
+        'length': int(seg_len), 'rft_size': int(rft_size),
         'backend': backend,
         'seed': int(seed) if (seed is not None and backend == 'assembly') else None,
         'codec': {
-            'mode': codec_mode,
-            'mask': mask_payload,
-            'mask_length': int(rft_size),
-            'kept_count': kept_count,
+            'mode': codec_mode, 'mask': mask_payload,
+            'mask_length': int(rft_size), 'kept_count': kept_count,
             'prune_threshold': float(prune_threshold) if prune_threshold is not None else None,
             'ans_precision': int(ans_precision) if ans_precision else None,
             'amplitude': {
-                'bits': amp_meta.get('bits'),
-                'levels': amp_meta.get('levels'),
-                'max_amplitude': amp_meta.get('max_amplitude'),
-                'payload': amp_payload,
+                'bits': amp_meta.get('bits'), 'levels': amp_meta.get('levels'),
+                'max_amplitude': amp_meta.get('max_amplitude'), 'payload': amp_payload,
             },
             'phase': {
-                'bits': phase_meta.get('bits'),
-                'levels': phase_meta.get('levels'),
+                'bits': phase_meta.get('bits'), 'levels': phase_meta.get('levels'),
                 'payload': phase_payload,
             },
         },
     }
-    return chunk
 
 
 def _decode_chunk_lossy(chunk: Dict[str, Any], codec: Dict[str, Any]) -> np.ndarray:
@@ -510,14 +408,12 @@ def _decode_chunk_lossy(chunk: Dict[str, Any], codec: Dict[str, Any]) -> np.ndar
 
     amp_bits = amp_meta.get('bits')
     amp_dtype = np.float64 if not amp_bits else _select_uint_dtype(int(amp_bits))
-    amp_payload = amp_meta.get('payload')
-    amp_data = _decode_numeric_payload(amp_payload, np.dtype(amp_dtype))
+    amp_data = _decode_numeric_payload(amp_meta.get('payload'), np.dtype(amp_dtype))
     amplitudes = _dequantize_amplitudes(amp_data, amp_meta)
 
     phase_bits = phase_meta.get('bits')
     phase_dtype = np.float64 if not phase_bits else _select_uint_dtype(int(phase_bits))
-    phase_payload = phase_meta.get('payload')
-    phase_data = _decode_numeric_payload(phase_payload, np.dtype(phase_dtype))
+    phase_data = _decode_numeric_payload(phase_meta.get('payload'), np.dtype(phase_dtype))
     phases = _dequantize_phases(phase_data, phase_meta)
 
     if amplitudes.size != kept_indices.size or phases.size != kept_indices.size:
@@ -525,8 +421,7 @@ def _decode_chunk_lossy(chunk: Dict[str, Any], codec: Dict[str, Any]) -> np.ndar
 
     coeffs = np.zeros(rft_size, dtype=np.complex128)
     if kept_indices.size:
-        complex_vals = amplitudes * (np.cos(phases) + 1j * np.sin(phases))
-        coeffs[kept_indices] = complex_vals
+        coeffs[kept_indices] = amplitudes * (np.cos(phases) + 1j * np.sin(phases))
     return coeffs
 
 
@@ -539,26 +434,10 @@ def encode_tensor(
     quant_bits_phase: Optional[int] = None,
     ans_precision: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Encode a tensor into RFT vertex containers.
-
-    Args:
-        tensor: N-D numpy array (float32/float64) to encode.
-        chunk_size: Optional override for max chunk length (pre-transform).
-
-    Returns:
-        Container dict with metadata + list of chunk containers.
-    """
     if not isinstance(tensor, np.ndarray):
         raise TypeError("tensor must be a numpy.ndarray")
     original_shape = tuple(tensor.shape)
     original_dtype = tensor.dtype
-
-    if prune_threshold is not None and prune_threshold < 0:
-        raise ValueError("prune_threshold must be non-negative")
-    if quant_bits_amplitude is not None and quant_bits_amplitude < 0:
-        raise ValueError("quant_bits_amplitude must be non-negative")
-    if quant_bits_phase is not None and quant_bits_phase < 0:
-        raise ValueError("quant_bits_phase must be non-negative")
 
     if ans_precision is None:
         ans_precision_effective: Optional[int] = None
@@ -567,19 +446,16 @@ def encode_tensor(
     else:
         ans_precision_effective = int(ans_precision)
 
-    lossy_requested = any(
-        (
-            prune_threshold and prune_threshold > 0,
-            quant_bits_amplitude and quant_bits_amplitude > 0,
-            quant_bits_phase and quant_bits_phase > 0,
-            ans_precision_effective is not None,
-        )
-    )
+    lossy_requested = any((
+        prune_threshold and prune_threshold > 0,
+        quant_bits_amplitude and quant_bits_amplitude > 0,
+        quant_bits_phase and quant_bits_phase > 0,
+        ans_precision_effective is not None,
+    ))
 
     if tensor.dtype.kind in "fi":
         flat = tensor.reshape(-1).astype(np.float64)
         checksum = _sha256_bytes(flat)
-
         if chunk_size is None:
             chunk_size = min(DEFAULT_MAX_CHUNK, len(flat))
         if chunk_size <= 0:
@@ -606,29 +482,13 @@ def encode_tensor(
             chunk_record: Optional[Dict[str, Any]] = None
             if lossy_requested:
                 chunk_record = _encode_chunk_lossy(
-                    len(chunks),
-                    offset,
-                    seg_len,
-                    coeffs,
-                    backend,
-                    seed_value,
-                    prune_threshold,
-                    quant_bits_amplitude,
-                    quant_bits_phase,
-                    ans_precision_effective,
+                    len(chunks), offset, seg_len, coeffs, backend, seed_value,
+                    prune_threshold, quant_bits_amplitude, quant_bits_phase, ans_precision_effective,
                 )
             if chunk_record is None:
-                chunk_record = _encode_chunk_lossless(
-                    len(chunks),
-                    offset,
-                    seg_len,
-                    coeffs,
-                    backend,
-                    seed_value,
-                )
+                chunk_record = _encode_chunk_lossless(len(chunks), offset, seg_len, coeffs, backend, seed_value)
 
             chunks.append(chunk_record)
-
             offset += len(segment)
             if backend_mode is None:
                 backend_mode = backend
@@ -636,25 +496,18 @@ def encode_tensor(
                 backend_mode = "mixed"
 
         container = {
-            'type': 'rft_vertex_tensor_container',
-            'version': 1,
-            'dtype': str(np.dtype(original_dtype)),
-            'original_shape': original_shape,
-            'total_length': int(len(flat)),
-            'chunk_size': int(chunk_size),
-            'checksum': checksum,
-            'chunks': chunks,
-            'backend': backend_mode or "python",
+            'type': 'rft_vertex_tensor_container', 'version': 1,
+            'dtype': str(np.dtype(original_dtype)), 'original_shape': original_shape,
+            'total_length': int(len(flat)), 'chunk_size': int(chunk_size),
+            'checksum': checksum, 'chunks': chunks, 'backend': backend_mode or "python",
         }
-        lossy_chunks = any(chunk.get('codec', {}).get('mode', 'lossless') != 'lossless' for chunk in chunks)
-        codec_summary: Dict[str, Any] = {'mode': 'lossless'}
-        if lossy_chunks:
-            codec_summary['mode'] = 'lossy'
-        if prune_threshold is not None and prune_threshold > 0:
+        lossy_chunks = any(c.get('codec', {}).get('mode', 'lossless') != 'lossless' for c in chunks)
+        codec_summary: Dict[str, Any] = {'mode': 'lossy' if lossy_chunks else 'lossless'}
+        if prune_threshold and prune_threshold > 0:
             codec_summary['prune_threshold'] = float(prune_threshold)
-        if quant_bits_amplitude is not None and quant_bits_amplitude > 0:
+        if quant_bits_amplitude and quant_bits_amplitude > 0:
             codec_summary['quant_bits_amplitude'] = int(quant_bits_amplitude)
-        if quant_bits_phase is not None and quant_bits_phase > 0:
+        if quant_bits_phase and quant_bits_phase > 0:
             codec_summary['quant_bits_phase'] = int(quant_bits_phase)
         if ans_precision_effective is not None:
             codec_summary['ans_precision'] = int(ans_precision_effective)
@@ -670,15 +523,11 @@ def encode_tensor(
         return container
 
     raw_bytes = tensor.tobytes(order='C')
-    encoded = base64.b64encode(raw_bytes).decode('ascii')
     return {
-        'type': 'rft_raw_tensor_container',
-        'version': 1,
-        'dtype': str(np.dtype(original_dtype)),
-        'original_shape': original_shape,
-        'total_length': int(tensor.size),
-        'storage': 'base64',
-        'data': encoded,
+        'type': 'rft_raw_tensor_container', 'version': 1,
+        'dtype': str(np.dtype(original_dtype)), 'original_shape': original_shape,
+        'total_length': int(tensor.size), 'storage': 'base64',
+        'data': base64.b64encode(raw_bytes).decode('ascii'),
     }
 
 
@@ -689,26 +538,12 @@ def decode_tensor(
     tensor_name: Optional[str] = None,
     return_status: bool = False,
 ) -> Any:
-    """Decode a previously encoded tensor container back to original tensor.
-
-    Args:
-        container: Dict produced by encode_tensor.
-        verify_checksum: Whether to verify SHA256 integrity (default False due to FP precision issues).
-
-    Returns:
-        Restored tensor.
-    """
     container_type = container.get('type')
     if container_type == 'rft_raw_tensor_container':
-        if container.get('storage') != 'base64':
-            raise ValueError('Unsupported raw tensor storage; expected base64')
         raw = base64.b64decode(container['data'])
-        target_dtype = np.dtype(container['dtype'])
-        flat = np.frombuffer(raw, dtype=target_dtype).copy()
+        flat = np.frombuffer(raw, dtype=np.dtype(container['dtype'])).copy()
         result = flat.reshape(tuple(container['original_shape']))
-        if return_status:
-            return result, {'used_secondary_checksum': False}
-        return result
+        return (result, {'used_secondary_checksum': False}) if return_status else result
 
     if container_type != 'rft_vertex_tensor_container':
         raise ValueError('Not an RFT vertex tensor container')
@@ -716,8 +551,8 @@ def decode_tensor(
     original_shape = tuple(container['original_shape'])
     total_length = container['total_length']
     flat = np.zeros(total_length, dtype=np.float64)
-
     container_backend = container.get('backend', 'python')
+
     for chunk in container['chunks']:
         length = chunk['length']
         rft_size = chunk['rft_size']
@@ -739,139 +574,76 @@ def decode_tensor(
 
         if backend == 'assembly':
             if not ASSEMBLY_ENABLED:
-                raise RuntimeError(
-                    "Encoded tensor requires assembly backend but it is disabled. "
-                    "Call enable_assembly_rft(True) or run with --use-assembly."
-                )
+                raise RuntimeError("Encoded with assembly backend but assembly is disabled.")
             segment_full = _assembly_inverse(coeffs, rft_size, seed if seed is not None else _generate_seed(rft_size))
             if segment_full is None:
-                raise RuntimeError("Assembly backend unavailable while decoding assembly chunk; cannot proceed.")
+                raise RuntimeError("Assembly inverse failed.")
         else:
             segment_full = _python_inverse(coeffs, rft_size)
 
-        segment = segment_full[:length].real  # original was real-valued
-        flat[offset: offset + length] = segment
+        flat[offset: offset + length] = segment_full[:length].real
 
     secondary_used = False
     if verify_checksum:
         dec_checksum = _sha256_bytes(flat)
         if dec_checksum != container['checksum']:
-            tolerance = container.get('tolerance')
-            if atol is not None:
-                tolerance = atol
-            if tolerance is None or tolerance <= 0:
-                raise ValueError("Checksum mismatch and no tolerance available for secondary verification")
-
+            tolerance = atol or container.get('tolerance')
+            if not tolerance or tolerance <= 0:
+                raise ValueError("Checksum mismatch and no tolerance for secondary verification")
             quant_ref = container.get('quantized_checksum')
             if not quant_ref:
-                raise ValueError("Checksum mismatch and no quantized checksum available for secondary verification")
-
-            dec_quant = _quantized_checksum(flat, tolerance)
-            if dec_quant != quant_ref:
-                raise ValueError("Checksum mismatch: secondary quantized verification failed")
-
+                raise ValueError("No quantized checksum for secondary verification")
+            if _quantized_checksum(flat, tolerance) != quant_ref:
+                raise ValueError("Secondary quantized verification failed")
             secondary_used = True
-            location = f" for tensor '{tensor_name}'" if tensor_name else ''
-            warnings.warn(
-                f"Primary checksum mismatch{location}; secondary quantized checksum accepted with tolerance {tolerance}",
-                RuntimeWarning,
-                stacklevel=2,
-            )
+            warnings.warn(f"Primary checksum mismatch; secondary accepted with tolerance {tolerance}", RuntimeWarning, stacklevel=2)
 
-    # Restore dtype (float32 upcasted earlier stays float64 unless we record original dtype)
     target_dtype = np.dtype(container['dtype'])
     if np.issubdtype(target_dtype, np.integer):
         flat = np.rint(flat)
     result = flat.reshape(original_shape).astype(target_dtype, copy=False)
-    if return_status:
-        return result, {'used_secondary_checksum': secondary_used}
-    return result
+    return (result, {'used_secondary_checksum': secondary_used}) if return_status else result
 
 
-def roundtrip_tensor(
-    tensor: np.ndarray,
-    atol: float = 1e-10,
-    verify_checksum: bool = False,
-    **encode_kwargs: Any,
-) -> Tuple[bool, float]:
+def roundtrip_tensor(tensor: np.ndarray, atol: float = 1e-10, verify_checksum: bool = False, **encode_kwargs: Any) -> Tuple[bool, float]:
     enc = encode_tensor(tensor, **encode_kwargs)
     dec = decode_tensor(enc, verify_checksum=verify_checksum)
     max_err = float(np.max(np.abs(dec.astype(np.float64) - tensor.astype(np.float64))))
     return max_err <= atol, max_err
 
 
-def encode_state_dict(
-    state: Dict[str, np.ndarray],
-    max_tensors: Optional[int] = None,
-    tolerance: float = 1e-10,
-    prune_threshold: Optional[float] = None,
-    quant_bits_amplitude: Optional[int] = None,
-    quant_bits_phase: Optional[int] = None,
-    ans_precision: Optional[int] = None,
-) -> Dict[str, Any]:
+def encode_state_dict(state: Dict[str, np.ndarray], max_tensors: Optional[int] = None, tolerance: float = 1e-10, **kwargs) -> Dict[str, Any]:
     encoded = {}
-    selected_items = list(state.items())[: (max_tensors or len(state))]
-    torch = None
-    try:  # pragma: no cover - optional dependency
-        import torch as _torch  # type: ignore
-
-        torch = _torch
-    except Exception:
-        torch = None
-
-    for name, tensor in selected_items:
-        if torch is not None and isinstance(tensor, torch.Tensor):
-            tensor = tensor.detach().cpu().numpy()
-        elif not isinstance(tensor, np.ndarray):
+    for name, tensor in list(state.items())[:(max_tensors or len(state))]:
+        try:
+            import torch as _torch
+            if isinstance(tensor, _torch.Tensor):
+                tensor = tensor.detach().cpu().numpy()
+        except Exception:
+            pass
+        if not isinstance(tensor, np.ndarray):
             tensor = np.asarray(tensor)
         try:
-            encoded[name] = encode_tensor(
-                tensor,
-                tolerance=tolerance,
-                prune_threshold=prune_threshold,
-                quant_bits_amplitude=quant_bits_amplitude,
-                quant_bits_phase=quant_bits_phase,
-                ans_precision=ans_precision,
-            )
+            encoded[name] = encode_tensor(tensor, tolerance=tolerance, **kwargs)
         except Exception as e:
             encoded[name] = {'error': str(e)}
-    codec_summary: Dict[str, Any] = {}
-    if prune_threshold is not None:
-        codec_summary['prune_threshold'] = prune_threshold
-    if quant_bits_amplitude is not None:
-        codec_summary['quant_bits_amplitude'] = quant_bits_amplitude
-    if quant_bits_phase is not None:
-        codec_summary['quant_bits_phase'] = quant_bits_phase
-    if ans_precision is not None:
-        codec_summary['ans_precision'] = ans_precision
-    result = {
-        'type': 'rft_vertex_state_dict',
-        'version': 1,
-        'tensors': encoded,
-    }
-    if codec_summary:
-        result['codec'] = codec_summary
+    result = {'type': 'rft_vertex_state_dict', 'version': 1, 'tensors': encoded}
+    if kwargs:
+        result['codec'] = {k: v for k, v in kwargs.items() if v is not None}
     return result
 
 
 def decode_state_dict(encoded: Dict[str, Any]) -> Dict[str, np.ndarray]:
     if encoded.get('type') != 'rft_vertex_state_dict':
         raise ValueError('Not an RFT vertex state dict container')
-    out: Dict[str, np.ndarray] = {}
-    for name, entry in encoded['tensors'].items():
-        if isinstance(entry, dict) and entry.get('type') in {
-            'rft_vertex_tensor_container',
-            'rft_raw_tensor_container',
-        }:
-            out[name] = decode_tensor(entry)
-    return out
+    return {
+        name: decode_tensor(entry)
+        for name, entry in encoded['tensors'].items()
+        if isinstance(entry, dict) and entry.get('type') in {'rft_vertex_tensor_container', 'rft_raw_tensor_container'}
+    }
 
 
 class RFTVertexCodec:
-    """
-    A wrapper class to provide a consistent interface for the vertex codec functions.
-    This helps with modularity and makes it easier to manage different codec implementations.
-    """
     def __init__(self, **kwargs):
         self.encode_kwargs = kwargs
 
