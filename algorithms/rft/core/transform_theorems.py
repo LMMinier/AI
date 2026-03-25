@@ -109,10 +109,9 @@ def structure_metrics(A: np.ndarray) -> StructureMetrics:
     # Band-2 approximation
     B2 = np.zeros_like(A)
     for d in range(-2, 3):
-        diag_vals = np.diag(A, d)
         start_r = max(0, -d)
         start_c = max(0, d)
-        length = len(diag_vals)
+        length = len(np.diag(A, d))
         for i in range(length):
             B2[start_r + i, start_c + i] = A[start_r + i, start_c + i]
     band2_res = float(np.linalg.norm(A - B2, ord='fro')) / norm_A
@@ -139,6 +138,11 @@ def golden_shift_operator_T(N: int) -> Tuple[np.ndarray, np.ndarray]:
     Lambda = np.diag(z)
     T = U @ Lambda @ U.conj().T
     return T, Lambda
+
+
+def golden_companion_shift(N: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Alias for golden_shift_operator_T kept for backwards compatibility."""
+    return golden_shift_operator_T(N)
 
 
 def golden_filter_operator(C: np.ndarray, h: np.ndarray) -> np.ndarray:
@@ -246,18 +250,15 @@ def comparative_report(N: int, M: int, seed: int = 42) -> ComparativeReport:
     F = fft_unitary_matrix(N)
     n = np.arange(N, dtype=float)
 
-    # Fibonacci-FFT basis
     fib_freqs = np.mod(n * PHI, 1.0)
     Phi_fib = np.exp(2j * np.pi * np.outer(n, fib_freqs)) / np.sqrt(N)
     Q_fib, _ = np.linalg.qr(Phi_fib)
 
-    # Chirplet basis (alpha=0.1)
     alpha_c = 0.1
     chirp_phases = alpha_c * n ** 2 / N
     Phi_chirp = np.exp(2j * np.pi * np.outer(n, n / N + chirp_phases[:, np.newaxis].T[0])) / np.sqrt(N)
     Q_chirp, _ = np.linalg.qr(Phi_chirp)
 
-    # Golden-angle basis
     ga_freqs = np.mod(n * (PHI - 1), 1.0)
     Phi_ga = np.exp(2j * np.pi * np.outer(n, ga_freqs)) / np.sqrt(N)
     Q_ga, _ = np.linalg.qr(Phi_ga)
@@ -269,7 +270,6 @@ def comparative_report(N: int, M: int, seed: int = 42) -> ComparativeReport:
     k99_chirp = [k99(Q_chirp.conj().T @ x) for x in Xs]
     k99_ga = [k99(Q_ga.conj().T @ x) for x in Xs]
 
-    # Harmonic ensemble
     rng2 = np.random.default_rng(seed + 1)
     Xh = []
     for _ in range(M):
@@ -289,3 +289,97 @@ def comparative_report(N: int, M: int, seed: int = 42) -> ComparativeReport:
         rft_k99_harmonic=float(np.mean(k99_rft_h)),
         fft_k99_harmonic=float(np.mean(k99_fft_h)),
     )
+
+
+# ---------------------------------------------------------------------------
+# TransformTheorems — class facade (required by algorithms/rft/core/__init__.py)
+# ---------------------------------------------------------------------------
+
+class TransformTheorems:
+    """
+    Namespace class that groups all RFT transform-theorem helpers.
+
+    Every method is a thin wrapper around the module-level functions above,
+    so both import styles work:
+
+        from algorithms.rft.core.transform_theorems import canonical_unitary_basis
+        from algorithms.rft.core import TransformTheorems
+        U = TransformTheorems.canonical_unitary_basis(N)
+    """
+
+    PHI: float = PHI
+
+    # --- basis ---
+    @staticmethod
+    def golden_roots_z(N: int) -> np.ndarray:
+        return golden_roots_z(N)
+
+    @staticmethod
+    def raw_phi_basis(N: int) -> np.ndarray:
+        return raw_phi_basis(N)
+
+    @staticmethod
+    def canonical_unitary_basis(N: int) -> np.ndarray:
+        return canonical_unitary_basis(N)
+
+    @staticmethod
+    def fft_unitary_matrix(N: int) -> np.ndarray:
+        return fft_unitary_matrix(N)
+
+    @staticmethod
+    def haar_unitary(N: int, rng: np.random.Generator) -> np.ndarray:
+        return haar_unitary(N, rng)
+
+    # --- companion / Vandermonde ---
+    @staticmethod
+    def companion_matrix_from_roots(z: np.ndarray) -> np.ndarray:
+        return companion_matrix_from_roots(z)
+
+    @staticmethod
+    def vandermonde_evecs(z: np.ndarray) -> np.ndarray:
+        return vandermonde_evecs(z)
+
+    # --- operators ---
+    @staticmethod
+    def shift_matrix(N: int, s: int = 1) -> np.ndarray:
+        return shift_matrix(N, s)
+
+    @staticmethod
+    def structure_metrics(A: np.ndarray) -> StructureMetrics:
+        return structure_metrics(A)
+
+    @staticmethod
+    def golden_shift_operator_T(N: int) -> Tuple[np.ndarray, np.ndarray]:
+        return golden_shift_operator_T(N)
+
+    @staticmethod
+    def golden_companion_shift(N: int) -> Tuple[np.ndarray, np.ndarray]:
+        return golden_companion_shift(N)
+
+    @staticmethod
+    def golden_filter_operator(C: np.ndarray, h: np.ndarray) -> np.ndarray:
+        return golden_filter_operator(C, h)
+
+    @staticmethod
+    def offdiag_ratio(U: np.ndarray, A: np.ndarray) -> float:
+        return offdiag_ratio(U, A)
+
+    # --- k99 / ensembles ---
+    @staticmethod
+    def k99(coeffs: np.ndarray) -> int:
+        return k99(coeffs)
+
+    @staticmethod
+    def golden_drift_ensemble(
+        N: int, M: int, rng: np.random.Generator
+    ) -> List[np.ndarray]:
+        return golden_drift_ensemble(N, M, rng)
+
+    # --- reports ---
+    @staticmethod
+    def conditioning_report(N: int) -> ConditioningReport:
+        return conditioning_report(N)
+
+    @staticmethod
+    def comparative_report(N: int, M: int, seed: int = 42) -> ComparativeReport:
+        return comparative_report(N, M, seed)
