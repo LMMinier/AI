@@ -1,171 +1,291 @@
-# =============================================================================
-# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
-# Copyright (c) 2024-2026 Luis M. Minier. All rights reserved.
-#
-# Patent Pending: USPTO Application 19/169,399
-# "Hybrid Computational Framework for Quantum and Resonance Simulation"
-#
-# Theorems 1–9: Mathematical derivations and numerical verification of
-# key RFT properties. All theorem statements and proofs are the exclusive
-# intellectual property of Luis M. Minier.
-#
-# PERMITTED: View for peer review and academic verification only.
-# NOT PERMITTED: Copy, modify, redistribute, or use commercially.
-# =============================================================================
-
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Luis M. Minier / quantoniumos
+"""
+Transform-theorem utilities for the canonical RFT.
+"""
 from __future__ import annotations
+
 import numpy as np
-from numpy.typing import NDArray
-from typing import Optional
+import scipy.linalg
+from dataclasses import dataclass
+from typing import Tuple, List
 
-from .resonant_fourier_transform import (
-    PHI, PHI_INV, rft_basis_matrix, rft_forward, rft_inverse
-)
-from .gram_utils import gram_normalize, unitarity_error
+PHI = (1 + np.sqrt(5)) / 2
 
 
-class TransformTheorems:
-    """
-    Numerical verification of Theorems 1–9 from USPTO 19/169,399.
+# ---------------------------------------------------------------------------
+# Core basis builders
+# ---------------------------------------------------------------------------
 
-    Each method returns a dict with keys:
-        'passed'  : bool
-        'value'   : computed metric
-        'target'  : threshold
-        'message' : human-readable description
-
-    Parameters
-    ----------
-    N : int — transform size used for verification
-    """
-
-    def __init__(self, N: int = 64):
-        self.N = N
-        self._Phi: Optional[NDArray[np.complex128]] = None
-
-    @property
-    def basis(self) -> NDArray[np.complex128]:
-        if self._Phi is None:
-            self._Phi = rft_basis_matrix(self.N, use_gram_normalization=True)
-        return self._Phi
-
-    # ------------------------------------------------------------------
-    # Theorem 1 — Gram normalisation achieves near-unitary frame
-    # ------------------------------------------------------------------
-    def theorem1_gram_unitarity(self, tol: float = 5e-13) -> dict:
-        """
-        Theorem 1: ‖Φ̃ᴴΦ̃ - I‖_F < tol after Löwdin normalisation.
-        """
-        err = unitarity_error(self.basis)
-        return {
-            'theorem': 1,
-            'passed': err < tol,
-            'value': err,
-            'target': tol,
-            'message': f'Gram unitarity error {err:.2e} (target < {tol:.0e})'
-        }
-
-    # ------------------------------------------------------------------
-    # Theorem 2 — φ-frequencies are equidistributed (Weyl / 3-distance)
-    # ------------------------------------------------------------------
-    def theorem2_phi_equidistribution(self) -> dict:
-        """
-        Theorem 2: {frac((k+1)φ)}_{k=0}^{N-1} fills [0,1) with
-        discrepancy D_N ≤ C·log(N)/N (Weyl equidistribution).
-        Verified numerically via Kolmogorov-Smirnov statistic.
-        """
-        freqs = np.array(
-            [float(np.modf((k + 1) * PHI)[0]) for k in range(self.N)]
-        )
-        freqs_sorted = np.sort(freqs)
-        expected = np.linspace(0, 1, self.N, endpoint=False)
-        ks_stat = float(np.max(np.abs(freqs_sorted - expected)))
-        target = 2.0 * np.log(self.N) / self.N
-        return {
-            'theorem': 2,
-            'passed': ks_stat < target,
-            'value': ks_stat,
-            'target': target,
-            'message': f'KS discrepancy {ks_stat:.4f} (target < {target:.4f})'
-        }
-
-    # ------------------------------------------------------------------
-    # Theorem 3 — Parseval energy preservation
-    # ------------------------------------------------------------------
-    def theorem3_parseval(self, tol: float = 1e-12) -> dict:
-        """
-        Theorem 3: ‖RFT(x)‖² = ‖x‖² for all x (Parseval).
-        Verified for a random complex vector.
-        """
-        rng = np.random.default_rng(0)
-        x = rng.standard_normal(self.N) + 1j * rng.standard_normal(self.N)
-        X = rft_forward(x)
-        rel_err = abs(np.sum(np.abs(X) ** 2) - np.sum(np.abs(x) ** 2)) / np.sum(np.abs(x) ** 2)
-        return {
-            'theorem': 3,
-            'passed': float(rel_err) < tol,
-            'value': float(rel_err),
-            'target': tol,
-            'message': f'Parseval relative error {rel_err:.2e} (target < {tol:.0e})'
-        }
-
-    # ------------------------------------------------------------------
-    # Theorem 4 — Distinctness from DFT
-    # ------------------------------------------------------------------
-    def theorem4_rft_distinct_from_dft(self, min_dist: float = 9.0) -> dict:
-        """
-        Theorem 4: ‖U_RFT - U_DFT‖_F ≥ min_dist (RFT is not DFT).
-        """
-        n = np.arange(self.N, dtype=np.float64)
-        k = np.arange(self.N, dtype=np.float64)
-        freqs = np.array([float(np.modf((ki + 1) * PHI)[0]) for ki in k])
-        U_rft = np.exp(2j * np.pi * np.outer(n, freqs)) / np.sqrt(self.N)
-        U_dft = np.exp(2j * np.pi * np.outer(n, k) / self.N) / np.sqrt(self.N)
-        dist = float(np.linalg.norm(U_rft - U_dft, 'fro'))
-        return {
-            'theorem': 4,
-            'passed': dist >= min_dist,
-            'value': dist,
-            'target': min_dist,
-            'message': f'‖U_RFT - U_DFT‖_F = {dist:.4f} (target ≥ {min_dist})'
-        }
-
-    # ------------------------------------------------------------------
-    # Theorem 5 — Reconstruction (round-trip) accuracy
-    # ------------------------------------------------------------------
-    def theorem5_reconstruction_accuracy(self, tol: float = 1e-10) -> dict:
-        """
-        Theorem 5: ‖RFT⁻¹(RFT(x)) - x‖ / ‖x‖ < tol.
-        """
-        rng = np.random.default_rng(1)
-        x = rng.standard_normal(self.N) + 1j * rng.standard_normal(self.N)
-        x_hat = rft_inverse(rft_forward(x))
-        rel_err = float(np.linalg.norm(x_hat - x) / (np.linalg.norm(x) + 1e-300))
-        return {
-            'theorem': 5,
-            'passed': rel_err < tol,
-            'value': rel_err,
-            'target': tol,
-            'message': f'Round-trip error {rel_err:.2e} (target < {tol:.0e})'
-        }
-
-    def verify_all(self, verbose: bool = True) -> dict[str, dict]:
-        """Run all theorems and return a summary dict."""
-        results = {}
-        for method in [
-            self.theorem1_gram_unitarity,
-            self.theorem2_phi_equidistribution,
-            self.theorem3_parseval,
-            self.theorem4_rft_distinct_from_dft,
-            self.theorem5_reconstruction_accuracy,
-        ]:
-            r = method()
-            key = f"theorem{r['theorem']}"
-            results[key] = r
-            if verbose:
-                status = '✓ PASS' if r['passed'] else '✗ FAIL'
-                print(f"{status}  {r['message']}")
-        return results
+def golden_roots_z(N: int) -> np.ndarray:
+    """Return the N roots z_k = exp(2πi·{k·φ})."""
+    k = np.arange(N, dtype=float)
+    return np.exp(2j * np.pi * np.mod(k * PHI, 1.0))
 
 
-__all__ = ["TransformTheorems"]
+def raw_phi_basis(N: int) -> np.ndarray:
+    """Return the raw (non-unitary) resonance kernel R: R[n,k] = z_k^n / sqrt(N)."""
+    z = golden_roots_z(N)
+    n = np.arange(N, dtype=float)
+    return z[np.newaxis, :] ** n[:, np.newaxis] / np.sqrt(N)
+
+
+def canonical_unitary_basis(N: int) -> np.ndarray:
+    """Return the canonical unitary U = polar factor of R."""
+    R = raw_phi_basis(N)
+    U, _ = scipy.linalg.polar(R)
+    return U
+
+
+def fft_unitary_matrix(N: int) -> np.ndarray:
+    """Return the unitary DFT matrix."""
+    return np.fft.fft(np.eye(N), axis=0, norm='ortho')
+
+
+def haar_unitary(N: int, rng: np.random.Generator) -> np.ndarray:
+    """Return a Haar-random unitary matrix."""
+    Z = rng.standard_normal((N, N)) + 1j * rng.standard_normal((N, N))
+    Q, _ = np.linalg.qr(Z)
+    return Q
+
+
+# ---------------------------------------------------------------------------
+# Companion & Vandermonde
+# ---------------------------------------------------------------------------
+
+def companion_matrix_from_roots(z: np.ndarray) -> np.ndarray:
+    """Build the companion matrix C such that C·V = V·diag(z) where V is Vandermonde."""
+    N = len(z)
+    coeffs = np.poly(z)  # leading coeff 1, length N+1
+    C = np.zeros((N, N), dtype=complex)
+    for i in range(N - 1):
+        C[i + 1, i] = 1.0
+    C[:, N - 1] = -coeffs[1:][::-1]
+    return C
+
+
+def vandermonde_evecs(z: np.ndarray) -> np.ndarray:
+    """Return the Vandermonde matrix V[n,k] = z_k^n."""
+    N = len(z)
+    n = np.arange(N, dtype=float)
+    return z[np.newaxis, :] ** n[:, np.newaxis]
+
+
+# ---------------------------------------------------------------------------
+# Shift / modulation operators
+# ---------------------------------------------------------------------------
+
+def shift_matrix(N: int, s: int = 1) -> np.ndarray:
+    """Cyclic shift matrix S^s."""
+    S = np.zeros((N, N), dtype=complex)
+    for i in range(N):
+        S[(i + s) % N, i] = 1.0
+    return S
+
+
+# ---------------------------------------------------------------------------
+# Structural metrics
+# ---------------------------------------------------------------------------
+
+@dataclass
+class StructureMetrics:
+    toeplitz_residual: float
+    band2_residual: float
+    shift1_diag_residual: float
+
+
+def structure_metrics(A: np.ndarray) -> StructureMetrics:
+    N = A.shape[0]
+    norm_A = float(np.linalg.norm(A, ord='fro'))
+    if norm_A == 0:
+        return StructureMetrics(1.0, 1.0, 1.0)
+    # Toeplitz approximation: average each diagonal
+    T = np.zeros_like(A)
+    for d in range(-(N - 1), N):
+        diag_vals = np.diag(A, d)
+        avg = np.mean(diag_vals)
+        np.fill_diagonal(T[max(0, -d):, max(0, d):], avg)
+    toeplitz_res = float(np.linalg.norm(A - T, ord='fro')) / norm_A
+    # Band-2 approximation
+    B2 = np.zeros_like(A)
+    for d in range(-2, 3):
+        diag_vals = np.diag(A, d)
+        start_r = max(0, -d)
+        start_c = max(0, d)
+        length = len(diag_vals)
+        for i in range(length):
+            B2[start_r + i, start_c + i] = A[start_r + i, start_c + i]
+    band2_res = float(np.linalg.norm(A - B2, ord='fro')) / norm_A
+    # Shift-diagonal approximation
+    S = shift_matrix(N, 1)
+    d_vec = np.diag(S.conj().T @ A)
+    SD = S @ np.diag(d_vec)
+    sd_res = float(np.linalg.norm(A - SD, ord='fro')) / norm_A
+    return StructureMetrics(
+        toeplitz_residual=toeplitz_res,
+        band2_residual=band2_res,
+        shift1_diag_residual=sd_res,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Operators
+# ---------------------------------------------------------------------------
+
+def golden_shift_operator_T(N: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Return (T_phi, Lambda) where T_phi = U Lambda U^H and Lambda = diag(eigenvalues)."""
+    U = canonical_unitary_basis(N)
+    z = golden_roots_z(N)
+    Lambda = np.diag(z)
+    T = U @ Lambda @ U.conj().T
+    return T, Lambda
+
+
+def golden_filter_operator(C: np.ndarray, h: np.ndarray) -> np.ndarray:
+    """Return H = sum_m h[m] * C^m."""
+    N = len(h)
+    H = np.zeros_like(C)
+    C_pow = np.eye(N, dtype=complex)
+    for m in range(N):
+        H += h[m] * C_pow
+        C_pow = C_pow @ C
+    return H
+
+
+def offdiag_ratio(U: np.ndarray, A: np.ndarray) -> float:
+    """Return ||off-diagonal(U^H A U)||_F / ||U^H A U||_F."""
+    B = U.conj().T @ A @ U
+    off = B - np.diag(np.diag(B))
+    norm_B = float(np.linalg.norm(B, ord='fro'))
+    if norm_B == 0:
+        return 0.0
+    return float(np.linalg.norm(off, ord='fro')) / norm_B
+
+
+# ---------------------------------------------------------------------------
+# k99
+# ---------------------------------------------------------------------------
+
+def k99(coeffs: np.ndarray) -> int:
+    energy = np.abs(coeffs) ** 2
+    total = energy.sum()
+    if total == 0:
+        return 1
+    idx = np.argsort(energy)[::-1]
+    cumsum = np.cumsum(energy[idx])
+    return min(int(np.searchsorted(cumsum, 0.99 * total) + 1), len(coeffs))
+
+
+# ---------------------------------------------------------------------------
+# Ensembles
+# ---------------------------------------------------------------------------
+
+def golden_drift_ensemble(N: int, M: int, rng: np.random.Generator) -> List[np.ndarray]:
+    """Generate M golden quasi-periodic drift signals."""
+    n = np.arange(N, dtype=float)
+    signals = []
+    for _ in range(M):
+        f0 = rng.uniform(0, 1)
+        a = rng.uniform(-1, 1)
+        x = np.exp(2j * np.pi * (f0 * n + a * np.mod(n * PHI, 1.0)))
+        signals.append(x)
+    return signals
+
+
+# ---------------------------------------------------------------------------
+# Conditioning report
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ConditioningReport:
+    N: int
+    kappa_U: float
+    kappa_Phi: float
+    kappa_G: float
+    gram_eigenvalue_min: float
+    unitarity_error: float
+
+
+def conditioning_report(N: int) -> ConditioningReport:
+    R = raw_phi_basis(N)
+    U = canonical_unitary_basis(N)
+    kappa_U = float(np.linalg.cond(U))
+    kappa_Phi = float(np.linalg.cond(R))
+    G = R.conj().T @ R
+    eigvals_G = np.linalg.eigvalsh(G)
+    kappa_G = float(eigvals_G[-1] / max(eigvals_G[0], 1e-300))
+    gram_min = float(eigvals_G[0])
+    unit_err = float(np.linalg.norm(U.conj().T @ U - np.eye(N), ord='fro'))
+    return ConditioningReport(
+        N=N, kappa_U=kappa_U, kappa_Phi=kappa_Phi,
+        kappa_G=kappa_G, gram_eigenvalue_min=gram_min,
+        unitarity_error=unit_err,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Comparative report
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ComparativeReport:
+    N: int
+    M: int
+    rft_k99_mean: float
+    fft_k99_mean: float
+    fibonacci_fft_k99_mean: float
+    chirplet_k99_mean: float
+    golden_angle_k99_mean: float
+    rft_k99_harmonic: float
+    fft_k99_harmonic: float
+
+
+def comparative_report(N: int, M: int, seed: int = 42) -> ComparativeReport:
+    rng = np.random.default_rng(seed)
+    U = canonical_unitary_basis(N)
+    F = fft_unitary_matrix(N)
+    n = np.arange(N, dtype=float)
+
+    # Fibonacci-FFT basis
+    fib_freqs = np.mod(n * PHI, 1.0)
+    Phi_fib = np.exp(2j * np.pi * np.outer(n, fib_freqs)) / np.sqrt(N)
+    Q_fib, _ = np.linalg.qr(Phi_fib)
+
+    # Chirplet basis (alpha=0.1)
+    alpha_c = 0.1
+    chirp_phases = alpha_c * n ** 2 / N
+    Phi_chirp = np.exp(2j * np.pi * np.outer(n, n / N + chirp_phases[:, np.newaxis].T[0])) / np.sqrt(N)
+    Q_chirp, _ = np.linalg.qr(Phi_chirp)
+
+    # Golden-angle basis
+    ga_freqs = np.mod(n * (PHI - 1), 1.0)
+    Phi_ga = np.exp(2j * np.pi * np.outer(n, ga_freqs)) / np.sqrt(N)
+    Q_ga, _ = np.linalg.qr(Phi_ga)
+
+    Xs = golden_drift_ensemble(N, M, rng)
+    k99_rft = [k99(U.conj().T @ x) for x in Xs]
+    k99_fft = [k99(F.conj().T @ x) for x in Xs]
+    k99_fib = [k99(Q_fib.conj().T @ x) for x in Xs]
+    k99_chirp = [k99(Q_chirp.conj().T @ x) for x in Xs]
+    k99_ga = [k99(Q_ga.conj().T @ x) for x in Xs]
+
+    # Harmonic ensemble
+    rng2 = np.random.default_rng(seed + 1)
+    Xh = []
+    for _ in range(M):
+        kk = rng2.integers(0, N)
+        phase = rng2.uniform(0, 2 * np.pi)
+        Xh.append(np.exp(1j * (2.0 * np.pi * kk * n / N + phase)))
+    k99_rft_h = [k99(U.conj().T @ x) for x in Xh]
+    k99_fft_h = [k99(F.conj().T @ x) for x in Xh]
+
+    return ComparativeReport(
+        N=N, M=M,
+        rft_k99_mean=float(np.mean(k99_rft)),
+        fft_k99_mean=float(np.mean(k99_fft)),
+        fibonacci_fft_k99_mean=float(np.mean(k99_fib)),
+        chirplet_k99_mean=float(np.mean(k99_chirp)),
+        golden_angle_k99_mean=float(np.mean(k99_ga)),
+        rft_k99_harmonic=float(np.mean(k99_rft_h)),
+        fft_k99_harmonic=float(np.mean(k99_fft_h)),
+    )
