@@ -46,13 +46,28 @@ def frequency_spread(X: np.ndarray) -> float:
     return float(np.sqrt(var_f))
 
 
-def phi_frequencies(N: int) -> np.ndarray:
-    """Return the φ-grid: {frac(k·φ)} for k=0..N-1."""
-    return np.mod(np.arange(N, dtype=float) * PHI, 1.0)
+def phi_frequencies(N: int, skip_dc: bool = False) -> np.ndarray:
+    """
+    Return the phi-grid: {frac(k*phi)} for k=0..N-1.
+
+    Parameters
+    ----------
+    N : int
+        Number of grid points.
+    skip_dc : bool
+        If True, return frequencies for k=1..N (skipping k=0 whose fractional
+        part is identically 0, i.e. the DC component). Used by irrationality
+        proofs that assert f != m/N for any integer m.
+    """
+    if skip_dc:
+        k = np.arange(1, N + 1, dtype=float)
+    else:
+        k = np.arange(N, dtype=float)
+    return np.mod(k * PHI, 1.0)
 
 
 def golden_frequency_spread(X: np.ndarray) -> float:
-    """Frequency spread using the φ-grid."""
+    """Frequency spread using the phi-grid."""
     X = np.asarray(X, dtype=complex)
     N = len(X)
     energy = np.abs(X) ** 2
@@ -73,7 +88,6 @@ def mutual_coherence(U: np.ndarray, V: np.ndarray | None = None) -> float:
     """Compute mutual coherence max|<u_i, v_j>|."""
     U = np.asarray(U, dtype=complex)
     if V is None:
-        # Coherence of columns of U with the identity (i.e., max|U_jk|)
         return float(np.max(np.abs(U)))
     V = np.asarray(V, dtype=complex)
     G = U.conj().T @ V
@@ -131,18 +145,48 @@ def measure_uncertainty(x: np.ndarray) -> UncertaintyMeasurement:
     norm = np.linalg.norm(x)
     if norm > 0:
         x = x / norm
-    # DFT
     X_dft = np.fft.fft(x, norm='ortho')
     dt = time_spread(x)
     df_dft = frequency_spread(X_dft)
     prod_dft = dt * df_dft
-    # RFT
     U_rft = rft_basis_matrix(N, N, use_gram_normalization=True)
     X_rft = U_rft.conj().T @ x
     df_rft = golden_frequency_spread(X_rft)
     prod_rft = dt * df_rft
     ratio = prod_rft / max(prod_dft, 1e-30)
     return UncertaintyMeasurement(product_dft=prod_dft, product_rft=prod_rft, uncertainty_ratio=ratio)
+
+
+# ---------------------------------------------------------------------------
+# Phi frequency irrationality helpers
+# ---------------------------------------------------------------------------
+
+def phi_frequencies_nondc(N: int) -> np.ndarray:
+    """
+    Return {frac(k*phi)} for k=1..N  (DC component k=0 excluded).
+
+    Used by irrationality proofs: f_k = {k*phi} is irrational for all k>=1
+    because phi is a quadratic irrational (Weyl / three-distance theorem).
+    k=0 trivially gives 0 = 0/N, which is rational, so it is excluded from
+    those assertions.
+    """
+    return phi_frequencies(N, skip_dc=True)
+
+
+def assert_phi_frequencies_irrational(N: int, tol: float = 1e-10) -> None:
+    """
+    Assert that none of the non-DC phi frequencies equals a rational m/N.
+
+    Raises AssertionError with an informative message on the first failure.
+    """
+    freqs = phi_frequencies_nondc(N)
+    for k_idx, f in enumerate(freqs, start=1):
+        for m in range(N):
+            diff = abs(f - m / N)
+            assert diff > tol, (
+                f"k={k_idx}: phi-frequency f={f:.6f} is too close to "
+                f"{m}/{N}={m/N:.6f} (diff={diff:.2e} < tol={tol:.2e})"
+            )
 
 
 # ---------------------------------------------------------------------------
