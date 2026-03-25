@@ -23,7 +23,7 @@ exactly what built this.
 ## How It Started
 
 **Late 2024.** Working a public safety job. Started learning to code through AI — not from
-a curriculum, but from building a clothing brand app for maicolandco.com. Learned the hard way
+a curriculum, but from building a clothing brand app for himself. Learned the hard way
 what tokens are, what you should never expose, how APIs work. Never touched code before that.
 
 That felt rewarding in a specific way: **failing constantly and ending up with something that ran.**
