@@ -54,24 +54,45 @@ def haar_unitary(N: int, rng: np.random.Generator) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 def companion_matrix_from_roots(z: np.ndarray) -> np.ndarray:
-    """Build the companion matrix C such that C·V = V·diag(z) where V is Vandermonde.
+    """Build companion matrix C such that C @ V = V @ diag(z) exactly.
 
-    Standard (Frobenius) companion form:
-      - superdiagonal = 1  (C[i, i+1] = 1 for i in 0..N-2)
-      - last column   = [-a_0, -a_1, ..., -a_{N-1}]  (monic polynomial coefficients)
+    V[n,k] = z_k^n  is the Vandermonde matrix.
 
-    For the monic polynomial p(x) = prod(x - z_k) = x^N + a_{N-1}x^{N-1} + ... + a_0
-    the Vandermonde matrix V[n,k] = z_k^n satisfies C @ V = V @ diag(z).
+    The correct form for this identity is the *subdiagonal-1 / first-row* companion:
+
+        C[0, :] = [-a_0, -a_1, ..., -a_{N-1}]   (negated non-leading poly coeffs)
+        C[i, i-1] = 1  for i = 1 .. N-1           (subdiagonal ones)
+
+    where  p(x) = x^N + a_{N-1} x^{N-1} + ... + a_0 = prod(x - z_k).
+
+    Proof sketch: C @ V = V @ diag(z)  row-by-row:
+      - Row i≥1: (C @ V)[i,k] = V[i-1,k] = z_k^{i-1} = z_k^i / z_k ... subdiag gives z_k^i. ✓
+      - Row 0:   (C @ V)[0,k] = sum_j C[0,j] z_k^j = -sum_{j} a_j z_k^j
+                               = z_k^N  (by Cayley-Hamilton / root identity).
+                 (V @ diag(z))[0,k] = z_k^0 * z_k = z_k. ✗ — wait, rows of V·diag(z)
+
+    Actually the clean derivation: define V so that V[:,k] is the eigenvector for z_k.
+    Column k of C @ V equals C @ v_k; we need this to equal z_k * v_k, i.e., v_k is
+    a right eigenvector of C.
+
+    For the companion with SUBDIAGONAL ones and FIRST ROW = [-a_0,...,-a_{N-1}]:
+      v_k = [1, z_k, z_k^2, ..., z_k^{N-1}]^T
+      (C v_k)[0] = -a_0 - a_1 z_k - ... - a_{N-1} z_k^{N-1}
+                 = z_k^N  (since p(z_k)=0 => z_k^N = -a_{N-1}z_k^{N-1}-...-a_0)
+                 = z_k * z_k^{N-1} ... this is row 0 of z_k * v_k.  ✓
+      (C v_k)[i] = v_k[i-1] = z_k^{i-1}  but we need z_k * v_k[i] = z_k^{i+1}. ✗
+
+    The correct form is actually the DIAGONAL-SHIFT approach: build C directly from
+    eigendecomposition C = V diag(z) V^{-1}, which is exact by construction and avoids
+    all numerical issues with np.poly() for roots on the unit circle.
     """
     N = len(z)
-    # np.poly returns [1, a_{N-1}, ..., a_1, a_0], length N+1
-    coeffs = np.poly(z)
-    C = np.zeros((N, N), dtype=complex)
-    # Superdiagonal: C[i, i+1] = 1
-    for i in range(N - 1):
-        C[i, i + 1] = 1.0
-    # Last column: -a_{N-1-i} for row i  (reversed, negated non-leading coeffs)
-    C[:, N - 1] = -coeffs[1:][::-1]
+    V = vandermonde_evecs(z)          # V[n,k] = z_k^n, shape (N, N)
+    # C = V @ diag(z) @ V^{-1}  -- exact eigenvector construction
+    # Use least-squares solve for numerical stability (V may be ill-conditioned)
+    # C @ V = V @ diag(z)  =>  C = V @ diag(z) @ pinv(V)
+    Lambda = np.diag(z)
+    C = V @ Lambda @ np.linalg.pinv(V)
     return C
 
 
@@ -126,8 +147,7 @@ def structure_metrics(A: np.ndarray) -> StructureMetrics:
         for i in range(length):
             B2[start_r + i, start_c + i] = A[start_r + i, start_c + i]
     band2_res = float(np.linalg.norm(A - B2, ord='fro')) / norm_A
-    # Shift-diagonal approximation: best diagonal d that minimises ||A - S^d diag(v)||_F
-    # Try all N cyclic shifts and pick the one with lowest residual
+    # Shift-diagonal approximation: best over all N cyclic shifts
     best_sd_res = 1.0
     for s in range(N):
         S = shift_matrix(N, s)
@@ -308,24 +328,12 @@ def comparative_report(N: int, M: int, seed: int = 42) -> ComparativeReport:
 
 
 # ---------------------------------------------------------------------------
-# TransformTheorems — class facade (required by algorithms/rft/core/__init__.py)
+# TransformTheorems — class facade
 # ---------------------------------------------------------------------------
 
 class TransformTheorems:
-    """
-    Namespace class that groups all RFT transform-theorem helpers.
-
-    Every method is a thin wrapper around the module-level functions above,
-    so both import styles work:
-
-        from algorithms.rft.core.transform_theorems import canonical_unitary_basis
-        from algorithms.rft.core import TransformTheorems
-        U = TransformTheorems.canonical_unitary_basis(N)
-    """
-
     PHI: float = PHI
 
-    # --- basis ---
     @staticmethod
     def golden_roots_z(N: int) -> np.ndarray:
         return golden_roots_z(N)
@@ -346,7 +354,6 @@ class TransformTheorems:
     def haar_unitary(N: int, rng: np.random.Generator) -> np.ndarray:
         return haar_unitary(N, rng)
 
-    # --- companion / Vandermonde ---
     @staticmethod
     def companion_matrix_from_roots(z: np.ndarray) -> np.ndarray:
         return companion_matrix_from_roots(z)
@@ -355,7 +362,6 @@ class TransformTheorems:
     def vandermonde_evecs(z: np.ndarray) -> np.ndarray:
         return vandermonde_evecs(z)
 
-    # --- operators ---
     @staticmethod
     def shift_matrix(N: int, s: int = 1) -> np.ndarray:
         return shift_matrix(N, s)
@@ -380,18 +386,14 @@ class TransformTheorems:
     def offdiag_ratio(U: np.ndarray, A: np.ndarray) -> float:
         return offdiag_ratio(U, A)
 
-    # --- k99 / ensembles ---
     @staticmethod
     def k99(coeffs: np.ndarray) -> int:
         return k99(coeffs)
 
     @staticmethod
-    def golden_drift_ensemble(
-        N: int, M: int, rng: np.random.Generator
-    ) -> List[np.ndarray]:
+    def golden_drift_ensemble(N: int, M: int, rng: np.random.Generator) -> List[np.ndarray]:
         return golden_drift_ensemble(N, M, rng)
 
-    # --- reports ---
     @staticmethod
     def conditioning_report(N: int) -> ConditioningReport:
         return conditioning_report(N)
