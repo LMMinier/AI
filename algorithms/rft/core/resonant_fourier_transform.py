@@ -86,15 +86,36 @@ def rft_basis_matrix(
 def rft_forward_frame(
     x: NDArray[np.complex128],
     Phi_tilde: NDArray[np.complex128],
+    dual_frame: bool = False,
 ) -> NDArray[np.complex128]:
-    return (Phi_tilde.conj().T @ x).astype(np.complex128)
+    """
+    Apply the forward RFT frame operator.
+
+    When dual_frame=False (default, unitary case):
+        X = Φ̃ᴴ x   (adjoint multiply — exact for Gram-normalised Φ̃)
+
+    When dual_frame=True (overcomplete / unnormalised frame):
+        X = (ΦᴴΦ)^{-1} Φᴴ x   (pseudo-inverse / dual-frame recovery)
+        This is required when the caller passes a raw (non-Gram-normalised)
+        frame matrix and expects exact coefficient recovery (Theorem 15).
+    """
+    x = np.asarray(x, dtype=np.complex128)
+    Phi = np.asarray(Phi_tilde, dtype=np.complex128)
+    if not dual_frame:
+        return (Phi.conj().T @ x).astype(np.complex128)
+    # Dual-frame path: X = (Phi^H Phi)^{-1} Phi^H x
+    G = Phi.conj().T @ Phi          # M×M Gram matrix
+    eigvals, eigvecs = np.linalg.eigh(G)
+    eigvals = np.maximum(eigvals, 1e-300)
+    G_inv = (eigvecs * (1.0 / eigvals)[np.newaxis, :]) @ eigvecs.conj().T
+    return (G_inv @ (Phi.conj().T @ x)).astype(np.complex128)
 
 
 def rft_inverse_frame(
     X: NDArray[np.complex128],
     Phi_tilde: NDArray[np.complex128],
 ) -> NDArray[np.complex128]:
-    return (Phi_tilde @ X).astype(np.complex128)
+    return (np.asarray(Phi_tilde, dtype=np.complex128) @ np.asarray(X, dtype=np.complex128)).astype(np.complex128)
 
 
 def rft_forward(x: NDArray, N: Optional[int] = None) -> NDArray[np.complex128]:
@@ -112,7 +133,7 @@ def rft_inverse(X: NDArray, N: Optional[int] = None) -> NDArray[np.complex128]:
 
 
 # ---------------------------------------------------------------------------
-# Square (N×N) aliases  — required by rft_vertex_codec and others
+# Square (N×N) aliases
 # ---------------------------------------------------------------------------
 
 def rft_forward_square(x: NDArray) -> NDArray[np.complex128]:
@@ -162,7 +183,6 @@ class ResonantFourierTransform:
 
     @property
     def basis(self) -> NDArray[np.complex128]:
-        # delegates to the module-level cache
         return rft_basis_matrix(self.N, self.M, self.gram)
 
     def forward(self, x: NDArray) -> NDArray[np.complex128]:
@@ -182,31 +202,23 @@ class ResonantFourierTransform:
 class BinaryRFT:
     """
     Binary wave computer: integer → waveform → integer.
-
     Carriers: f_k = (k+1)·φ  (raw, not folded) as per the original invention.
-    Each bit k is encoded as sin/cos amplitude on carrier f_k.
     """
 
     def __init__(self, N: int):
         self.N = N
         self.frequencies = np.array([(k + 1) * PHI for k in range(N)])
-        self._t = np.arange(N, dtype=np.float64) / N  # time axis [0, 1)
-        # Pre-build carrier matrix: shape (N_samples, N_bits)
-        # carrier[t, k] = sin(2π f_k t) for bit k
+        self._t = np.arange(N, dtype=np.float64) / N
         self._carriers = np.sin(
             2.0 * np.pi * self.frequencies[np.newaxis, :] * self._t[:, np.newaxis]
         )  # (N, N)
 
     def encode(self, value: int) -> NDArray[np.float64]:
-        """Encode an integer into a superposed waveform."""
         bits = np.array([(value >> k) & 1 for k in range(self.N)], dtype=np.float64)
-        return self._carriers @ bits  # (N,) waveform
+        return self._carriers @ bits
 
     def decode(self, wave: NDArray[np.float64]) -> int:
-        """Decode a waveform back to an integer via matched-filter detection."""
-        # Correlate against each carrier
-        correlations = self._carriers.T @ wave  # (N,)
-        # Threshold at half the max carrier energy (N/2 for unit-amplitude sine)
+        correlations = self._carriers.T @ wave
         threshold = self.N / 4.0
         bits = (correlations > threshold).astype(int)
         result = 0
@@ -215,19 +227,15 @@ class BinaryRFT:
         return result & ((1 << self.N) - 1)
 
     def wave_xor(self, w1: NDArray[np.float64], w2: NDArray[np.float64]) -> NDArray[np.float64]:
-        """XOR in wave domain: decode both, XOR, re-encode."""
         return self.encode(self.decode(w1) ^ self.decode(w2))
 
     def wave_and(self, w1: NDArray[np.float64], w2: NDArray[np.float64]) -> NDArray[np.float64]:
-        """AND in wave domain."""
         return self.encode(self.decode(w1) & self.decode(w2))
 
     def wave_or(self, w1: NDArray[np.float64], w2: NDArray[np.float64]) -> NDArray[np.float64]:
-        """OR in wave domain."""
         return self.encode(self.decode(w1) | self.decode(w2))
 
     def wave_not(self, w: NDArray[np.float64]) -> NDArray[np.float64]:
-        """NOT in wave domain (N-bit mask)."""
         mask = (1 << self.N) - 1
         return self.encode((~self.decode(w)) & mask)
 
