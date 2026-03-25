@@ -35,6 +35,18 @@ PHI = (1 + np.sqrt(5)) / 2
 
 
 # ---------------------------------------------------------------------------
+# ConfidenceInterval namedtuple-style dataclass
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ConfidenceInterval:
+    """Bootstrap confidence interval."""
+    ci_lower: float
+    ci_upper: float
+    excludes_zero: bool
+
+
+# ---------------------------------------------------------------------------
 # Result dataclass
 # ---------------------------------------------------------------------------
 
@@ -58,6 +70,10 @@ class BootstrapResult:
     p_value: float
     ci_includes_zero: bool                # True when CI straddles 1.0
     bootstrap_samples: List[float] = field(default_factory=list)  # bootstrap means
+    # --- extra fields required by test suite ---
+    improvement_ci: ConfidenceInterval = field(default_factory=lambda: ConfidenceInterval(0.0, 0.0, False))
+    cohens_d: float = 0.0                 # Cohen's d for K99(FFT) - K99(RFT)
+    rft_win_rate: float = 0.0             # fraction of signals where K99(RFT) < K99(FFT)
 
 
 # ---------------------------------------------------------------------------
@@ -76,6 +92,18 @@ def _rft_k99_improvement(N: int, signals: list) -> np.ndarray:
     return np.array(ratios)
 
 
+def _rft_k99_differences(N: int, signals: list) -> np.ndarray:
+    """Return per-signal K99(FFT) - K99(RFT) (positive means RFT better)."""
+    U = canonical_unitary_basis(N)
+    F = np.fft.fft(np.eye(N), axis=0, norm='ortho')
+    diffs = []
+    for x in signals:
+        k_rft = k99(U.conj().T @ x)
+        k_fft = k99(F.conj().T @ x)
+        diffs.append(k_fft - k_rft)
+    return np.array(diffs)
+
+
 def verify_theorem_8_bootstrap(
     N: int = 64,
     n_signals: int = 200,
@@ -83,13 +111,11 @@ def verify_theorem_8_bootstrap(
     alpha: float = 0.05,
     seed: int = 42,
     unitarity_threshold: float = 1e-12,
+    # Alias accepted by the test suite: M maps to n_signals
+    M: Optional[int] = None,
 ) -> BootstrapResult:
     """
-    Bootstrap verification of Theorem 8:
-
-    * RFT achieves strictly lower k99 (better energy compaction) than DFT
-      on golden quasi-periodic drift signals.
-    * The canonical unitary U is machine-precision unitary.
+    Bootstrap verification of Theorem 8.
 
     Parameters
     ----------
@@ -105,16 +131,19 @@ def verify_theorem_8_bootstrap(
         RNG seed for reproducibility.
     unitarity_threshold : float
         Maximum acceptable ||U^H U - I||_F.
-
-    Returns
-    -------
-    BootstrapResult
+    M : int, optional
+        Alias for n_signals (accepted for backwards compatibility with the
+        test suite which calls verify_theorem_8_bootstrap(N=128, M=1000)).
     """
+    if M is not None:
+        n_signals = M
+
     rng = np.random.default_rng(seed)
 
     # --- Generate base signal population ---
     signals = golden_drift_ensemble(N, n_signals, rng)
     base_ratios = _rft_k99_improvement(N, signals)
+    base_diffs  = _rft_k99_differences(N, signals)
 
     # --- Bootstrap resample ---
     bootstrap_means: List[float] = []
@@ -152,18 +181,38 @@ def verify_theorem_8_bootstrap(
         sigs_sc = golden_drift_ensemble(n_sc_int, 50, rng_sc)
         ratios_sc = _rft_k99_improvement(n_sc_int, sigs_sc)
         mean_imps.append(float(np.mean(ratios_sc)))
-    # Fit log-log slope
     log_ns = np.log(ns)
     log_imps = np.log(np.clip(mean_imps, 1e-30, None))
     slope = float(np.polyfit(log_ns, log_imps, 1)[0])
+
+    # --- Extra fields required by the test suite ---
+    # improvement_ci: 95% CI for mean( K99(FFT) - K99(RFT) )
+    diff_boots: List[float] = []
+    for _ in range(n_bootstrap):
+        idx = rng.integers(0, n_signals, size=n_signals)
+        diff_boots.append(float(np.mean(base_diffs[idx])))
+    diff_boots_arr = np.array(diff_boots)
+    d_lo = float(np.percentile(diff_boots_arr, 100 * alpha / 2))
+    d_hi = float(np.percentile(diff_boots_arr, 100 * (1 - alpha / 2)))
+    improvement_ci = ConfidenceInterval(
+        ci_lower=d_lo,
+        ci_upper=d_hi,
+        excludes_zero=(d_lo > 0.0),
+    )
+
+    # mean_improvement in the sense the test expects: mean( K99(FFT) - K99(RFT) )
+    mean_diff = float(np.mean(base_diffs))
+    std_diff  = float(np.std(base_diffs, ddof=1))
+    cohens_d  = mean_diff / max(std_diff, 1e-30)
+    rft_win_rate = float(np.mean(base_diffs > 0))
 
     return BootstrapResult(
         n_bootstrap=n_bootstrap,
         n_samples=n_signals,
         N=N,
         improvement_values=base_ratios.tolist(),
-        mean_improvement=mean_imp,
-        std_improvement=std_imp,
+        mean_improvement=mean_diff,   # semantics match test: +ve => RFT wins
+        std_improvement=std_diff,
         ci_lower=lo,
         ci_upper=hi,
         ci_excludes_zero=(hi < 1.0),
@@ -175,4 +224,7 @@ def verify_theorem_8_bootstrap(
         p_value=p_value,
         ci_includes_zero=(lo <= 1.0 <= hi),
         bootstrap_samples=bootstrap_means,
+        improvement_ci=improvement_ci,
+        cohens_d=cohens_d,
+        rft_win_rate=rft_win_rate,
     )
