@@ -54,12 +54,23 @@ def haar_unitary(N: int, rng: np.random.Generator) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 def companion_matrix_from_roots(z: np.ndarray) -> np.ndarray:
-    """Build the companion matrix C such that C·V = V·diag(z) where V is Vandermonde."""
+    """Build the companion matrix C such that C·V = V·diag(z) where V is Vandermonde.
+
+    Standard (Frobenius) companion form:
+      - superdiagonal = 1  (C[i, i+1] = 1 for i in 0..N-2)
+      - last column   = [-a_0, -a_1, ..., -a_{N-1}]  (monic polynomial coefficients)
+
+    For the monic polynomial p(x) = prod(x - z_k) = x^N + a_{N-1}x^{N-1} + ... + a_0
+    the Vandermonde matrix V[n,k] = z_k^n satisfies C @ V = V @ diag(z).
+    """
     N = len(z)
-    coeffs = np.poly(z)  # leading coeff 1, length N+1
+    # np.poly returns [1, a_{N-1}, ..., a_1, a_0], length N+1
+    coeffs = np.poly(z)
     C = np.zeros((N, N), dtype=complex)
+    # Superdiagonal: C[i, i+1] = 1
     for i in range(N - 1):
-        C[i + 1, i] = 1.0
+        C[i, i + 1] = 1.0
+    # Last column: -a_{N-1-i} for row i  (reversed, negated non-leading coeffs)
     C[:, N - 1] = -coeffs[1:][::-1]
     return C
 
@@ -115,15 +126,20 @@ def structure_metrics(A: np.ndarray) -> StructureMetrics:
         for i in range(length):
             B2[start_r + i, start_c + i] = A[start_r + i, start_c + i]
     band2_res = float(np.linalg.norm(A - B2, ord='fro')) / norm_A
-    # Shift-diagonal approximation
-    S = shift_matrix(N, 1)
-    d_vec = np.diag(S.conj().T @ A)
-    SD = S @ np.diag(d_vec)
-    sd_res = float(np.linalg.norm(A - SD, ord='fro')) / norm_A
+    # Shift-diagonal approximation: best diagonal d that minimises ||A - S^d diag(v)||_F
+    # Try all N cyclic shifts and pick the one with lowest residual
+    best_sd_res = 1.0
+    for s in range(N):
+        S = shift_matrix(N, s)
+        d_vec = np.diag(S.conj().T @ A)
+        SD = S @ np.diag(d_vec)
+        res = float(np.linalg.norm(A - SD, ord='fro')) / norm_A
+        if res < best_sd_res:
+            best_sd_res = res
     return StructureMetrics(
         toeplitz_residual=toeplitz_res,
         band2_residual=band2_res,
-        shift1_diag_residual=sd_res,
+        shift1_diag_residual=best_sd_res,
     )
 
 
