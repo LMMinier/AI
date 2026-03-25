@@ -155,6 +155,26 @@ def rft_inverse(X: NDArray, N: Optional[int] = None) -> NDArray[np.complex128]:
     return rft_inverse_frame(X, Phi)
 
 
+# ---------------------------------------------------------------------------
+# Square (N×N) convenience wrappers  — required by rft_vertex_codec
+# ---------------------------------------------------------------------------
+
+def rft_forward_square(x: NDArray) -> NDArray[np.complex128]:
+    """
+    Forward RFT with M = N (square transform, same number of coefficients as samples).
+    Alias for rft_forward(x) with no truncation.
+    """
+    return rft_forward(x)
+
+
+def rft_inverse_square(X: NDArray) -> NDArray[np.complex128]:
+    """
+    Inverse RFT with N_out = M (square transform).
+    Alias for rft_inverse(X) with no padding.
+    """
+    return rft_inverse(X)
+
+
 # Convenience aliases
 rft = rft_forward
 irft = rft_inverse
@@ -300,6 +320,8 @@ __all__ = [
     # Transforms
     "rft_forward",
     "rft_inverse",
+    "rft_forward_square",
+    "rft_inverse_square",
     "rft",
     "irft",
     "rft_forward_frame",
