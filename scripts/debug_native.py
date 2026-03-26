@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 """Diagnose rftmw_native backend activation in RFTVertexCodec."""
+import os
+import sys
+
+# Must add DLL directory BEFORE importing rftmw_native on Windows
+if sys.platform == 'win32':
+    system32 = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32')
+    if hasattr(os, 'add_dll_directory') and os.path.isdir(system32):
+        os.add_dll_directory(system32)
+
 import rftmw_native
 import numpy as np
 import time
@@ -12,7 +21,6 @@ print(f'HAS_FMA:       {rftmw_native.HAS_FMA}')
 print(f'HAS_ASM:       {rftmw_native.HAS_ASM_KERNELS}')
 print(f'asm_available: {rftmw_native.asm_kernels_available()}')
 
-# Test RFTMWEngine directly at small sizes
 for size in [8, 16, 32, 64, 128]:
     try:
         t0 = time.time()
@@ -25,14 +33,12 @@ for size in [8, 16, 32, 64, 128]:
     except Exception as e:
         print(f'RFTMWEngine({size:<4}): FAILED -> {e}')
 
-# Test roundtrip_error helper
 try:
     err = rftmw_native.roundtrip_error(64)
     print(f'roundtrip_error(64): {err:.2e}')
 except Exception as e:
     print(f'roundtrip_error: FAILED -> {e}')
 
-# Now test via codec
 print()
 print('=== Codec integration test ===')
 from algorithms.rft.compression.rft_vertex_codec import (
