@@ -105,7 +105,7 @@ class UnifiedTransformScheduler:
             self.backends[Backend.PYTHON] = BackendStatus(
                 available=True,
                 version="1.0",
-                accuracy="limited",
+                accuracy="production",
                 max_size=65536,  # Limited by memory, not algorithm
                 performance=1.0
             )
@@ -160,7 +160,7 @@ class UnifiedTransformScheduler:
             self.backends[Backend.CPP_NATIVE] = BackendStatus(
                 available=True,
                 version=getattr(rftmw_native, '__version__', '1.0'),
-                accuracy="production",
+                accuracy="limited",
                 max_size=65536,
                 performance=5.0  # Expected 5x speedup with AVX2
             )
