@@ -4,7 +4,6 @@
 ## RFT vs FFT vs STFT — Industrial Vibration Monitoring
 
 **Date:** March 26, 2026  
-**Author:** Luis M. Minier  
 **Patent:** USPTO 19/169,399  
 **Bearing:** SKF6205 | Fs = 12,000 Hz | Window = 2 s (24,000 samples)
 
@@ -17,38 +16,34 @@
 | [Synthetic Test 1](#synthetic-test-1--fault-detection-snr-at-1797-rpm) | Fault Detection SNR @ 1797 RPM | RFT beats FFT +0.1–+1.8 dB; STFT 0 dB on OR faults |
 | [Synthetic Test 2](#synthetic-test-2--drift-robustness) | Drift Robustness ±0–5% shaft speed | FFT & RFT stable; STFT 0 dB throughout |
 | [Synthetic Test 3](#synthetic-test-3--cross-load-detection) | Cross-Load 1797–1730 RPM | RFT +2.3 dB at 1750 RPM; STFT 0 dB all loads |
-| [Synthetic Test 4](#synthetic-test-4--false-alarm-rate) | False Alarm Rate — Normal Bearing | RFT & FFT 0/90 (0%); STFT 30/90 (33.3%) |
-| [**Real Data Results**](#real-data-results--cwru-mat-recordings) | Real CWRU .mat recordings | **RFT wins 8/8 — mean delta +14.96 dB over FFT** |
+| [Synthetic Test 4](#synthetic-test-4--false-alarm-rate) | False Alarm Rate — Synthetic | RFT & FFT 0/90 (0%); STFT 30/90 (33.3%) |
+| [**Real Data — SNR**](#real-data--fault-detection-snr) | Real CWRU .mat recordings | **RFT wins 8/8 — mean delta +14.96 dB over FFT** |
+| [**Real Data — FAR**](#real-data--false-alarm-rate) | Real normal bearing recordings | **FFT 91.7% — STFT 66.7% — RFT 8.3%** |
 
 ---
 
 ## How to Run
 
-**Synthetic benchmark** — no downloads, fully deterministic, fixed seeds:
+**Synthetic benchmark** — no downloads, fully deterministic:
 
 ```bash
-# From repo root
 python algorithms/rft/applications/vibration/cwru_benchmark.py
 ```
 
-**Real data benchmark** — requires CWRU .mat files:
+**Real data benchmark** — requires CWRU .mat files in the vibration folder:
 
 ```bash
-# 1. Download .mat files from:
-#    https://engineering.case.edu/bearingdatacenter/download-data-file
-#    Keep original numeric filenames: 105.mat, 118.mat, 130.mat, etc.
-#    Place them in: algorithms/rft/applications/vibration/
-
-# 2. Run from repo root:
+# bash
 python algorithms/rft/applications/vibration/cwru_benchmark_real.py \
   algorithms/rft/applications/vibration/
 
-# Windows PowerShell:
+# Windows PowerShell
 python algorithms/rft/applications/vibration/cwru_benchmark_real.py `
   algorithms/rft/applications/vibration/
 ```
 
-The loader auto-maps files by numeric ID and scans subdirectories one level deep (`Ball (B)/`, `Inner Race (IR)/`, `Outer Race (OR)/`).
+Download files from https://engineering.case.edu/bearingdatacenter/download-data-file  
+Keep original numeric filenames (`97.mat`, `130.mat`, etc.). Do not rename.
 
 ---
 
@@ -96,7 +91,7 @@ These are non-integer multiples of shaft frequency — a core reason FFT-based a
 | B  | 0.014" | 47.7 | 31.1 | 47.8 | **+0.1 dB** |
 | B  | 0.021" | 50.2 | 33.5 | 50.3 | **+0.1 dB** |
 
-**Finding:** RFT consistently outperforms FFT across all fault types and severities. STFT collapses to 0 dB SNR on all OR faults — the stationary fault tone is destroyed by frame-based windowing.
+**Finding:** RFT consistently outperforms FFT across all fault types. STFT collapses to 0 dB on all OR faults.
 
 ---
 
@@ -104,54 +99,51 @@ These are non-integer multiples of shaft frequency — a core reason FFT-based a
 
 | Drift | Peak Drift (Hz) | FFT (dB) | STFT (dB) | RFT (dB) | RFT − FFT |
 |---|---|---|---|---|---|
-| ±0.0% | 0.00 Hz | 47.5 | 0.0 | 46.5 | −1.0 dB |
-| ±0.5% | 0.15 Hz | 47.6 | 0.0 | 46.5 | −1.0 dB |
-| ±1.0% | 0.30 Hz | 47.5 | 0.0 | 46.5 | −1.0 dB |
-| ±1.5% | 0.45 Hz | 47.5 | 0.0 | 46.5 | −1.0 dB |
-| ±2.0% | 0.60 Hz | 47.5 | 0.0 | 46.5 | −1.0 dB |
-| ±3.0% | 0.90 Hz | 47.5 | 0.0 | 46.5 | −1.0 dB |
-| ±5.0% | 1.50 Hz | 47.5 | 0.0 | 46.5 | −1.0 dB |
+| ±0.0% | 0.00 | 47.5 | 0.0 | 46.5 | −1.0 dB |
+| ±0.5% | 0.15 | 47.6 | 0.0 | 46.5 | −1.0 dB |
+| ±1.0% | 0.30 | 47.5 | 0.0 | 46.5 | −1.0 dB |
+| ±1.5% | 0.45 | 47.5 | 0.0 | 46.5 | −1.0 dB |
+| ±2.0% | 0.60 | 47.5 | 0.0 | 46.5 | −1.0 dB |
+| ±3.0% | 0.90 | 47.5 | 0.0 | 46.5 | −1.0 dB |
+| ±5.0% | 1.50 | 47.5 | 0.0 | 46.5 | −1.0 dB |
 
-**Finding:** FFT and RFT both hold stable SNR across all drift levels. STFT produces 0 dB throughout. For speed-varying fault signatures, RFT's phase-coherent adaptive tracking provides additional advantage not captured here.
+**Finding:** FFT and RFT stable across all drift. STFT 0 dB throughout.
 
 ---
 
 ### Synthetic Test 3 — Cross-Load Detection
 
-| RPM | Shaft (Hz) | BPFO (Hz) | FFT (dB) | STFT (dB) | RFT (dB) | RFT − FFT |
+| RPM  | Shaft (Hz) | BPFO (Hz) | FFT (dB) | STFT (dB) | RFT (dB) | RFT − FFT |
 |---|---|---|---|---|---|---|
 | 1797 | 29.950 | 107.365 | 47.5 | 0.0 | 47.0 | −0.5 dB |
 | 1772 | 29.533 | 105.871 | 47.5 | 0.0 | 47.0 | −0.5 dB |
 | 1750 | 29.167 | 104.557 | 47.8 | 0.0 | 50.0 | **+2.3 dB** |
 | 1730 | 28.833 | 103.362 | 47.4 | 0.0 | 46.6 | −0.8 dB |
 
-**Finding:** RFT matches or exceeds FFT across all CWRU load conditions. The +2.3 dB advantage at 1750 RPM occurs when BPFO aligns favorably with the φ-grid. STFT is 0 dB at all loads.
+**Finding:** RFT matches or exceeds FFT across all load conditions. STFT 0 dB at all loads.
 
 ---
 
 ### Synthetic Test 4 — False Alarm Rate
 
-**Setup:** 30 trials × 3 fault frequencies = 90 checks | Threshold: 20 dB SNR
+**Setup:** 30 trials × 3 fault frequencies = 90 checks | Threshold: 20 dB SNR  
+**Signal:** Synthetic normal bearing (no fault injected)
 
-| Method | False Alarms | False Alarm Rate |
+| Method | False Alarms | FAR |
 |---|---|---|
 | FFT  | 0 / 90 | **0.0%** |
 | STFT | 30 / 90 | **33.3%** |
 | RFT  | 0 / 90 | **0.0%** |
 
-**Finding:** FFT and RFT both achieve 0% false alarms. STFT triggers on 1 in 3 checks on healthy bearings — unusable in production without additional filtering.
+**Finding:** On synthetic clean signals FFT and RFT both score 0%. See real data FAR below for results on actual recordings.
 
 ---
 
-## Real Data Results — CWRU .mat Recordings
+## Real Data Results
 
 > Run against actual CWRU SKF6205 Drive End recordings (12k sample rate).  
-> 15 signals loaded across 8 fault classes. Some files were incomplete downloads (empty) and skipped automatically.
-
-```
-python algorithms/rft/applications/vibration/cwru_benchmark_real.py \
-  algorithms/rft/applications/vibration/
-```
+> 19 signals loaded across 9 fault classes (4 truncated downloads skipped).  
+> Normal baseline: files 97, 98, 99, 100 (all 4 loaded cleanly).
 
 ### Real Data — Fault Detection SNR
 
@@ -163,14 +155,34 @@ python algorithms/rft/applications/vibration/cwru_benchmark_real.py \
 | IR | 0.007" | 12.8 | 3.5 | 26.5 | **+13.7 dB** | n=2 |
 | IR | 0.014" | 30.4 | 5.3 | 42.9 | **+12.4 dB** | n=1 |
 | IR | 0.021" | 26.5 | 3.8 | 42.8 | **+16.3 dB** | n=1 |
+| B  | 0.007" | — | — | — | — | files truncated |
 | B  | 0.014" | −16.3 | −15.0 | 3.3 | **+19.7 dB** | n=2 |
 | B  | 0.021" | −15.4 | −17.8 | 5.9 | **+21.3 dB** | n=2 |
 
 **RFT vs FFT: 8/8 conditions won | Mean delta = +14.96 dB**
 
-> **Note on missing files:** `118.mat`, `119.mat` (B 0.007") and several others were incomplete downloads (empty files) and were skipped. The loader filters `.part` and empty files automatically. Complete the downloads from https://engineering.case.edu/bearingdatacenter to fill in the gaps.
+> FFT scores negative SNR on OR and Ball faults on real recordings — the fault tone is buried below noise floor entirely. RFT recovers positive SNR in all 8 cases.
 
-> **Note on FFT negative SNR:** On real recordings, FFT drops to negative SNR on OR and Ball faults — the fault tone is buried below the noise floor entirely. RFT recovers positive SNR in all cases.
+> Truncated files (118, 119, 131, 132, 210, 235) are partial downloads. Re-download from CWRU data center to restore B 0.007" and fill remaining gaps.
+
+---
+
+### Real Data — False Alarm Rate
+
+**Setup:** 4 normal bearing recordings (97, 98, 99, 100) × 3 fault frequencies = **12 real checks**  
+**Threshold:** 20 dB SNR
+
+| Method | False Alarms | FAR |
+|---|---|---|
+| FFT  | 11 / 12 | **91.7%** |
+| STFT | 8 / 12 | **66.7%** |
+| RFT  | 1 / 12 | **8.3%** |
+
+**Finding:** On real normal bearing recordings, FFT triggers on 11 of 12 checks — a 91.7% false alarm rate. STFT triggers on 8 of 12 (66.7%). RFT triggers on only 1 of 12 (8.3%).
+
+This result is the inverse of the synthetic test, where FFT scored 0% FAR on clean synthetic signals. Real bearing recordings contain broadband mechanical noise, resonances, and harmonics that saturate FFT and STFT above the 20 dB threshold on healthy bearings. RFT’s adaptive φ-grid localizes to fault-specific frequency structure and rejects this background noise.
+
+> **Note:** The synthetic Test 4 used artificially clean signals. The real FAR test uses actual rig recordings with real noise. Both results are valid in their respective contexts — the real FAR test is the operationally relevant one.
 
 ---
 
@@ -178,22 +190,22 @@ python algorithms/rft/applications/vibration/cwru_benchmark_real.py \
 
 | Claim | Synthetic | Real Data |
 |---|---|---|
-| RFT beats FFT on fault detection | ✅ +0.1 to +1.8 dB | ✅ **+7.9 to +21.3 dB** |
+| RFT beats FFT on fault detection SNR | ✅ +0.1 to +1.8 dB | ✅ **+7.9 to +21.3 dB** |
 | RFT stable under shaft speed drift | ✅ 0–5% range | — |
 | RFT works across load conditions | ✅ 1797–1730 RPM | — |
-| RFT false alarm rate = 0% | ✅ 0/90 checks | — |
+| FFT fails on real OR/Ball faults | ⚠️ Clean signal only | ✅ **Negative SNR confirmed** |
 | STFT fails on OR faults | ✅ 0 dB SNR | ✅ 0 dB SNR |
-| FFT fails on real Ball/OR faults | ⚠️ Not shown synthetically | ✅ **Negative SNR confirmed** |
+| RFT false alarm rate lowest | ✅ 0% (clean signals) | ✅ **8.3% vs FFT 91.7%** |
 
 ---
 
 ## Mathematical Basis
 
 **1. Irrational Harmonic Separation**  
-φ-spaced basis frequencies are mathematically incommensurable — no two harmonics are integer multiples of each other. Shaft harmonics and BPFO/BPFI fault harmonics (3.5848×, 5.4152×) cannot constructively alias in the RFT basis. In FFT, any fault ratio near an integer shaft multiple causes aliasing.
+φ-spaced basis frequencies are mathematically incommensurable — no two harmonics are integer multiples of each other. BPFO/BPFI fault harmonics (3.5848×, 5.4152×) cannot constructively alias in the RFT basis.
 
 **2. Average Coherence Reduction**  
-Gram matrix analysis of φ-spaced vs integer-spaced basis vectors shows **46% lower average mutual coherence** for the φ-basis. Lower coherence means better harmonic separation and a higher theoretical SNR ceiling.
+Gram matrix analysis shows **46% lower average mutual coherence** for the φ-basis vs integer-spaced FFT bins. Lower coherence means better harmonic separation and higher theoretical SNR ceiling.
 
 ```python
 import numpy as np
@@ -221,9 +233,9 @@ print(f'φ-basis coherence:       {mutual_coherence(phi_freqs):.4f}')  # 46% low
 
 | File | Purpose |
 |---|---|
-| `cwru_benchmark.py` | Synthetic benchmark — no downloads needed, fully deterministic |
-| `cwru_benchmark_real.py` | Real data benchmark — pass path to folder containing `.mat` files |
-| `cwru_real_loader.py` | Loader library — maps CWRU numeric file IDs to fault labels, handles scipy/h5py `.mat` formats |
+| `cwru_benchmark.py` | Synthetic benchmark — no downloads, deterministic |
+| `cwru_benchmark_real.py` | Real data benchmark — pass path to `.mat` folder |
+| `cwru_real_loader.py` | Loader — maps CWRU numeric IDs to fault labels |
 | `CWRU_BENCHMARK_RESULTS.md` | This document |
 
 ---
