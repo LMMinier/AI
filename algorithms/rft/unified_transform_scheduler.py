@@ -118,6 +118,10 @@ class UnifiedTransformScheduler:
         self.backends: Dict[Backend, BackendStatus] = {}
         self.variant_generators: Dict[str, Callable] = {}
 
+        # Basis matrix cache: (n, variant) -> np.ndarray
+        # Eliminates repeated n×n matrix construction during R-D probe loops.
+        self._basis_cache: Dict[tuple, np.ndarray] = {}
+
         # Initialize all backends
         self._init_python_backend()
         self._init_c_asm_backend()
@@ -189,12 +193,19 @@ class UnifiedTransformScheduler:
                 sys.path.insert(0, _native_path)
             import rftmw_native
 
+            # Verify roundtrip accuracy before promoting to production
+            try:
+                err = rftmw_native.roundtrip_error(64)
+                accuracy = "production" if err < 1e-10 else "limited"
+            except Exception:
+                accuracy = "limited"
+
             self.backends[Backend.CPP_NATIVE] = BackendStatus(
                 available=True,
                 version=getattr(rftmw_native, '__version__', '1.0'),
-                accuracy="limited",
+                accuracy=accuracy,
                 max_size=65536,
-                performance=5.0  # Expected 5x speedup with AVX2
+                performance=5.0  # 5x speedup with AVX2
             )
             self._cpp_module = rftmw_native
 
@@ -263,6 +274,8 @@ class UnifiedTransformScheduler:
     def get_basis(self, n: int, variant: str = 'original') -> np.ndarray:
         """
         Get the unitary basis matrix for a variant.
+        Results are cached by (n, variant) to avoid repeated O(n^2) builds
+        during R-D probe loops.
         Raises ValueError for n > _MATRIX_N_MAX (4096).
 
         Args:
@@ -276,14 +289,17 @@ class UnifiedTransformScheduler:
             raise ValueError(f"Unknown variant: {variant}. "
                              f"Available: {list(self.variant_generators.keys())}")
 
-        return self.variant_generators[variant](n)
+        cache_key = (n, variant)
+        if cache_key not in self._basis_cache:
+            self._basis_cache[cache_key] = self.variant_generators[variant](n)
+        return self._basis_cache[cache_key]
 
     def forward(self, x: np.ndarray, variant: str = 'original',
                 backend: Optional[Backend] = None) -> np.ndarray:
         """
         Perform forward RFT transform.
 
-        For n <= 4096: uses explicit (n x n) basis matrix.
+        For n <= 4096: uses explicit (n x n) basis matrix (cached).
         For n >  4096: falls back to O(n log n) scipy FFT-based transform.
 
         Args:
@@ -317,7 +333,11 @@ class UnifiedTransformScheduler:
         elif backend == Backend.CPP_NATIVE:
             if not self.backends[Backend.CPP_NATIVE].available:
                 return self.forward(x, variant, Backend.PYTHON)
-            return self._cpp_module.forward(x, variant)
+            try:
+                engine = self._cpp_module.RFTMWEngine(n)
+                return engine.forward(x.real.astype(np.float64))
+            except Exception:
+                return self.forward(x, variant, Backend.PYTHON)
 
         else:
             raise ValueError(f"Unknown backend: {backend}")
@@ -327,7 +347,7 @@ class UnifiedTransformScheduler:
         """
         Perform inverse RFT transform.
 
-        For n <= 4096: uses explicit (n x n) basis matrix.
+        For n <= 4096: uses explicit (n x n) basis matrix (cached).
         For n >  4096: falls back to O(n log n) scipy FFT-based transform.
 
         Args:
@@ -361,7 +381,11 @@ class UnifiedTransformScheduler:
         elif backend == Backend.CPP_NATIVE:
             if not self.backends[Backend.CPP_NATIVE].available:
                 return self.inverse(X, variant, Backend.PYTHON)
-            return self._cpp_module.inverse(X, variant)
+            try:
+                engine = self._cpp_module.RFTMWEngine(n)
+                return engine.inverse(X)
+            except Exception:
+                return self.inverse(X, variant, Backend.PYTHON)
 
         else:
             raise ValueError(f"Unknown backend: {backend}")
@@ -434,7 +458,7 @@ class UnifiedTransformScheduler:
 
                     key = f"n={n}_{variant}"
                     results['backends'][backend.value]['times_ms'][key] = elapsed
-                    results['reconstruction'][f"{backend.value}_{key}"] = float(error)
+                    results['reconstruction'][f"{backend_name}_{key}"] = float(error)
 
                     status_icon = "\u2705" if error < 1e-10 else "\u26a0\ufe0f" if error < 1e-5 else "\u274c"
                     print(f"  N={n:4} {variant:15}: {elapsed:7.3f}ms  "
