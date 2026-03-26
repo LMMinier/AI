@@ -33,6 +33,7 @@ Usage:
 """
 
 import os
+import importlib.util
 import sys
 import time
 import numpy as np
@@ -42,7 +43,8 @@ from enum import Enum
 
 # Add project root to path
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, PROJECT_ROOT)
+if importlib.util.find_spec('algorithms.rft.variants.registry') is None:
+    sys.path.insert(0, PROJECT_ROOT)
 
 
 class Backend(Enum):
@@ -150,7 +152,9 @@ class UnifiedTransformScheduler:
     def _init_cpp_native_backend(self):
         """Initialize C++ native module (optional)"""
         try:
-            sys.path.insert(0, os.path.join(PROJECT_ROOT, 'src', 'rftmw_native', 'build'))
+            _native_path = os.path.join(PROJECT_ROOT, 'src', 'rftmw_native', 'build')
+        if os.path.isdir(_native_path) and importlib.util.find_spec('rftmw_native') is None:
+            sys.path.insert(0, _native_path)
             import rftmw_native
             
             self.backends[Backend.CPP_NATIVE] = BackendStatus(

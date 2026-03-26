@@ -72,6 +72,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PROJECT_ROOT))
 
 from algorithms.rft.core.resonant_fourier_transform import PHI, rft_basis_matrix
+from algorithms.rft.routing import detect_signal_type, select_best_variant
 
 PHI = (1 + np.sqrt(5)) / 2
 
@@ -831,8 +832,9 @@ class RFTMWMemoryLayer:
         if method is None:
             # Use RFT for KV-cache — temporal sequences along seq_len axis
             # tend to have periodic structure from positional embeddings
-            ent = _spectral_entropy(keys)
-            method = CompressionMethod.RFT if ent < 0.92 else CompressionMethod.INT8_ZLIB
+            signal_type = detect_signal_type(keys.flatten())
+        variant_id = select_best_variant(signal_type)
+        method = CompressionMethod.RFT if variant_id in [8, 11, 12] else CompressionMethod.INT8_ZLIB
 
         k_blob, _ = _compress_kv_tensor(keys, method, keep_ratio=self.kv_keep_ratio)
         v_blob, _ = _compress_kv_tensor(values, method, keep_ratio=self.kv_keep_ratio)

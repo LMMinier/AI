@@ -89,6 +89,7 @@ from quantonium_os_src.engine.rftmw_memory import (
     RFTMWMemoryLayer,
     CompressionMethod,
 )
+from quantonium_os_src.engine.rft_compress import compress, decompress
 
 def _torch_import_healthcheck(*, timeout_s: float = 8.0) -> tuple[bool, str]:
     """Check torch import in a subprocess (torch DLL issues can terminate the process)."""
