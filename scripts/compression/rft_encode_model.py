@@ -20,27 +20,31 @@ import torch
 
 try:
     from huggingface_hub import snapshot_download
-except Exception:  # pragma: no cover - optional dependency, validated via requirements
+except Exception:
     snapshot_download = None  # type: ignore
 
 try:
     from safetensors import safe_open
-except Exception:  # pragma: no cover - ensures helpful error if missing at runtime
+except Exception:
     safe_open = None  # type: ignore
 
 try:
     import transformers  # noqa: F401
     from transformers import AutoModel
-except Exception:  # pragma: no cover - transformers optional for local checkpoints
+except Exception:
     AutoModel = None  # type: ignore
 
-# Ensure repo root on path for src imports
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
-    sys.path.append(str(ROOT))
+    sys.path.insert(0, str(ROOT))
 
-from src.core.rft_vertex_codec import decode_tensor, encode_tensor, enable_assembly_rft  # noqa: E402
+# FIX: import from algorithms package so Windows DLL path fix fires first
+from algorithms.rft.compression.rft_vertex_codec import (
+    decode_tensor, encode_tensor, enable_assembly_rft, ASSEMBLY_AVAILABLE
+)
 
+# Tensor size threshold: above this use Python backend (assembly is O(N^2) per chunk)
+ASSEMBLY_MAX_ELEMENTS = 50_000
 
 PathLike = Path | str
 
@@ -59,7 +63,6 @@ def _write_json(path: Path, payload: Dict) -> None:
 
 
 def _find_model_files(base: Path) -> List[Tuple[Path, str]]:
-    """Return a prioritized list of model weight files under ``base``."""
     if base.is_file():
         suffix = base.suffix.lower()
         if suffix == ".safetensors":
@@ -67,19 +70,15 @@ def _find_model_files(base: Path) -> List[Tuple[Path, str]]:
         if suffix in {".bin", ".pt"}:
             return [(base, "bin")]
         raise ValueError(f"Unsupported checkpoint file: {base}")
-
     safetensors_files = sorted(p for p in base.glob("*.safetensors"))
     if safetensors_files:
         return [(p, "safetensors") for p in safetensors_files]
-
     bin_files = sorted(p for p in base.glob("*.bin"))
     if bin_files:
         return [(p, "bin") for p in bin_files]
-
     pt_files = sorted(p for p in base.glob("*.pt"))
     if pt_files:
         return [(p, "bin") for p in pt_files]
-
     raise FileNotFoundError(f"No weight files (.safetensors/.bin/.pt) found in {base}")
 
 
@@ -88,11 +87,8 @@ def _resolve_model_sources(model_id: str, hf_auto_class: str | None) -> Tuple[Li
     if path.exists():
         files = _find_model_files(path if path.is_dir() else path)
         return files, "local"
-
-    # Remote model; prefer safetensors snapshots
     if snapshot_download is None:
         raise RuntimeError("huggingface_hub is required to download models by ID")
-
     allow_patterns = ["*.safetensors", "*.bin", "*.pt"]
     local_dir = Path(
         snapshot_download(
@@ -102,8 +98,6 @@ def _resolve_model_sources(model_id: str, hf_auto_class: str | None) -> Tuple[Li
         )
     )
     files = _find_model_files(local_dir)
-
-    # If only .bin were found and AutoModel is available, allow fallback to AutoModel load
     if not files and AutoModel is not None:
         auto_class = AutoModel
         if hf_auto_class and hasattr(transformers, hf_auto_class):
@@ -114,10 +108,8 @@ def _resolve_model_sources(model_id: str, hf_auto_class: str | None) -> Tuple[Li
         tmp_path = local_dir / "state_dict.pt"
         torch.save(model.state_dict(), tmp_path)
         files = [(tmp_path, "bin")]
-
     if not files:
         raise FileNotFoundError(f"Unable to locate weights for {model_id}")
-
     return files, "huggingface"
 
 
@@ -133,6 +125,7 @@ def encode_state_dict_to_disk(
     quant_bits_amplitude: Optional[int],
     quant_bits_phase: Optional[int],
     ans_precision: Optional[int],
+    use_assembly: bool = False,
 ) -> Dict:
     chunks_dir = output_dir / "chunks"
     raw_dir = output_dir / "raw"
@@ -175,7 +168,6 @@ def encode_state_dict_to_disk(
     backend_seen: set[str] = set()
     lossy_tensor_count = 0
     lossy_chunk_count = 0
-
     float_sampled = 0
     start_time = time.perf_counter()
 
@@ -183,16 +175,23 @@ def encode_state_dict_to_disk(
         tensor = tensor.detach().cpu()
         orig_size = _tensor_original_size(tensor)
         original_total += orig_size
+        numel = tensor.numel()
+
+        # FIX: hybrid backend — use assembly only for small tensors to avoid O(N^2) hang
+        tensor_use_assembly = use_assembly and ASSEMBLY_AVAILABLE and numel <= ASSEMBLY_MAX_ELEMENTS
+        backend_label = "assembly" if tensor_use_assembly else "python"
+        print(f"[{idx}] {name} | shape={tuple(tensor.shape)} | numel={numel:,} | backend={backend_label}", flush=True)
 
         entry = {
             "tensor_name": name,
             "dtype": str(tensor.dtype),
-            "numel": tensor.numel(),
+            "numel": numel,
             "original_size_bytes": orig_size,
             "source": source_file,
         }
 
         np_tensor = tensor.numpy()
+        t0 = time.perf_counter()
         container = encode_tensor(
             np_tensor,
             chunk_size=chunk_size,
@@ -201,7 +200,10 @@ def encode_state_dict_to_disk(
             quant_bits_amplitude=quant_bits_amplitude,
             quant_bits_phase=quant_bits_phase,
             ans_precision=ans_precision,
+            use_assembly=tensor_use_assembly,
         )
+        t_enc = time.perf_counter() - t0
+        print(f"    -> encoded in {t_enc:.2f}s | actual_backend={container.get('backend','?')}", flush=True)
 
         if container["type"] == "rft_vertex_tensor_container":
             safe_name = f"{_sanitize_name(name)}.json"
@@ -214,7 +216,6 @@ def encode_state_dict_to_disk(
                 "file": f"chunks/{safe_name}",
                 "encoded_size_bytes": size_bytes,
             })
-
             codec_info = container.get("codec", {})
             if codec_info:
                 entry["codec"] = codec_info
@@ -222,13 +223,11 @@ def encode_state_dict_to_disk(
                 entry["lossy"] = True
                 lossy_tensor_count += 1
                 lossy_chunk_count += sum(
-                    1
-                    for chunk in container.get("chunks", [])
+                    1 for chunk in container.get("chunks", [])
                     if chunk.get("codec", {}).get("mode", "lossless") != "lossless"
                 )
             else:
                 entry["lossy"] = False
-
             backend_value = container.get("backend")
             if backend_value:
                 entry["backend"] = backend_value
@@ -245,6 +244,7 @@ def encode_state_dict_to_disk(
                 np_src = np_tensor.astype(np.float64)
                 err = float(np.max(np.abs(np_dec - np_src)))
                 max_sample_error = max(max_sample_error, err)
+                print(f"    -> roundtrip error: {err:.3e}", flush=True)
                 float_sampled += 1
         elif container["type"] == "rft_raw_tensor_container":
             safe_name = f"{_sanitize_name(name)}.json"
@@ -258,7 +258,7 @@ def encode_state_dict_to_disk(
                 "encoded_size_bytes": size_bytes,
             })
             manifest["metrics"]["raw_tensor_count"] += 1
-            print(f"Bypassed non-floating tensor: {name} ({entry['dtype']})")
+            print(f"    -> bypassed (non-float dtype)", flush=True)
         else:
             raise ValueError(f"Unsupported container type {container['type']} for tensor {name}")
 
@@ -266,7 +266,7 @@ def encode_state_dict_to_disk(
 
         if log_every and idx % log_every == 0:
             elapsed = time.perf_counter() - start_time
-            print(f"Processed {idx} tensors in {elapsed:.2f}s - running encoded size {encoded_total/1024**2:.2f} MB")
+            print(f"--- {idx} tensors | {elapsed:.1f}s elapsed | encoded {encoded_total/1024**2:.2f} MB ---", flush=True)
 
     metrics = manifest["metrics"]
     metrics["original_size_bytes"] = original_total
@@ -300,31 +300,34 @@ def _iter_torch_bin(file_path: Path) -> Iterator[Tuple[str, torch.Tensor]]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Encode a model checkpoint into RFT vertex JSON chunks.")
-    parser.add_argument("--model-id", required=True, help="Hugging Face model ID, directory, or checkpoint path")
-    parser.add_argument("--output-dir", default="encoded_model", help="Directory to write chunks and manifest")
-    parser.add_argument("--chunk-size", type=int, default=4096, help="Maximum chunk size for RFT encoding")
-    parser.add_argument("--sample-tensors", type=int, default=3, help="Number of tensors to sample for roundtrip error")
-    parser.add_argument("--log-every", type=int, default=25, help="Progress logging frequency (0 to disable)")
-    parser.add_argument("--hf-auto-class", default=None, help="Optional transformers auto class (e.g. AutoModelForCausalLM)")
-    parser.add_argument("--tolerance", type=float, default=1e-10, help="Tolerance used for quantized checksum fallbacks")
-    parser.add_argument("--use-assembly", action="store_true", help="Enable assembly UnitaryRFT backend when available")
-    parser.add_argument("--prune-threshold", type=float, default=None, help="Amplitude threshold for coefficient pruning")
-    parser.add_argument("--quant-bits-amplitude", type=int, default=None, help="Bit depth for amplitude quantization")
-    parser.add_argument("--quant-bits-phase", type=int, default=None, help="Bit depth for phase quantization")
-    parser.add_argument(
-        "--ans-precision",
-        type=int,
-        default=None,
-        help="Precision (in bits) for rANS entropy coding; 0 selects the default",
-    )
+    parser.add_argument("--model-id", required=True)
+    parser.add_argument("--output-dir", default="encoded_model")
+    parser.add_argument("--chunk-size", type=int, default=64)
+    parser.add_argument("--sample-tensors", type=int, default=3)
+    parser.add_argument("--log-every", type=int, default=10)
+    parser.add_argument("--hf-auto-class", default=None)
+    parser.add_argument("--tolerance", type=float, default=1e-10)
+    parser.add_argument("--use-assembly", action="store_true")
+    parser.add_argument("--prune-threshold", type=float, default=None)
+    parser.add_argument("--quant-bits-amplitude", type=int, default=None)
+    parser.add_argument("--quant-bits-phase", type=int, default=None)
+    parser.add_argument("--ans-precision", type=int, default=None)
+    parser.add_argument("--assembly-max-elements", type=int, default=ASSEMBLY_MAX_ELEMENTS,
+                        help="Max tensor elements to use assembly backend (default: 50000)")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    global ASSEMBLY_MAX_ELEMENTS
+    ASSEMBLY_MAX_ELEMENTS = args.assembly_max_elements
+
     assembly_on = enable_assembly_rft(args.use_assembly)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"Assembly available: {ASSEMBLY_AVAILABLE} | enabled: {assembly_on}")
+    print(f"Assembly threshold: tensors <= {ASSEMBLY_MAX_ELEMENTS:,} elements use native backend")
 
     files, framework = _resolve_model_sources(args.model_id, args.hf_auto_class)
 
@@ -359,13 +362,8 @@ def main() -> None:
     total_lossy_chunks = 0
 
     for file_idx, (file_path, fmt) in enumerate(files, start=1):
-        print(f"Processing source [{file_idx}/{len(files)}]: {file_path} ({fmt})")
-        if fmt == "safetensors":
-            weights_iter = _iter_safetensors(file_path)
-        else:
-            if file_path.suffix.endswith(".bin"):
-                print("Warning: loading .bin file into memory; consider safetensors for large checkpoints.")
-            weights_iter = _iter_torch_bin(file_path)
+        print(f"\nProcessing source [{file_idx}/{len(files)}]: {file_path} ({fmt})")
+        weights_iter = _iter_safetensors(file_path) if fmt == "safetensors" else _iter_torch_bin(file_path)
 
         manifest = encode_state_dict_to_disk(
             weights=weights_iter,
@@ -379,6 +377,7 @@ def main() -> None:
             quant_bits_amplitude=args.quant_bits_amplitude,
             quant_bits_phase=args.quant_bits_phase,
             ans_precision=args.ans_precision,
+            use_assembly=args.use_assembly,
         )
 
         aggregate_manifest["manifests"].append(manifest)
@@ -403,17 +402,13 @@ def main() -> None:
 
     original_mb = total_original / 1024**2 if total_original else 0.0
     encoded_mb = total_encoded / 1024**2 if total_encoded else 0.0
-    print(f"Manifest written to {manifest_path}")
-    if args.use_assembly:
-        status = "enabled" if assembly_on else "requested but unavailable"
-        print(f"Assembly backend: {status}")
-    print(f"Original size: {original_mb:.2f} MB | Encoded size: {encoded_mb:.2f} MB")
+    print(f"\nManifest written to {manifest_path}")
+    print(f"Original size : {original_mb:.2f} MB")
+    print(f"Encoded size  : {encoded_mb:.2f} MB")
     if total_lossy_tensors:
-        print(f"Lossy tensors encoded: {total_lossy_tensors} across {total_lossy_chunks} chunks")
+        print(f"Lossy tensors : {total_lossy_tensors} across {total_lossy_chunks} chunks")
     if sampled_any:
-        print(f"Max sampled reconstruction error: {global_max_error:.3e}")
-    elif args.sample_tensors:
-        print("Max sampled reconstruction error: (sampling skipped)")
+        print(f"Max roundtrip error: {global_max_error:.3e}")
 
 
 if __name__ == "__main__":
