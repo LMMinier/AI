@@ -42,6 +42,7 @@ if str(ROOT) not in sys.path:
 from algorithms.rft.compression.rft_vertex_codec import (
     decode_tensor, encode_tensor, enable_assembly_rft, ASSEMBLY_AVAILABLE
 )
+from algorithms.rft.compression.rft_binary_pack import write_rftb
 
 # Tensor size threshold: above this use Python backend (assembly is O(N^2) per chunk)
 ASSEMBLY_MAX_ELEMENTS = 50_000
@@ -126,8 +127,9 @@ def encode_state_dict_to_disk(
     quant_bits_phase: Optional[int],
     ans_precision: Optional[int],
     use_assembly: bool = False,
+    binary: bool = False,
 ) -> Dict:
-    chunks_dir = output_dir / "chunks"
+    chunks_dir = output_dir / ("chunks_bin" if binary else "chunks")
     raw_dir = output_dir / "raw"
     chunks_dir.mkdir(parents=True, exist_ok=True)
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -138,6 +140,7 @@ def encode_state_dict_to_disk(
         "chunk_size": chunk_size,
         "streamed": True,
         "source_file": source_file,
+        "binary": binary,
         "tensors": [],
         "metrics": {
             "original_size_bytes": 0,
@@ -177,7 +180,7 @@ def encode_state_dict_to_disk(
         original_total += orig_size
         numel = tensor.numel()
 
-        # FIX: hybrid backend — use assembly only for small tensors to avoid O(N^2) hang
+        # hybrid backend — use assembly only for small tensors
         tensor_use_assembly = use_assembly and ASSEMBLY_AVAILABLE and numel <= ASSEMBLY_MAX_ELEMENTS
         backend_label = "assembly" if tensor_use_assembly else "python"
         print(f"[{idx}] {name} | shape={tuple(tensor.shape)} | numel={numel:,} | backend={backend_label}", flush=True)
@@ -206,14 +209,23 @@ def encode_state_dict_to_disk(
         print(f"    -> encoded in {t_enc:.2f}s | actual_backend={container.get('backend','?')}", flush=True)
 
         if container["type"] == "rft_vertex_tensor_container":
-            safe_name = f"{_sanitize_name(name)}.json"
-            chunk_path = chunks_dir / safe_name
-            _write_json(chunk_path, container)
-            size_bytes = chunk_path.stat().st_size
+            safe_name = _sanitize_name(name)
+            if binary:
+                file_ext = ".rftb"
+                out_path = chunks_dir / (safe_name + file_ext)
+                size_bytes = write_rftb(out_path, container)
+                rel_path = f"chunks_bin/{safe_name}{file_ext}"
+            else:
+                file_ext = ".json"
+                out_path = chunks_dir / (safe_name + file_ext)
+                _write_json(out_path, container)
+                size_bytes = out_path.stat().st_size
+                rel_path = f"chunks/{safe_name}{file_ext}"
+
             encoded_total += size_bytes
             entry.update({
                 "scheme": "rft",
-                "file": f"chunks/{safe_name}",
+                "file": rel_path,
                 "encoded_size_bytes": size_bytes,
             })
             codec_info = container.get("codec", {})
@@ -299,7 +311,7 @@ def _iter_torch_bin(file_path: Path) -> Iterator[Tuple[str, torch.Tensor]]:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Encode a model checkpoint into RFT vertex JSON chunks.")
+    parser = argparse.ArgumentParser(description="Encode a model checkpoint into RFT vertex containers on disk.")
     parser.add_argument("--model-id", required=True)
     parser.add_argument("--output-dir", default="encoded_model")
     parser.add_argument("--chunk-size", type=int, default=64)
@@ -314,6 +326,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--ans-precision", type=int, default=None)
     parser.add_argument("--assembly-max-elements", type=int, default=ASSEMBLY_MAX_ELEMENTS,
                         help="Max tensor elements to use assembly backend (default: 50000)")
+    parser.add_argument("--binary", action="store_true",
+                        help="Write chunks as compact binary .rftb files instead of JSON (much smaller output)")
     return parser.parse_args()
 
 
@@ -328,6 +342,10 @@ def main() -> None:
 
     print(f"Assembly available: {ASSEMBLY_AVAILABLE} | enabled: {assembly_on}")
     print(f"Assembly threshold: tensors <= {ASSEMBLY_MAX_ELEMENTS:,} elements use native backend")
+    if args.binary:
+        print("Serialization: binary .rftb (compact binary pack)")
+    else:
+        print("Serialization: JSON (verbose — use --binary for smaller output)")
 
     files, framework = _resolve_model_sources(args.model_id, args.hf_auto_class)
 
@@ -337,6 +355,7 @@ def main() -> None:
         "model_name": args.model_id,
         "framework": framework,
         "chunk_size": args.chunk_size,
+        "binary": args.binary,
         "manifests": [],
     }
     if args.use_assembly:
@@ -378,6 +397,7 @@ def main() -> None:
             quant_bits_phase=args.quant_bits_phase,
             ans_precision=args.ans_precision,
             use_assembly=args.use_assembly,
+            binary=args.binary,
         )
 
         aggregate_manifest["manifests"].append(manifest)
@@ -405,6 +425,9 @@ def main() -> None:
     print(f"\nManifest written to {manifest_path}")
     print(f"Original size : {original_mb:.2f} MB")
     print(f"Encoded size  : {encoded_mb:.2f} MB")
+    if total_original and total_encoded:
+        ratio = total_original / total_encoded
+        print(f"Compression   : {ratio:.3f}x  ({'COMPRESSED' if ratio > 1 else 'EXPANDED'})")
     if total_lossy_tensors:
         print(f"Lossy tensors : {total_lossy_tensors} across {total_lossy_chunks} chunks")
     if sampled_any:
