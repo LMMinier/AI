@@ -77,10 +77,14 @@ def estimate_bitrate(coeffs: np.ndarray) -> float:
     return float(pos_bits + val_bits)
 
 
-def calculate_rd_point(signal, transform_func, inverse_func, step_size):
+def calculate_rd_point(signal, transform_func, inverse_func, step_size,
+                       precomputed_coeffs=None):
     """
     Calculate a single (Rate, Distortion) point for a given transform and
     quantisation step size.
+
+    If *precomputed_coeffs* is supplied the forward transform is skipped,
+    saving an expensive O(n²) / O(n³) matrix build.
 
     Returns
     -------
@@ -94,7 +98,7 @@ def calculate_rd_point(signal, transform_func, inverse_func, step_size):
                             the codec can skip its own forward pass entirely.
     """
     # 1. Forward transform  (ONE call — reused by caller)
-    coeffs = transform_func(signal)
+    coeffs = precomputed_coeffs if precomputed_coeffs is not None else transform_func(signal)
 
     # 2. Quantise
     q_coeffs = uniform_quantizer(coeffs, step_size)

@@ -169,12 +169,13 @@ def encode_tensor_hybrid(
     min_band: int = 64,
     tensor_name: str = "tensor",
     collect_residual_samples: bool = True,
+    precomputed_coeffs: Optional[np.ndarray] = None,
 ) -> HybridEncodingResult:
     if tensor.dtype.kind not in "f":
         raise ValueError("Only floating tensors supported by hybrid codec")
     flat = tensor.reshape(-1).astype(np.float64)
     n = flat.size
-    coeffs = rft_forward_real(flat)
+    coeffs = precomputed_coeffs if precomputed_coeffs is not None else rft_forward_real(flat)
     amps = np.abs(coeffs)
     phases = np.angle(coeffs)
     log_amps = np.log(np.maximum(amps, 1e-12))
@@ -258,7 +259,8 @@ def encode_tensor_hybrid(
 # Decoding (coarse + residual application)
 # ---------------------------------------------------------------------------
 
-def decode_tensor_hybrid(container: Dict, predictor: Optional[TinyResidualPredictor] = None) -> np.ndarray:
+def decode_tensor_hybrid(container: Dict, predictor: Optional[TinyResidualPredictor] = None,
+                         inverse_func=None) -> np.ndarray:
     if container.get("type") != "rft_hybrid_tensor":
         raise ValueError("Not a hybrid tensor container")
     shape = tuple(container["original_shape"])
@@ -307,7 +309,10 @@ def decode_tensor_hybrid(container: Dict, predictor: Optional[TinyResidualPredic
         complex_vals = amps * (np.cos(kept_phase) + 1j * np.sin(kept_phase))
         coeffs[kept_indices] = complex_vals
     # Inverse
-    flat_rec = rft_inverse_real(coeffs)
+    if inverse_func is not None:
+        flat_rec = np.asarray(inverse_func(coeffs)).real
+    else:
+        flat_rec = rft_inverse_real(coeffs)
     return flat_rec.reshape(shape).astype(np.float32)
 
 
@@ -344,10 +349,13 @@ class RFTHybridCodec:
         else:
             raise ValueError(f"Unknown mode '{mode}'. Choose: 'legacy', 'h3_cascade', 'fh5_entropy', 'h6_dictionary'")
 
-    def encode(self, tensor: np.ndarray) -> Dict:
+    def encode(self, tensor: np.ndarray, precomputed_coeffs=None) -> Dict:
         """Encode tensor using selected hybrid mode"""
         if self.mode == 'legacy':
-            return encode_tensor_hybrid(tensor, **self.encode_kwargs).container
+            return encode_tensor_hybrid(
+                tensor, precomputed_coeffs=precomputed_coeffs,
+                **self.encode_kwargs,
+            ).container
         else:
             # Use cascade hybrid encode
             cascade_result = self.cascade.encode(tensor)
@@ -377,11 +385,12 @@ class RFTHybridCodec:
             }
             return container
 
-    def decode(self, container: Dict, predictor: Optional[TinyResidualPredictor] = None) -> np.ndarray:
+    def decode(self, container: Dict, predictor: Optional[TinyResidualPredictor] = None,
+               inverse_func=None) -> np.ndarray:
         """Decode tensor using original encoding mode"""
         if container.get("type") == "rft_hybrid_tensor":
             # Legacy format
-            return decode_tensor_hybrid(container, predictor)
+            return decode_tensor_hybrid(container, predictor, inverse_func=inverse_func)
         elif container.get("type") == "rft_cascade_tensor":
             # Cascade format
             mode = container.get("mode", "h3_cascade")

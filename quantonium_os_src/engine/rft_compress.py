@@ -248,8 +248,16 @@ def compress(
     def rft_inv(X: np.ndarray) -> np.ndarray:
         return scheduler.inverse(X.astype(np.complex128), variant=variant_str, backend=backend).real
 
-    bpp_rft, mse_rft = calculate_rd_point(
-        flat, rft_fwd, rft_inv, step_size=rd_step_size
+    # Compute the forward transform ONCE via the (cached) scheduler and reuse
+    # for both the R-D probe and the encoder — avoids a redundant O(n³) basis
+    # construction inside encode_tensor_hybrid's rft_forward_square path.
+    coeffs_full = scheduler.forward(
+        flat.astype(np.complex128), variant=variant_str, backend=backend
+    )
+
+    bpp_rft, mse_rft, _, _ = calculate_rd_point(
+        flat, rft_fwd, rft_inv, step_size=rd_step_size,
+        precomputed_coeffs=coeffs_full.real,
     )
 
     abs_max   = float(np.max(np.abs(flat))) + 1e-9
@@ -261,7 +269,9 @@ def compress(
     if use_rft:
         prune_threshold = rd_step_size * abs_max
         codec     = _make_codec(variant_str, n, prune_threshold=prune_threshold)
-        container = codec.encode(flat)
+        container = codec.encode(flat, precomputed_coeffs=coeffs_full)
+        # Store the scheduler variant so decompress() can use the matching inverse
+        container['variant'] = variant_str
 
         if mse_rft > mse_budget * 0.5:
             container = _apply_hybrid_residual(container, flat, rft_inv)
@@ -345,9 +355,21 @@ def decompress(
         else:
             container      = json.loads(zlib.decompress(payload).decode("utf-8"))
             mode           = container.get("mode", "legacy")
+            variant_str    = container.get("variant")
             RFTHybridCodec = _import_hybrid_codec()
             codec          = RFTHybridCodec(mode=mode)
-            flat           = codec.decode(container).ravel().astype(np.float64)
+
+            # If the container was encoded with a scheduler variant, use the
+            # matching scheduler inverse so the decode is consistent.
+            inv_func = None
+            if variant_str:
+                _sched   = _get_scheduler()
+                _n       = container.get("total_coeff", int(np.prod(out_shape)))
+                _backend = _sched.select_backend(_n, require_accuracy=True)
+                def inv_func(X, _s=_sched, _v=variant_str, _b=_backend):
+                    return _s.inverse(X.astype(np.complex128), variant=_v, backend=_b).real
+
+            flat = codec.decode(container, inverse_func=inv_func).ravel().astype(np.float64)
             return flat[:int(np.prod(out_shape))].reshape(out_shape).astype(out_dtype)
 
     elif path_byte == _PATH_INT8:
