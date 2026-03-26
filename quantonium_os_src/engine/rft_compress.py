@@ -11,11 +11,11 @@ Single public API that sequences all compression decisions:
 
   DECISION 1  unified_transform_scheduler.py
               Which compute backend executes the transform?
-              → Python (always) | C/ASM (N≤8) | C++ Native (AVX2, if built)
+              -> Python (always) | C/ASM (N<=8) | C++ Native (AVX2, if built)
 
   DECISION 2  algorithms/rft/routing.py
               Which codec variant fits this signal?
-              → CASCADE(8) | ENTROPY_GUIDED(11) | DICTIONARY(12) | ...
+              -> CASCADE(8) | ENTROPY_GUIDED(11) | DICTIONARY(12) | ...
 
   R-D CHECK   algorithms/rft/compression/entropy.py
               Is RFT actually worth it vs INT8+zlib for this tensor?
@@ -24,8 +24,8 @@ Single public API that sequences all compression decisions:
   CODEC       algorithms/rft/compression/rft_vertex_codec.py
               algorithms/rft/hybrids/rft_hybrid_codec.py
 
-  SERIALISE   algorithms/rft/compression/rft_binary_pack.py  → .rftb bytes
-  ENTROPY     algorithms/rft/compression/ans.py              → ANS final pass
+  SERIALISE   algorithms/rft/compression/rft_binary_pack.py  -> .rftb bytes
+  ENTROPY     algorithms/rft/compression/ans.py              -> ANS final pass
 
 Usage::
 
@@ -44,6 +44,7 @@ RFT would produce a higher BPP or when the reconstruction error would exceed
 from __future__ import annotations
 
 import io
+import json
 import struct
 import zlib
 from typing import Optional, Tuple
@@ -51,8 +52,7 @@ from typing import Optional, Tuple
 import numpy as np
 
 # ---------------------------------------------------------------------------
-# Lazy imports — each sub-module is only loaded when first used so that
-# importing rft_compress never raises if optional deps are absent.
+# Lazy imports
 # ---------------------------------------------------------------------------
 
 def _import_scheduler():
@@ -97,7 +97,7 @@ def _import_ans():
 
 
 # ---------------------------------------------------------------------------
-# Singleton scheduler — backend probing happens once at first compress() call
+# Singleton scheduler
 # ---------------------------------------------------------------------------
 
 _SCHEDULER = None
@@ -113,8 +113,7 @@ def _get_scheduler():
 
 
 # ---------------------------------------------------------------------------
-# Wire-format header for the compress() output blob
-# so decompress() can distinguish RFT path from INT8+zlib path.
+# Wire-format header
 #
 #   4 bytes  magic  b'RFTC'
 #   1 byte   path   0x00 = RFT+ANS   0x01 = INT8+zlib
@@ -124,7 +123,7 @@ def _get_scheduler():
 #   <rest>   payload
 # ---------------------------------------------------------------------------
 
-_MAGIC   = b'RFTC'
+_MAGIC     = b'RFTC'
 _PATH_RFT  = 0x00
 _PATH_INT8 = 0x01
 
@@ -144,7 +143,7 @@ def _decode_header(data: bytes):
     buf = io.BytesIO(data)
     magic = buf.read(4)
     if magic != _MAGIC:
-        raise ValueError(f'Bad magic {magic!r} — not an rft_compress blob')
+        raise ValueError(f'Bad magic {magic!r} -- not an rft_compress blob')
     path_byte, = struct.unpack('B', buf.read(1))
     ndim,      = struct.unpack('<I', buf.read(4))
     shape      = tuple(struct.unpack('<I', buf.read(4))[0] for _ in range(ndim))
@@ -154,34 +153,10 @@ def _decode_header(data: bytes):
 
 
 # ---------------------------------------------------------------------------
-# Variant ID → codec factory
-# routing.py returns IDs 0-12; map to concrete codec objects.
+# TransformType -> scheduler variant key mapping
+# classify_signal() returns enum values like "dct", "rft_golden", "fft" etc.
+# scheduler.forward() uses registry keys like "h3_cascade", "op_rft_golden"
 # ---------------------------------------------------------------------------
-
-def _make_codec(variant_str: str, n: int):
-    """Return an encode-capable codec for the given variant string and size."""
-    _MODE_MAP = {
-        "op_rft_golden":    "legacy",
-        "fh5_entropy":      "fh5_entropy",
-        "h6_dictionary":    "h6_dictionary",
-        "h3_cascade":       "h3_cascade",
-        "dct":              "legacy",
-        "op_rft_fibonacci": "legacy",
-        "op_rft_harmonic":  "legacy",
-        "op_rft_geometric": "legacy",
-        "op_rft_beating":   "legacy",
-        "op_rft_phyllotaxis":"legacy",
-        "adaptive_phi":     "legacy",
-    }
-    mode = _MODE_MAP.get(variant_str, "legacy")
-    RFTHybridCodec = _import_hybrid_codec()
-    return RFTHybridCodec(mode=mode)
-
-
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
-
 
 _TRANSFORM_TO_VARIANT = {
     "dct":              "dct",
@@ -194,6 +169,37 @@ _TRANSFORM_TO_VARIANT = {
     "rft_phyllotaxis":  "op_rft_phyllotaxis",
     "arft":             "adaptive_phi",
 }
+
+
+# ---------------------------------------------------------------------------
+# Codec factory
+# RFTHybridCodec(mode=str) -- mode must be one of:
+#   'legacy', 'h3_cascade', 'fh5_entropy', 'h6_dictionary'
+# ---------------------------------------------------------------------------
+
+def _make_codec(variant_str: str, n: int):
+    """Return an encode-capable codec for the given variant string and size."""
+    _MODE_MAP = {
+        "op_rft_golden":     "legacy",
+        "fh5_entropy":       "fh5_entropy",
+        "h6_dictionary":     "h6_dictionary",
+        "h3_cascade":        "h3_cascade",
+        "dct":               "legacy",
+        "op_rft_fibonacci":  "legacy",
+        "op_rft_harmonic":   "legacy",
+        "op_rft_geometric":  "legacy",
+        "op_rft_beating":    "legacy",
+        "op_rft_phyllotaxis":"legacy",
+        "adaptive_phi":      "legacy",
+    }
+    mode = _MODE_MAP.get(variant_str, "legacy")
+    RFTHybridCodec = _import_hybrid_codec()
+    return RFTHybridCodec(mode=mode)
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
 
 def compress(
     tensor: np.ndarray,
@@ -208,35 +214,32 @@ def compress(
     Parameters
     ----------
     tensor      : Any shape/dtype NumPy array.
-    quality     : 'speed' | 'balanced' | 'quality'  — passed to routing.py.
+    quality     : 'speed' | 'balanced' | 'quality'  -- passed to routing.py.
     mse_budget  : Maximum acceptable mean-squared reconstruction error.
-                  If RFT path exceeds this, the hybrid residual correction
-                  is applied before serialisation.
     use_ans     : Apply rANS entropy coding to the .rftb payload (default True).
     rd_step_size: Quantisation step size used by the R-D probe in entropy.py.
 
     Returns
     -------
-    bytes  — RFTC-magic blob; pass to decompress() to recover the tensor.
+    bytes  -- RFTC-magic blob; pass to decompress() to recover the tensor.
     """
     original_shape = tensor.shape
     original_dtype = tensor.dtype
     flat           = tensor.ravel().astype(np.float64)
     n              = len(flat)
 
-    # ── DECISION 1: backend ────────────────────────────────────────────────
+    # DECISION 1: backend
     scheduler = _get_scheduler()
     backend   = scheduler.select_backend(n, require_accuracy=True)
 
-    # ── DECISION 2: codec variant ──────────────────────────────────────────
+    # DECISION 2: codec variant
     classify_signal, TransformType = _import_routing()
     sig_type, _ = classify_signal(flat)
-    variant  = sig_type.value
+    variant      = sig_type.value
+    variant_str  = _TRANSFORM_TO_VARIANT.get(variant, 'h3_cascade')
 
-    # ── R-D check: is RFT worth it vs INT8+zlib? ──────────────────────────
+    # R-D check: is RFT worth it vs INT8+zlib?
     calculate_rd_point, estimate_bitrate, _ = _import_entropy()
-
-    variant_str = _TRANSFORM_TO_VARIANT.get(variant, 'h3_cascade')
 
     def rft_fwd(x: np.ndarray) -> np.ndarray:
         return scheduler.forward(x.astype(np.complex128), variant=variant_str, backend=backend).real
@@ -248,40 +251,45 @@ def compress(
         flat, rft_fwd, rft_inv, step_size=rd_step_size
     )
 
-    # INT8 cost: clip-quantise and estimate entropy of resulting symbols
     abs_max   = float(np.max(np.abs(flat))) + 1e-9
     int8_syms = np.clip((flat / abs_max) * 127, -127, 127).astype(np.int8)
     bpp_int8  = estimate_bitrate(int8_syms.astype(np.float64)) / n
 
-    # ── Route ──────────────────────────────────────────────────────────────
     use_rft = (bpp_rft < bpp_int8) and (mse_rft <= mse_budget)
 
     if use_rft:
         codec     = _make_codec(variant_str, n)
         container = codec.encode(flat)
 
-        # If error is within the upper half of the budget, apply hybrid
-        # residual correction to close the gap.
         if mse_rft > mse_budget * 0.5:
             container = _apply_hybrid_residual(container, flat, rft_inv)
 
-        pack_container, _ = _import_pack()
-        raw = pack_container(container)
+        ctype = container.get("type", "")
 
-        if use_ans:
-            try:
-                ANSCoder = _import_ans()
-                payload  = ANSCoder().encode(raw)
-            except Exception:
-                payload  = raw   # ANS unavailable; store unencoded
+        if ctype == "rft_vertex_tensor_container":
+            # Binary vertex format: pack_container + optional ANS
+            pack_container, _ = _import_pack()
+            raw = pack_container(container)
+            if use_ans:
+                try:
+                    ANSCoder = _import_ans()
+                    payload  = ANSCoder().encode(raw)
+                except Exception:
+                    payload  = raw
+            else:
+                payload = raw
         else:
-            payload = raw
+            # Hybrid format (rft_hybrid_tensor / rft_cascade_tensor):
+            # serialise as JSON + zlib -- pack_container does NOT handle this
+            payload = zlib.compress(
+                json.dumps(container, separators=(",", ":")).encode("utf-8"),
+                level=6
+            )
 
         header = _encode_header(_PATH_RFT, original_shape, 0.0)
         return header + payload
 
     else:
-        # INT8 + zlib fallback
         compressed = zlib.compress(int8_syms.tobytes(), level=9)
         header     = _encode_header(_PATH_INT8, original_shape, abs_max)
         return header + compressed
@@ -303,48 +311,53 @@ def decompress(
 
     Returns
     -------
-    np.ndarray  — Reconstructed tensor.
+    np.ndarray  -- Reconstructed tensor.
     """
     path_byte, stored_shape, abs_max, payload = _decode_header(blob)
     out_shape = shape if shape is not None else stored_shape
     out_dtype = dtype if dtype is not None else np.float64
 
     if path_byte == _PATH_RFT:
-        # Try ANS decode first; if it fails assume raw .rftb bytes
-        try:
-            ANSCoder = _import_ans()
-            raw      = ANSCoder().decode(payload)
-        except Exception:
-            raw      = payload
-
-        _, unpack_container = _import_pack()
-        container = unpack_container(raw)
-
-        # Reconstruct via inverse RFT using stored codec metadata
-        scheduler   = _get_scheduler()
-        # Variant is encoded in container metadata if present, else default
-        variant_str = str(container.get('variant', '8'))
-        backend     = scheduler.select_backend(
-            int(container.get('total_length', 1)), require_accuracy=True
-        )
-
-        reconstructed_chunks = []
-        for chunk in container['chunks']:
-            vertices = chunk.get('vertices', [])
-            if vertices:
-                rft_size = chunk['rft_size']
-                X = np.zeros(rft_size, dtype=np.complex128)
-                for v in vertices:
-                    X[v['idx']] = v['A'] * np.exp(1j * v['phi'])
-                seg = scheduler.inverse(X, variant=variant_str, backend=backend)
-                reconstructed_chunks.append(seg.real)
-        flat = np.concatenate(reconstructed_chunks) if reconstructed_chunks else np.zeros(1)
-        return flat[:int(np.prod(out_shape))].reshape(out_shape).astype(out_dtype)
+        # Detect format by magic: b'RFTB' = binary vertex, else JSON+zlib hybrid
+        if payload[:4] == b'RFTB':
+            # Binary vertex format -- try ANS decode first
+            try:
+                ANSCoder = _import_ans()
+                raw      = ANSCoder().decode(payload)
+            except Exception:
+                raw      = payload
+            _, unpack_container = _import_pack()
+            container   = unpack_container(raw)
+            scheduler   = _get_scheduler()
+            variant_str = str(container.get('variant', 'h3_cascade'))
+            backend     = scheduler.select_backend(
+                int(container.get('total_length', 1)), require_accuracy=True
+            )
+            reconstructed_chunks = []
+            for chunk in container['chunks']:
+                vertices = chunk.get('vertices', [])
+                if vertices:
+                    rft_size = chunk['rft_size']
+                    X = np.zeros(rft_size, dtype=np.complex128)
+                    for v in vertices:
+                        X[v['idx']] = v['A'] * np.exp(1j * v['phi'])
+                    seg = scheduler.inverse(X, variant=variant_str, backend=backend)
+                    reconstructed_chunks.append(seg.real)
+            flat = np.concatenate(reconstructed_chunks) if reconstructed_chunks else np.zeros(1)
+            return flat[:int(np.prod(out_shape))].reshape(out_shape).astype(out_dtype)
+        else:
+            # JSON+zlib hybrid format
+            container      = json.loads(zlib.decompress(payload).decode("utf-8"))
+            mode           = container.get("mode", "legacy")
+            RFTHybridCodec = _import_hybrid_codec()
+            codec          = RFTHybridCodec(mode=mode)
+            flat           = codec.decode(container).ravel().astype(np.float64)
+            return flat[:int(np.prod(out_shape))].reshape(out_shape).astype(out_dtype)
 
     elif path_byte == _PATH_INT8:
-        raw_bytes  = zlib.decompress(payload)
-        int8_arr   = np.frombuffer(raw_bytes, dtype=np.int8).copy()
-        flat_f64   = int8_arr.astype(np.float64) / 127.0 * abs_max
+        raw_bytes = zlib.decompress(payload)
+        int8_arr  = np.frombuffer(raw_bytes, dtype=np.int8).copy()
+        flat_f64  = int8_arr.astype(np.float64) / 127.0 * abs_max
         return flat_f64[:int(np.prod(out_shape))].reshape(out_shape).astype(out_dtype)
 
     else:
@@ -359,9 +372,8 @@ def _apply_hybrid_residual(container: dict, original: np.ndarray, rft_inv) -> di
     """
     Compute residual between original signal and coarse RFT reconstruction,
     then store it as a correction field inside the container dict.
-    This is picked up by the decoder to improve MSE without a full hybrid MLP.
+    Only applies to vertex-format containers that have 'chunks'.
     """
-    # Quick coarse reconstruction from existing vertices
     coarse_chunks = []
     for chunk in container.get('chunks', []):
         vertices = chunk.get('vertices', [])
@@ -376,7 +388,6 @@ def _apply_hybrid_residual(container: dict, original: np.ndarray, rft_inv) -> di
     if coarse_chunks:
         coarse   = np.concatenate(coarse_chunks)[:len(original)]
         residual = (original - coarse).astype(np.float32)
-        # Store as compact float16 residual inside container metadata
         container['residual_f16'] = residual.astype(np.float16).tobytes().hex()
 
     return container
@@ -389,7 +400,7 @@ def _apply_hybrid_residual(container: dict, original: np.ndarray, rft_inv) -> di
 if __name__ == '__main__':
     import time
 
-    print('rft_compress — smoke test')
+    print('rft_compress -- smoke test')
     print('=' * 50)
 
     rng = np.random.default_rng(42)
@@ -411,7 +422,7 @@ if __name__ == '__main__':
         mse        = float(np.mean((tensor.ravel().astype(np.float64)
                                     - recon.ravel().astype(np.float64)) ** 2))
 
-        print(f'  {desc:15}  {orig_bytes:6d}B → {comp_bytes:6d}B  '
+        print(f'  {desc:15}  {orig_bytes:6d}B -> {comp_bytes:6d}B  '
               f'ratio={ratio:.2f}x  MSE={mse:.2e}  '
               f'enc={1000*(t1-t0):.1f}ms  dec={1000*(t2-t1):.1f}ms')
 
