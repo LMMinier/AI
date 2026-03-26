@@ -173,11 +173,14 @@ _TRANSFORM_TO_VARIANT = {
 
 # ---------------------------------------------------------------------------
 # Codec factory
-# RFTHybridCodec(mode=str) -- mode must be one of:
-#   'legacy', 'h3_cascade', 'fh5_entropy', 'h6_dictionary'
+# RFTHybridCodec(mode=str, prune_threshold=float)
+#   mode: 'legacy', 'h3_cascade', 'fh5_entropy', 'h6_dictionary'
+#   prune_threshold: fraction of max amplitude below which coefficients
+#                    are dropped. 0.01 = keep top 99% of energy.
+#                    Legacy mode uses this to achieve sparsity.
 # ---------------------------------------------------------------------------
 
-def _make_codec(variant_str: str, n: int):
+def _make_codec(variant_str: str, n: int, prune_threshold: float = 0.01):
     """Return an encode-capable codec for the given variant string and size."""
     _MODE_MAP = {
         "op_rft_golden":     "legacy",
@@ -194,6 +197,10 @@ def _make_codec(variant_str: str, n: int):
     }
     mode = _MODE_MAP.get(variant_str, "legacy")
     RFTHybridCodec = _import_hybrid_codec()
+    # Only legacy mode supports prune_threshold as a kwarg;
+    # cascade modes handle sparsity internally.
+    if mode == "legacy":
+        return RFTHybridCodec(mode=mode, prune_threshold=prune_threshold)
     return RFTHybridCodec(mode=mode)
 
 
@@ -258,7 +265,11 @@ def compress(
     use_rft = (bpp_rft < bpp_int8) and (mse_rft <= mse_budget)
 
     if use_rft:
-        codec     = _make_codec(variant_str, n)
+        # Derive prune_threshold from rd_step_size so the codec sparsity
+        # matches what the R-D probe assumed. A step_size of 0.01 relative
+        # to the signal max yields a threshold of 1% of peak amplitude.
+        prune_threshold = rd_step_size * abs_max
+        codec     = _make_codec(variant_str, n, prune_threshold=prune_threshold)
         container = codec.encode(flat)
 
         if mse_rft > mse_budget * 0.5:
