@@ -105,7 +105,7 @@ class UnifiedTransformScheduler:
             self.backends[Backend.PYTHON] = BackendStatus(
                 available=True,
                 version="1.0",
-                accuracy="production",
+                accuracy="limited",
                 max_size=65536,  # Limited by memory, not algorithm
                 performance=1.0
             )
