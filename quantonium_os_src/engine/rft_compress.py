@@ -158,15 +158,24 @@ def _decode_header(data: bytes):
 # routing.py returns IDs 0-12; map to concrete codec objects.
 # ---------------------------------------------------------------------------
 
-def _make_codec(variant_id: int, n: int):
-    """Return an encode-capable codec for the given variant ID and size."""
-    # Variants 8, 11, 12 are hybrid variants with known BPP/PSNR benchmarks
-    if variant_id in (8, 11, 12):
-        RFTHybridCodec = _import_hybrid_codec()
-        return RFTHybridCodec(n, variant=variant_id)
-    # All other variants fall back to the exact-roundtrip vertex codec
-    RFTVertexCodec = _import_vertex_codec()
-    return RFTVertexCodec(n)
+def _make_codec(variant_str: str, n: int):
+    """Return an encode-capable codec for the given variant string and size."""
+    _MODE_MAP = {
+        "op_rft_golden":    "legacy",
+        "fh5_entropy":      "fh5_entropy",
+        "h6_dictionary":    "h6_dictionary",
+        "h3_cascade":       "h3_cascade",
+        "dct":              "legacy",
+        "op_rft_fibonacci": "legacy",
+        "op_rft_harmonic":  "legacy",
+        "op_rft_geometric": "legacy",
+        "op_rft_beating":   "legacy",
+        "op_rft_phyllotaxis":"legacy",
+        "adaptive_phi":     "legacy",
+    }
+    mode = _MODE_MAP.get(variant_str, "legacy")
+    RFTHybridCodec = _import_hybrid_codec()
+    return RFTHybridCodec(mode=mode)
 
 
 # ---------------------------------------------------------------------------
@@ -248,8 +257,7 @@ def compress(
     use_rft = (bpp_rft < bpp_int8) and (mse_rft <= mse_budget)
 
     if use_rft:
-        _VARIANT_TO_ID = {"op_rft_golden": 8, "fh5_entropy": 11, "h6_dictionary": 12}
-        codec     = _make_codec(_VARIANT_TO_ID.get(variant_str, 0), n)
+        codec     = _make_codec(variant_str, n)
         container = codec.encode(flat)
 
         # If error is within the upper half of the budget, apply hybrid
