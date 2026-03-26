@@ -154,8 +154,6 @@ def _decode_header(data: bytes):
 
 # ---------------------------------------------------------------------------
 # TransformType -> scheduler variant key mapping
-# classify_signal() returns enum values like "dct", "rft_golden", "fft" etc.
-# scheduler.forward() uses registry keys like "h3_cascade", "op_rft_golden"
 # ---------------------------------------------------------------------------
 
 _TRANSFORM_TO_VARIANT = {
@@ -173,14 +171,9 @@ _TRANSFORM_TO_VARIANT = {
 
 # ---------------------------------------------------------------------------
 # Codec factory
-# RFTHybridCodec(mode=str, prune_threshold=float)
-#   mode: 'legacy', 'h3_cascade', 'fh5_entropy', 'h6_dictionary'
-#   prune_threshold: fraction of max amplitude below which coefficients
-#                    are dropped. 0.01 = keep top 99% of energy.
-#                    Legacy mode uses this to achieve sparsity.
 # ---------------------------------------------------------------------------
 
-def _make_codec(variant_str: str, n: int, prune_threshold: float = 0.01):
+def _make_codec(variant_str: str, n: int, prune_threshold: float = 0.05):
     """Return an encode-capable codec for the given variant string and size."""
     _MODE_MAP = {
         "op_rft_golden":     "legacy",
@@ -197,8 +190,6 @@ def _make_codec(variant_str: str, n: int, prune_threshold: float = 0.01):
     }
     mode = _MODE_MAP.get(variant_str, "legacy")
     RFTHybridCodec = _import_hybrid_codec()
-    # Only legacy mode supports prune_threshold as a kwarg;
-    # cascade modes handle sparsity internally.
     if mode == "legacy":
         return RFTHybridCodec(mode=mode, prune_threshold=prune_threshold)
     return RFTHybridCodec(mode=mode)
@@ -213,7 +204,7 @@ def compress(
     quality: str = 'balanced',
     mse_budget: float = 1e-4,
     use_ans: bool = True,
-    rd_step_size: float = 0.01,
+    rd_step_size: float = 0.05,
 ) -> bytes:
     """
     Compress a NumPy tensor using the unified RFT pipeline.
@@ -225,6 +216,9 @@ def compress(
     mse_budget  : Maximum acceptable mean-squared reconstruction error.
     use_ans     : Apply rANS entropy coding to the .rftb payload (default True).
     rd_step_size: Quantisation step size used by the R-D probe in entropy.py.
+                  0.05 = balanced quality/ratio (default).
+                  0.01 = higher quality, lower ratio.
+                  0.10 = higher ratio, slightly lower quality.
 
     Returns
     -------
@@ -245,7 +239,7 @@ def compress(
     variant      = sig_type.value
     variant_str  = _TRANSFORM_TO_VARIANT.get(variant, 'h3_cascade')
 
-    # R-D check: is RFT worth it vs INT8+zlib?
+    # R-D check
     calculate_rd_point, estimate_bitrate, _ = _import_entropy()
 
     def rft_fwd(x: np.ndarray) -> np.ndarray:
@@ -265,9 +259,6 @@ def compress(
     use_rft = (bpp_rft < bpp_int8) and (mse_rft <= mse_budget)
 
     if use_rft:
-        # Derive prune_threshold from rd_step_size so the codec sparsity
-        # matches what the R-D probe assumed. A step_size of 0.01 relative
-        # to the signal max yields a threshold of 1% of peak amplitude.
         prune_threshold = rd_step_size * abs_max
         codec     = _make_codec(variant_str, n, prune_threshold=prune_threshold)
         container = codec.encode(flat)
@@ -278,7 +269,6 @@ def compress(
         ctype = container.get("type", "")
 
         if ctype == "rft_vertex_tensor_container":
-            # Binary vertex format: pack_container + optional ANS
             pack_container, _ = _import_pack()
             raw = pack_container(container)
             if use_ans:
@@ -290,8 +280,6 @@ def compress(
             else:
                 payload = raw
         else:
-            # Hybrid format (rft_hybrid_tensor / rft_cascade_tensor):
-            # serialise as JSON + zlib -- pack_container does NOT handle this
             payload = zlib.compress(
                 json.dumps(container, separators=(",", ":")).encode("utf-8"),
                 level=6
@@ -329,9 +317,7 @@ def decompress(
     out_dtype = dtype if dtype is not None else np.float64
 
     if path_byte == _PATH_RFT:
-        # Detect format by magic: b'RFTB' = binary vertex, else JSON+zlib hybrid
         if payload[:4] == b'RFTB':
-            # Binary vertex format -- try ANS decode first
             try:
                 ANSCoder = _import_ans()
                 raw      = ANSCoder().decode(payload)
@@ -357,7 +343,6 @@ def decompress(
             flat = np.concatenate(reconstructed_chunks) if reconstructed_chunks else np.zeros(1)
             return flat[:int(np.prod(out_shape))].reshape(out_shape).astype(out_dtype)
         else:
-            # JSON+zlib hybrid format
             container      = json.loads(zlib.decompress(payload).decode("utf-8"))
             mode           = container.get("mode", "legacy")
             RFTHybridCodec = _import_hybrid_codec()
@@ -380,11 +365,6 @@ def decompress(
 # ---------------------------------------------------------------------------
 
 def _apply_hybrid_residual(container: dict, original: np.ndarray, rft_inv) -> dict:
-    """
-    Compute residual between original signal and coarse RFT reconstruction,
-    then store it as a correction field inside the container dict.
-    Only applies to vertex-format containers that have 'chunks'.
-    """
     coarse_chunks = []
     for chunk in container.get('chunks', []):
         vertices = chunk.get('vertices', [])
