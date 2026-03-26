@@ -173,6 +173,19 @@ def _make_codec(variant_id: int, n: int):
 # Public API
 # ---------------------------------------------------------------------------
 
+
+_TRANSFORM_TO_VARIANT = {
+    "dct":              "dct",
+    "fft":              "h3_cascade",
+    "rft_golden":       "op_rft_golden",
+    "rft_fibonacci":    "op_rft_fibonacci",
+    "rft_harmonic":     "op_rft_harmonic",
+    "rft_geometric":    "op_rft_geometric",
+    "rft_beating":      "op_rft_beating",
+    "rft_phyllotaxis":  "op_rft_phyllotaxis",
+    "arft":             "adaptive_phi",
+}
+
 def compress(
     tensor: np.ndarray,
     quality: str = 'balanced',
@@ -214,13 +227,13 @@ def compress(
     # ── R-D check: is RFT worth it vs INT8+zlib? ──────────────────────────
     calculate_rd_point, estimate_bitrate, _ = _import_entropy()
 
-    variant_str = str(variant)  # scheduler uses string keys e.g. '8'
+    variant_str = _TRANSFORM_TO_VARIANT.get(variant, 'h3_cascade')
 
     def rft_fwd(x: np.ndarray) -> np.ndarray:
-        return scheduler.forward(x, variant=variant_str, backend=backend)
+        return scheduler.forward(x.astype(np.complex128), variant=variant_str, backend=backend).real
 
     def rft_inv(X: np.ndarray) -> np.ndarray:
-        return scheduler.inverse(X, variant=variant_str, backend=backend)
+        return scheduler.inverse(X.astype(np.complex128), variant=variant_str, backend=backend).real
 
     bpp_rft, mse_rft = calculate_rd_point(
         flat, rft_fwd, rft_inv, step_size=rd_step_size
@@ -235,7 +248,8 @@ def compress(
     use_rft = (bpp_rft < bpp_int8) and (mse_rft <= mse_budget)
 
     if use_rft:
-        codec     = _make_codec(variant, n)
+        _VARIANT_TO_ID = {"op_rft_golden": 8, "fh5_entropy": 11, "h6_dictionary": 12}
+        codec     = _make_codec(_VARIANT_TO_ID.get(variant_str, 0), n)
         container = codec.encode(flat)
 
         # If error is within the upper half of the budget, apply hybrid
