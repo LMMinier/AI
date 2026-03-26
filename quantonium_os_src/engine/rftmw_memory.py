@@ -72,7 +72,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PROJECT_ROOT))
 
 from algorithms.rft.core.resonant_fourier_transform import PHI, rft_basis_matrix
-from algorithms.rft.routing import detect_signal_type, select_best_variant
+from algorithms.rft.routing.signal_classifier import detect_signal_type, select_best_variant
 
 PHI = (1 + np.sqrt(5)) / 2
 
