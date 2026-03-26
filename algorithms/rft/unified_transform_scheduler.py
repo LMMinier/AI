@@ -153,8 +153,8 @@ class UnifiedTransformScheduler:
         """Initialize C++ native module (optional)"""
         try:
             _native_path = os.path.join(PROJECT_ROOT, 'src', 'rftmw_native', 'build')
-        if os.path.isdir(_native_path) and importlib.util.find_spec('rftmw_native') is None:
-            sys.path.insert(0, _native_path)
+            if os.path.isdir(_native_path) and importlib.util.find_spec('rftmw_native') is None:
+                sys.path.insert(0, _native_path)
             import rftmw_native
             
             self.backends[Backend.CPP_NATIVE] = BackendStatus(
