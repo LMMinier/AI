@@ -63,8 +63,8 @@ def _import_scheduler():
 
 
 def _import_routing():
-    from algorithms.rft.routing import detect_signal_type, select_best_variant
-    return detect_signal_type, select_best_variant
+    from algorithms.rft.routing import classify_signal, TransformType
+    return classify_signal, TransformType
 
 
 def _import_entropy():
@@ -207,9 +207,9 @@ def compress(
     backend   = scheduler.select_backend(n, require_accuracy=True)
 
     # ── DECISION 2: codec variant ──────────────────────────────────────────
-    detect_signal_type, select_best_variant = _import_routing()
-    sig_type = detect_signal_type(flat)
-    variant  = select_best_variant(sig_type, quality_target=quality)
+    classify_signal, TransformType = _import_routing()
+    sig_type, _ = classify_signal(flat)
+    variant  = sig_type.value
 
     # ── R-D check: is RFT worth it vs INT8+zlib? ──────────────────────────
     calculate_rd_point, estimate_bitrate, _ = _import_entropy()
