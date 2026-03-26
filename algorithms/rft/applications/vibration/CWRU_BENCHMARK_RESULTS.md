@@ -213,19 +213,7 @@ Download the `.mat` files from https://engineering.case.edu/bearingdatacenter an
 
 ---
 
-## Reply Template — For Kenji and Similar Inquiries
 
-> Kenji, good timing — I just pushed the CWRU Bearing Fault Benchmark to the repo. It uses the SKF6205 published parameters (BPFO 3.5848×, BPFI 5.4152×) across four independent tests covering fault severity, shaft speed drift, cross-load detection, and false alarm rate.
->
-> The results show RFT outperforming FFT by up to **+1.8 dB** ([Test 1](#test-1--fault-detection-snr-at-1797-rpm)), with **0% false alarms** vs STFT's 33.3% ([Test 4](#test-4--false-alarm-rate-normal-bearing-no-fault)). The real shocker: **STFT completely fails on outer race faults** (0 dB SNR) due to windowing artifacts — and STFT is what most edge-AI vibration sensors currently run.
->
-> The mathematical reason is the 46% reduction in φ-basis mutual coherence: the irrational grid separates shaft harmonics from bearing fault frequencies (which are non-integer shaft multiples) without aliasing.
->
-> You can reproduce everything locally in under a minute:
-> ```bash
-> python algorithms/rft/applications/vibration/cwru_benchmark.py
-> ```
-> If you're running STFT on Saint-AI edge devices, we should talk about a port.
 
 ---
 
