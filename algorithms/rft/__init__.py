@@ -22,31 +22,39 @@ but is NOT "the RFT."
 See algorithms/rft/core/resonant_fourier_transform.py for the canonical implementation.
 """
 
+import os as _os
+import sys as _sys
+
+# FIX: re-apply DLL directory injection at this level too.
+# Required when this sub-package is imported directly without going
+# through algorithms/__init__.py first.
+if _sys.platform == 'win32':
+    for _dll_dir in [
+        _os.path.join(_os.environ.get('SystemRoot', r'C:\Windows'), 'System32'),
+        _os.path.dirname(_sys.executable),
+    ]:
+        if hasattr(_os, 'add_dll_directory') and _os.path.isdir(_dll_dir):
+            try:
+                _os.add_dll_directory(_dll_dir)
+            except OSError:
+                pass
+
 import numpy as np
 
 from algorithms.rft.core.resonant_fourier_transform import (
-    # Constants
     PHI,
     PHI_INV,
-    
-    # Core functions
     rft_frequency,
     rft_phase,
     rft_basis_function,
     rft_basis_matrix,
-    
-    # Transform functions
     rft_forward,
     rft_inverse,
     rft,
     irft,
     rft_forward_frame,
     rft_inverse_frame,
-    
-    # Binary RFT (wave-domain computation)
     BinaryRFT,
-    
-    # Cryptographic hash (SIS-based)
     RFTSISHash,
 )
 
@@ -66,7 +74,7 @@ __all__ = [
     'PHI',
     'PHI_INV',
     'rft_frequency',
-    'rft_phase', 
+    'rft_phase',
     'rft_basis_function',
     'rft_basis_matrix',
     'rft_forward',
