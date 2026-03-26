@@ -4,31 +4,32 @@ cwru_benchmark_real.py
 =======================
 RFT vs FFT vs STFT on REAL CWRU .mat bearing recordings.
 
-This is the reproducibility benchmark for external reviewers (Kenji, JL).
-It runs the identical SNR methodology from cwru_benchmark.py but on actual
-recorded vibration data from the CWRU test rig.
-
 Requirements
 ------------
 1. Download CWRU .mat files:
    https://engineering.case.edu/bearingdatacenter/download-data-file
 
-2. Place them in a folder (e.g. data/cwru/) with standard CWRU filenames:
-   normal_1797.mat
-   0.007_OR_6205_1797.mat
-   0.007_IR_1797.mat
-   0.007_B_1797.mat
-   ... etc.
+2. Place them in the same folder as this script using standard CWRU numeric
+   filenames (e.g. 97.mat, 130.mat). Do NOT rename the files.
 
-3. Run:
-   python algorithms/rft/applications/vibration/cwru_benchmark_real.py data/cwru/
+   Fault files     : 105, 106, 118, 119, 130-133, 169-170, 185-186,
+                     197-200, 209-210, 222-223, 234-235
+   Normal baseline : 97, 98, 99, 100  <- required for FAR test
 
-Author: Luis M. Minier
-Patent: USPTO 19/169,399
-Date:   March 2026
+3. Run from repo root (bash):
+   python algorithms/rft/applications/vibration/cwru_benchmark_real.py \\
+     algorithms/rft/applications/vibration/
 
-For synthetic benchmark (no download required):
+   Windows PowerShell:
+   python algorithms/rft/applications/vibration/cwru_benchmark_real.py `
+     algorithms/rft/applications/vibration/
+
+For the synthetic benchmark (no download needed):
    python algorithms/rft/applications/vibration/cwru_benchmark.py
+
+Author : Luis M. Minier
+Patent : USPTO 19/169,399
+Date   : March 2026
 """
 
 import sys
@@ -36,7 +37,7 @@ import numpy as np
 from scipy.signal import stft as scipy_stft
 from pathlib import Path
 
-# ── Constants ─────────────────────────────────────────────────────────────────
+# ── Constants ────────────────────────────────────────────────────────────────────
 PHI       = (1 + np.sqrt(5)) / 2
 FS        = 12000.0
 BPFO_MULT = 3.5848
@@ -112,7 +113,7 @@ def rft_snr(sig, target_hz, win_hz=3.0, n_pts=40):
     return 20 * np.log10((peak + 1e-12) / (noise_c + 1e-12))
 
 
-# ── Main benchmark ────────────────────────────────────────────────────────────
+# ── Main benchmark ───────────────────────────────────────────────────────────────────
 def run_real_benchmark(data_dir: str):
     from cwru_real_loader import load_cwru_dataset
 
@@ -125,7 +126,7 @@ def run_real_benchmark(data_dir: str):
     dataset = load_cwru_dataset(data_dir, duration_s=2.0, verbose=True)
     print()
 
-    # ── Fault detection SNR ────────────────────────────────────────────────
+    # ── Fault detection SNR ────────────────────────────────────────────────────
     print('=' * 70)
     print('FAULT DETECTION SNR — Real Recordings')
     print('=' * 70)
@@ -153,10 +154,10 @@ def run_real_benchmark(data_dir: str):
         results.append(dict(label=label, fault=fault_type, diam=diam,
                             fft=fs, stft=ss, rft=rs, delta=rs-fs, n=n))
 
-    # ── False alarm rate on normal bearing ────────────────────────────────
+    # ── False alarm rate on normal bearing ─────────────────────────────────
     print()
     print('=' * 70)
-    print('FALSE ALARM RATE — Normal bearing recordings')
+    print('FALSE ALARM RATE — Normal bearing recordings (files 97–100)')
     print('=' * 70)
     threshold_db = 20.0
     counts = {'fft': 0, 'stft': 0, 'rft': 0}
@@ -169,22 +170,26 @@ def run_real_benchmark(data_dir: str):
                 if stft_snr(sig, f_t) > threshold_db: counts['stft'] += 1
                 if rft_snr(sig,  f_t) > threshold_db: counts['rft']  += 1
                 total += 1
-        print(f"Threshold: {threshold_db} dB | "
-              f"{len(dataset['normal'])} normal files x 3 fault freqs = {total} checks")
-        print(f"\n{'Method':6} | {'False Alarms':>14} | {'FAR %':>8}")
+        print(f"Threshold : {threshold_db} dB")
+        print(f"Files     : {len(dataset['normal'])} normal recordings "
+              f"x 3 fault frequencies = {total} checks")
+        print()
+        print(f"{'Method':6} | {'False Alarms':>14} | {'FAR':>8}")
         print('-' * 36)
         for m in ['fft', 'stft', 'rft']:
             far = counts[m] / max(total, 1) * 100
-            print(f"  {m.upper():5} | {counts[m]:14d} | {far:7.1f}%")
+            print(f"  {m.upper():5} | {counts[m]:>14d} | {far:7.1f}%")
     else:
-        print('  [normal bearing files not found - skipping FAR test]')
-        print('  Add normal_<rpm>.mat files to the data directory.')
+        print('  [normal bearing files not found]')
+        print('  Download 97.mat 98.mat 99.mat 100.mat from:')
+        print('  https://engineering.case.edu/bearingdatacenter/download-data-file')
+        print('  Place them in the same folder as the fault .mat files and re-run.')
 
     print()
     print('=' * 70)
     print('REAL DATA BENCHMARK COMPLETE')
     if results:
-        rft_wins = sum(1 for r in results if r['delta'] > 0)
+        rft_wins  = sum(1 for r in results if r['delta'] > 0)
         mean_delta = np.mean([r['delta'] for r in results])
         print(f'RFT vs FFT: {rft_wins}/{len(results)} conditions won | '
               f'mean delta = {mean_delta:+.2f} dB')
@@ -196,18 +201,23 @@ if __name__ == '__main__':
         print()
         print('CWRU Real Data Benchmark')
         print('========================')
-        print('Usage:')
-        print('  python cwru_benchmark_real.py <path_to_cwru_mat_folder>')
+        print('Usage (bash):')
+        print('  python algorithms/rft/applications/vibration/cwru_benchmark_real.py \\')
+        print('    algorithms/rft/applications/vibration/')
         print()
-        print('Step 1: Download .mat files from:')
+        print('Usage (PowerShell):')
+        print('  python algorithms/rft/applications/vibration/cwru_benchmark_real.py `')
+        print('    algorithms/rft/applications/vibration/')
+        print()
+        print('Required files in that folder:')
+        print('  Fault    : 105 106 118 119 130-133 169-170 185-186')
+        print('             197-200 209-210 222-223 234-235  (.mat)')
+        print('  Normal   : 97 98 99 100  (.mat)  <- for FAR test')
+        print()
+        print('Download from:')
         print('  https://engineering.case.edu/bearingdatacenter/download-data-file')
         print()
-        print('Step 2: Place in a folder, e.g. data/cwru/')
-        print()
-        print('Step 3: Run:')
-        print('  python algorithms/rft/applications/vibration/cwru_benchmark_real.py data/cwru/')
-        print()
-        print('For the synthetic benchmark (no download needed):')
+        print('For synthetic benchmark (no download needed):')
         print('  python algorithms/rft/applications/vibration/cwru_benchmark.py')
         print()
         sys.exit(0)
