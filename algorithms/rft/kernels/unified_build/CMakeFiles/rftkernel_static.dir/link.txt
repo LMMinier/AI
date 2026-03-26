@@ -1,2 +1,0 @@
-C:\mingw64\bin\ar.exe qc rftkernel.lib CMakeFiles/rftkernel_static.dir/kernel/rft_kernel.c.obj CMakeFiles/rftkernel_static.dir/kernel/rft_kernel_ui.c.obj CMakeFiles/rftkernel_static.dir/kernel/rft_kernel_asm.asm.obj
-C:\mingw64\bin\ranlib.exe rftkernel.lib

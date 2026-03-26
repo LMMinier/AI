@@ -291,6 +291,56 @@ Implementation: [algorithms/rft/](algorithms/rft/) | Variant reference: [algorit
 
 ---
 
+## Compression Pipeline
+
+The unified compression pipeline (`quantonium_os_src/engine/rft_compress.py`) sequences four decisions into a single `compress()` / `decompress()` API:
+
+1. **Backend selection** — chooses Python, C/ASM, or C++ native (AVX2) based on signal length
+2. **Signal routing** — classifies the signal and picks the best RFT variant (golden, fibonacci, harmonic, etc.)
+3. **Rate-distortion check** — compares RFT BPP vs INT8+zlib; falls back automatically when RFT isn't worth it
+4. **Codec + entropy coding** — hybrid quantization + optional rANS final pass
+
+```python
+import numpy as np
+from quantonium_os_src.engine.rft_compress import compress, decompress
+
+tensor = np.random.randn(512, 512).astype(np.float32)
+blob = compress(tensor, quality="balanced", mse_budget=1e-4)
+recovered = decompress(blob, shape=tensor.shape, dtype=tensor.dtype)
+```
+
+### Verification Test
+
+A fully reproducible roundtrip test lives at [`tests/test_compression_pipeline.py`](tests/test_compression_pipeline.py). It generates deterministic fixtures (seed=42), compresses every signal class, decompresses, and asserts:
+
+- **Ratio >= 1.0x** (compressed is smaller than original)
+- **Relative error < 15%** (reconstruction fidelity)
+- **512x512 stress test completes in < 60 s**
+
+All fixtures are created in-memory or in a temp directory — nothing is written to the repo.
+
+```bash
+# Via pytest (recommended)
+pytest tests/test_compression_pipeline.py -v
+
+# Standalone with timing table
+python tests/test_compression_pipeline.py
+```
+
+### Expected Output
+
+| Signal | Shape | Ratio | Rel Error | Enc Time |
+|--------|-------|-------|-----------|----------|
+| sine_1d | (1024,) | 7.91x | 0.0099 | ~850 ms* |
+| ramp_1d | (1024,) | 5.90x | 0.0214 | ~20 ms |
+| noise_1d | (1024,) | 4.10x | 0.0164 | ~30 ms |
+| random_2d | (256, 256) | 4.74x | 0.0227 | ~50 ms |
+| random_2d_lg | (512, 512) | 4.74x | 0.0227 | ~200 ms |
+
+*\*First call includes one-time basis cache warm-up (~700-1100 ms). Subsequent calls with the same N reuse the cached basis.*
+
+---
+
 ## Quick Start
 
 ```bash
@@ -319,6 +369,7 @@ print(f"Roundtrip error: {np.linalg.norm(x - x_rec) / np.linalg.norm(x):.2e}")
 pytest tests/proofs/ -v                              # All theorem tests (101 passing)
 python theorem_e_proof_test.py                       # Theorem E standalone validation
 pytest tests/proofs/test_theorem_e_rip_proof.py -v  # Theorem E RIP proof tests
+pytest tests/test_compression_pipeline.py -v         # Compression pipeline roundtrip
 python benchmarks/kv_cache_boundary_error.py         # KV-cache boundary benchmark
 ```
 
