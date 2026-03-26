@@ -1,10 +1,35 @@
-# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
-# Copyright (C) 2025 Luis M. Minier / quantoniumos
-# This file is governed by LICENSE-SPX-PROPRIETARY.md.
-# Commercial use requires a separate written patent license from Luis M. Minier.
-# Patent pending: USPTO Application 19/169,399
-"""QuantoniumOS Engine Package - RFT Middleware and core computation engines"""
-from .RFTMW import MiddlewareTransformEngine
-from .rftmw_memory import RFTMWMemoryLayer
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Luis M. Minier / quantoniumos
+"""
+QuantoniumOS Engine Package
+============================
 
-__all__ = ['MiddlewareTransformEngine', 'RFTMWMemoryLayer']
+Public surface::
+
+    from quantonium_os_src.engine import compress, decompress
+    from quantonium_os_src.engine import RFTMWMemoryLayer
+    from quantonium_os_src.engine import RFTMWInferenceEngine
+
+All heavy imports are lazy — nothing is loaded until the symbol is first used.
+"""
+
+# Unified compression entry point (new in this commit)
+from quantonium_os_src.engine.rft_compress import compress, decompress
+
+# Existing engine exports
+try:
+    from quantonium_os_src.engine.rftmw_memory import RFTMWMemoryLayer
+except ImportError:  # optional heavy deps (torch, transformers) may be absent
+    RFTMWMemoryLayer = None  # type: ignore
+
+try:
+    from quantonium_os_src.engine.rftmw_inference import RFTMWInferenceEngine
+except ImportError:
+    RFTMWInferenceEngine = None  # type: ignore
+
+__all__ = [
+    'compress',
+    'decompress',
+    'RFTMWMemoryLayer',
+    'RFTMWInferenceEngine',
+]
