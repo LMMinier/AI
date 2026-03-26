@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import math
 import base64
+import os
+import sys
 import warnings
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
@@ -21,8 +23,16 @@ from .ans import RANS_PRECISION_DEFAULT, ans_decode, ans_encode
 from algorithms.rft.core.resonant_fourier_transform import rft_forward_square as rft_forward, rft_inverse_square as rft_inverse
 
 try:  # pragma: no cover - optional native backend
+    # FIX: on Windows, ensure System32 is on the DLL search path so that
+    # rftmw_native.cp312-win_amd64.pyd can resolve MSVCP140/VCRUNTIME140.
+    if sys.platform == 'win32':
+        _system32 = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32')
+        if hasattr(os, 'add_dll_directory') and os.path.isdir(_system32):
+            try:
+                os.add_dll_directory(_system32)
+            except OSError:
+                pass
     import rftmw_native as _rftmw_native
-    # Wrap RFTMWEngine so it matches the UnitaryRFT interface the codec expects
     class UnitaryRFT:
         def __init__(self, size: int, seed: int = 0):
             self._engine = _rftmw_native.RFTMWEngine(size) if hasattr(_rftmw_native, 'RFTMWEngine') else None
@@ -41,7 +51,6 @@ except Exception:  # pragma: no cover
     UnitaryRFT = None  # type: ignore
 
 ASSEMBLY_AVAILABLE = UnitaryRFT is not None
-# Auto-enable native backend when the module loaded successfully
 ASSEMBLY_ENABLED = ASSEMBLY_AVAILABLE
 
 
@@ -434,9 +443,8 @@ def encode_tensor(
     quant_bits_amplitude: Optional[int] = None,
     quant_bits_phase: Optional[int] = None,
     ans_precision: Optional[int] = None,
-    use_assembly: Optional[bool] = None,  # FIX: accept and handle use_assembly kwarg
+    use_assembly: Optional[bool] = None,
 ) -> Dict[str, Any]:
-    # FIX: honour per-call use_assembly override without mutating global state
     if use_assembly is not None:
         _prev = ASSEMBLY_ENABLED
         enable_assembly_rft(use_assembly)
@@ -538,7 +546,6 @@ def encode_tensor(
             'data': base64.b64encode(raw_bytes).decode('ascii'),
         }
     finally:
-        # FIX: restore previous assembly state after per-call override
         if use_assembly is not None:
             enable_assembly_rft(_prev)
 
@@ -657,12 +664,10 @@ def decode_state_dict(encoded: Dict[str, Any]) -> Dict[str, np.ndarray]:
 
 class RFTVertexCodec:
     def __init__(self, use_assembly: bool = True, **kwargs):
-        # FIX: activate native backend automatically on construction
         enable_assembly_rft(use_assembly)
         self.encode_kwargs = kwargs
 
     def encode(self, tensor: np.ndarray, **kwargs) -> Dict[str, Any]:
-        # FIX: merge per-call kwargs so codec.encode(data, use_assembly=True) works
         merged = {**self.encode_kwargs, **kwargs}
         return encode_tensor(tensor, **merged)
 
