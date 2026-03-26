@@ -375,83 +375,272 @@ python benchmarks/kv_cache_boundary_error.py         # KV-cache boundary benchma
 
 ---
 
-## Additional Components
+## Formal Theorem Proofs (479 tests)
 
-Beyond the core RFT, this repository includes exploratory/supporting work:
+The RFT's mathematical properties are verified by **479 automated proof tests** in [`tests/proofs/`](tests/proofs/). Every theorem is tested numerically at multiple $N$ values with explicit tolerances.
 
-| Area | Location | Status |
-|------|----------|--------|
-| **Hybrid codecs** | [algorithms/rft/hybrids/](algorithms/rft/hybrids/) | DCT–RFT cascade compression (research) |
-| **Crypto primitives** | [algorithms/rft/crypto/](algorithms/rft/crypto/) | RFT-SIS hash — **research only, NOT for production** |
-| **Hardware RTL** | [hardware/](hardware/) | RFTPU accelerator concept (TL-Verilog, **no silicon, no deployed bitstream**) |
-| **C++/SIMD engine** | [src/rftmw\_native/](src/rftmw_native/) | Optional 3–10x speedup for large $N$ |
+### Core Theorems
+
+| Theorem | What It Proves | Test File | Key Assertion |
+|---------|----------------|-----------|---------------|
+| **Theorem 1** | $\Phi$ is full rank for all $N$ | [`test_formal_proofs.py`](tests/proofs/test_formal_proofs.py) | Vandermonde + irrational nodes $\Rightarrow$ non-singular |
+| **Theorem 2** | $U = \Phi(\Phi^\dagger\Phi)^{-1/2}$ is unitary | [`test_formal_proofs.py`](tests/proofs/test_formal_proofs.py) | $\|U^\dagger U - I\| < 10^{-14}$ |
+| **Theorem 3** | Fast RFT surrogate is unitary | [`test_fast_rft_d3_unitarity.py`](tests/proofs/test_fast_rft_d3_unitarity.py) | $O(N \log N)$ factored form preserves unitarity |
+| **Theorem 4** | Twisted convolution theorem | [`test_rft_transform_theorems.py`](tests/proofs/test_rft_transform_theorems.py) | $\widetilde{\Phi}(x \star_\Phi h) = (\widetilde{\Phi}x) \odot (\widetilde{\Phi}h)$ |
+| **Theorem 6** | RFT $\neq$ DFT/LCT variant | [`test_rft_transform_theorems.py`](tests/proofs/test_rft_transform_theorems.py) | $\phi$ irrational $\Rightarrow$ frequencies never rational |
+| **Theorem 8** | $K_{0.99}(U) = O(\log N)$ spectral concentration | [`test_theorem8_formal_proof.py`](tests/proofs/test_theorem8_formal_proof.py) | Weyl + Hurwitz + Steinhaus-Sos |
+| **Theorem 9** | Polar factor uniqueness | [`test_theorems_10_12.py`](tests/proofs/test_theorems_10_12.py) | Lowdin orthogonalization is the nearest unitary |
+| **Theorem 13** | $O(N \log N)$ complexity | [`test_fibonacci_fast_rft.py`](tests/proofs/test_fibonacci_fast_rft.py) | Factorized $\phi$-phase FFT algorithm |
+| **Theorem 15** | Exact $\phi$-grid sparsity + DFT dense leakage | [`test_theorem_15_exact_sparsity.py`](tests/proofs/test_theorem_15_exact_sparsity.py) | Every $\phi$-tone has all $N$ DFT bins nonzero |
+| **Theorem E** | $\delta_8 = 0.1603 < 0.2929$ (RIP) | [`test_theorem_e_rip_proof.py`](tests/proofs/test_theorem_e_rip_proof.py) | Empirical RIP at $N=128$, $K=8$, 2000 trials |
+
+### Additional Proof Tests
+
+| Test | What It Verifies |
+|------|------------------|
+| [`test_maassen_uffink_uncertainty.py`](tests/proofs/test_maassen_uffink_uncertainty.py) | Golden uncertainty principle bounds (21 tests) |
+| [`test_sharp_coherence_bounds.py`](tests/proofs/test_sharp_coherence_bounds.py) | Mutual coherence bounds for all variants (34 tests) |
+| [`test_diophantine_rft_extension.py`](tests/proofs/test_diophantine_rft_extension.py) | Diophantine properties of $\phi$-grid (37 tests) |
+| [`test_golden_uncertainty_principle.py`](tests/proofs/test_golden_uncertainty_principle.py) | Entropic uncertainty relations (20 tests) |
+| [`test_sparse_convolution_speedup.py`](tests/proofs/test_sparse_convolution_speedup.py) | Sparse twisted convolution performance |
+| [`test_cross_language_theorems.py`](tests/proofs/test_cross_language_theorems.py) | Python/C++ numerical agreement (11 tests) |
+
+### Reproduce
+
+```bash
+# All 479 proof tests
+pytest tests/proofs/ -v
+
+# Individual theorem
+pytest tests/proofs/test_theorem_e_rip_proof.py -v      # Theorem E (RIP)
+pytest tests/proofs/test_formal_proofs.py -v             # Theorems 1, 2, 9, 10 (38 tests)
+pytest tests/proofs/test_theorem8_formal_proof.py -v     # Theorem 8 (concentration)
+pytest tests/proofs/test_theorem_15_exact_sparsity.py -v # Theorem 15 (sparsity)
+
+# Standalone Theorem E validation with full output table
+python theorem_e_proof_test.py
+```
 
 ---
 
-## Full Systems Stack — Verified Component Analysis
+## RFT-SIS Cryptographic Hash (57 tests)
 
-> This section is generated from direct source inspection of the compiled C++ engine and ASM kernel layer. Every claim below is traceable to a specific file and line range.
+**Location:** [`algorithms/rft/crypto/`](algorithms/rft/crypto/)
+**Tests:** [`tests/crypto/`](tests/crypto/) (57 tests)
 
-### 1. Custom Jacobi Hermitian Eigendecomposition Engine
+A hybrid lattice-based hash construction that combines the $\phi$-structured RFT basis with a Short Integer Solution (SIS) lattice problem. **Research prototype only — not audited for production use.**
 
-**Source:** [`src/rftmw_native/rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) — `jacobi_eigen_hermitian()`, `compute_gram_inv_sqrt()`
+### What It Implements
 
-Complete Jacobi sweep algorithm for Hermitian matrices written from scratch in C++. Convergence at `1e-15` off-diagonal threshold. Computes $G^{-1/2} = V D^{-1/2} V^\dagger$ for the Gram normalization step — the engine that makes the canonical basis exact-unitary without any external numerical dependency.
+| Component | File | Description |
+|-----------|------|-------------|
+| **RFT-SIS Hash** | [`rft_sis_hash.py`](algorithms/rft/crypto/rft_sis_hash.py) | $A = A_\phi + R \pmod{q}$ where $A_\phi$ is $\phi$-structured and $R$ is pseudo-random. SHA3 expansion $\to$ RFT transform $\to$ SIS quantization $\to$ lattice point $\to$ SHA3 compression. |
+| **48-Round Feistel Cipher** | [`enhanced_cipher.py`](algorithms/rft/crypto/enhanced_cipher.py) | 128-bit blocks, 256-bit keys, AES S-box, MixColumns diffusion, ARX operations, golden-ratio-parameterized key schedule, AEAD mode. |
+| **Crypto Primitives** | [`primitives/quantum_prng.py`](algorithms/rft/crypto/primitives/quantum_prng.py) | HMAC-SHA256, RFT-enhanced HMAC, key derivation. |
+| **Theorem Integration** | [`theorem_verification.py`](algorithms/rft/crypto/theorem_verification.py) | Links Theorems 10-12 (polar uniqueness, no exact diagonalization, variational minimality) to crypto constructions. |
 
-**Tests:** [`tests/proofs/test_formal_proofs.py`](tests/proofs/test_formal_proofs.py) — `TestTheorem2CanonicalUnitary`, `TestTheorem10PolarUniqueness`
+### Security Caveats
 
-### 2. Bluestein (Chirp-Z) FFT — Arbitrary-N, Pure C++
+- Uses NumPy RNG (not a CSPRNG) for reproducible experiments
+- Avalanche results are empirical only — no formal cryptanalysis
+- The term "quantum" refers to mathematical inspiration, **not proven post-quantum security**
+- For production, use standard reviewed primitives (AES-GCM, SHA-3, etc.)
 
-**Source:** [`src/rftmw_native/rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) — `fft_bluestein_inplace()`
+### Reproduce
 
-Complete Bluestein algorithm for arbitrary signal length $N$ in $O(N \log N)$. Handles even/odd $N$, prime $N$, and all non-power-of-2 lengths.
+```bash
+# All 57 crypto tests
+pytest tests/crypto/ -v
 
-### 3. Mixed-Radix Router With Production Guardrails
+# Individual components
+pytest tests/crypto/test_rft_sis_hash.py -v           # SIS hash correctness
+pytest tests/crypto/test_rft_sis_hash_avalanche.py -v  # Avalanche analysis
+pytest tests/crypto/test_feistel_roundtrip.py -v       # Cipher encrypt/decrypt roundtrip
+pytest tests/crypto/test_avalanche.py -v               # Bit-flip sensitivity
+```
 
-**Source:** [`src/rftmw_native/rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) — `fft_mixed_radix()`
+---
 
-Smart dispatcher: power-of-2 → radix-2 Cooley-Tukey; non-power-of-2 → Bluestein. Explicitly rejects $O(N^2)$ DFT fallback. Hard `RFTMW_CANONICAL_MAX_N = 256` cap on the $O(N^3)$ canonical path.
+## Quantum-Inspired Classical Algorithms
 
-### 4. Thirteen Distinct Computational Variants as First-Class Enum
+**Location:** [`algorithms/rft/quantum_inspired/`](algorithms/rft/quantum_inspired/)
 
-**Source:** [`src/rftmw_native/rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) — `RFTKernelEngine::Variant`
+Classical matrix implementations of quantum-mechanical constructions. **No qubits, no quantum hardware, no exponential speedup.** These are standard linear algebra operations on complex vectors that happen to mirror quantum gate definitions.
 
-13 distinct variants each mapped to a separate ASM/C kernel path.
+| Component | File | What It Actually Does |
+|-----------|------|----------------------|
+| **Quantum Gates** | [`quantum_gates.py`](algorithms/rft/quantum_inspired/quantum_gates.py) | Textbook unitary matrices (Hadamard, Pauli-X/Y/Z, CNOT, Toffoli) as NumPy arrays. Validates $U^\dagger U = I$ at construction. RFT-enhanced gates substitute the $\phi$-basis for the DFT basis in the QFT circuit. |
+| **Grover Search** | [`quantum_search.py`](algorithms/rft/quantum_inspired/quantum_search.py) | Classical simulation of Grover's algorithm on GeometricContainers. Full state-vector simulation — exponential classical cost, no quantum advantage. |
+| **Quantum Kernel** | [`quantum_kernel_implementation.py`](algorithms/rft/quantum_inspired/quantum_kernel_implementation.py) | State-vector simulator with RFT assembly integration. Manages $2^k$ complex amplitudes for $k$ qubits. Graceful fallback when native backend unavailable. |
+| **Topological Kernel** | [`topological_quantum_kernel.py`](algorithms/rft/quantum_inspired/topological_quantum_kernel.py) | Surface code topology simulation with RFT-enhanced stabilizers. |
 
-**Tests:** [`tests/proofs/test_diophantine_rft_extension.py`](tests/proofs/test_diophantine_rft_extension.py)
+### Why These Exist
 
-### 5. 48-Round Feistel Block Cipher With AEAD
+The RFT basis $U = \Phi(\Phi^\dagger\Phi)^{-1/2}$ is a unitary matrix — the same mathematical object as a quantum gate. These modules explore using $\phi$-grid unitaries as drop-in replacements for DFT-based gates in quantum circuit simulations. The potential application is QFT circuits operating on $\phi$-periodic data, where the RFT basis provides better spectral concentration (Theorem 8).
 
-**Source:** [`src/rftmw_native/rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) — `FeistelCipher`
+### Reproduce
 
-16-byte blocks, 32-byte keys, 48 rounds, AVX2 + AES-NI acceleration, full AEAD. **Research only — not for production.**
+```bash
+pytest tests/proofs/test_hamiltonian_vqe_mapping.py -v   # VQE Hamiltonian mapping
+pytest tests/proofs/test_entanglement_protocols.py -v     # Entanglement protocol tests
+pytest tests/proofs/test_schrodinger_wavepacket_tdse.py -v # Schrodinger wavepacket TDSE
+```
 
-### 6. Quantum-Inspired Symbolic Compressor
+---
 
-**Source:** [`src/rftmw_native/rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) — `QuantumSymbolicCompressor`
+## RFT Variant System (27 variants)
 
-Classical compression engine for quantum state amplitude vectors. Operates on standard NumPy arrays representing amplitude data; tested at array sizes up to $N=2^{16}$ (65,536 elements). **Not a quantum circuit simulator. No qubits, no quantum gates.**
+**Location:** [`algorithms/rft/variants/`](algorithms/rft/variants/)
 
-### 7. Hardware Theorem Verification Layer
+The canonical RFT generalizes to a family of $\phi$-derived frequency grids, each targeting different signal classes. All variants are registered in [`registry.py`](algorithms/rft/variants/registry.py) and dispatched by the [`UnifiedTransformScheduler`](algorithms/rft/unified_transform_scheduler.py).
 
-**Source:** [`src/rftmw_native/rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) — `HWTheoremVerificationBundle`
+### Variant Categories
 
-C++ structs designed for future FPGA/ASIC integration via memory-mapped registers or DMA transfer. **No hardware prototype exists — these structs are software-only at present.**
+| Category | Variants | Basis Construction |
+|----------|----------|--------------------|
+| **Operator-based** | Golden, Fibonacci, Harmonic, Geometric, Beating, Phyllotaxis | Eigenbasis of Toeplitz resonance operator $K$ with variant-specific autocorrelation |
+| **Patent-aligned** | Polar, Spiral, Loxodrome, Mobius, Sphere, Phase-Coherent, Entropy-Modulated | Geometric/conformal mappings of the $\phi$-grid |
+| **Symbolic** | Entropic, Golden-Ratio Unitary | Information-theoretic and algebraic constructions |
+| **Adaptive (ARFT)** | Signal-adaptive | Data-driven kernel selection via [`h3_arft_cascade.py`](algorithms/rft/hybrids/h3_arft_cascade.py) |
 
-**Software equivalents:** [`tests/proofs/test_theorems_10_12.py`](tests/proofs/test_theorems_10_12.py)
+All variants satisfy unitarity (Theorem 2) and are numerically verified by [`test_sharp_coherence_bounds.py`](tests/proofs/test_sharp_coherence_bounds.py) (34 tests across all variants).
 
-### 8. Thread-Safe Canonical Basis Cache
+### Reproduce
 
-**Source:** [`src/rftmw_native/rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) — `get_canonical_basis_shared()`
+```bash
+pytest tests/proofs/test_sharp_coherence_bounds.py -v     # Coherence bounds, all variants
+pytest tests/proofs/test_diophantine_rft_extension.py -v  # Diophantine properties
+python benchmarks/variant_benchmark_harness.py            # Performance comparison
+```
 
-`std::weak_ptr` lifecycle management + `std::mutex` concurrent access. Per-$N$ lazy computation and shared reuse across all `RFTMWEngine` instances.
+---
+
+## Hybrid Compression Codecs
+
+**Location:** [`algorithms/rft/hybrids/`](algorithms/rft/hybrids/)
+
+Three cascade codec architectures that combine RFT with classical transforms:
+
+| Codec | File | Strategy | Typical BPP |
+|-------|------|----------|-------------|
+| **H3 Hierarchical Cascade** | [`cascade_hybrids.py`](algorithms/rft/hybrids/cascade_hybrids.py) | Multi-scale RFT decomposition with band partitioning | ~0.67 |
+| **FH5 Entropy-Guided** | [`cascade_hybrids.py`](algorithms/rft/hybrids/cascade_hybrids.py) | Adaptive routing based on per-band entropy estimation | ~0.41 (edges) |
+| **H6 Dictionary Learning** | [`cascade_hybrids.py`](algorithms/rft/hybrids/cascade_hybrids.py) | Learned RFT dictionaries with sparse coding | ~49.9 dB PSNR |
+| **Legacy (Vertex Codec)** | [`rft_hybrid_codec.py`](algorithms/rft/hybrids/rft_hybrid_codec.py) | Band-partitioned log-amplitude + phase quantization | Depends on signal |
+| **RFT-Wavelet Medical** | [`rft_wavelet_medical.py`](algorithms/rft/hybrids/rft_wavelet_medical.py) | Wavelet + RFT hybrid for biosignal data | Research |
+
+### Reproduce
+
+```bash
+pytest tests/test_compression_pipeline.py -v           # Full pipeline roundtrip
+pytest tests/codec_tests/ -v                           # Codec unit tests
+python benchmarks/codec_pipeline_benchmark.py          # Codec benchmarks
+python benchmarks/test_all_hybrids.py                  # All hybrid codec comparison
+```
+
+---
+
+## C++ / SIMD Native Engine
+
+**Location:** [`src/rftmw_native/`](src/rftmw_native/)
+**Compiled binary:** `rftmw_native.cp312-win_amd64.pyd`
+
+Optional high-performance backend providing 3-10x speedup for large $N$. Written from scratch in C++ with no external numerical dependencies.
+
+| Component | Source | Description |
+|-----------|--------|-------------|
+| **Jacobi Eigendecomposition** | [`rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) | Custom Hermitian eigensolver ($10^{-15}$ convergence). Computes $G^{-1/2}$ for Gram normalization. |
+| **Bluestein FFT** | [`rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) | Arbitrary-$N$ chirp-Z FFT in $O(N \log N)$. Handles prime $N$. |
+| **Mixed-Radix Router** | [`rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) | Power-of-2 $\to$ Cooley-Tukey; else $\to$ Bluestein. Rejects $O(N^2)$ fallback. |
+| **13 Variant Kernels** | [`rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) | Each variant maps to a separate ASM/C kernel path. |
+| **48-Round Feistel (C++)** | [`rftmw_asm_kernels.hpp`](src/rftmw_native/rftmw_asm_kernels.hpp) | AVX2 + AES-NI accelerated block cipher. |
+| **Thread-Safe Basis Cache** | [`rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) | `std::weak_ptr` + `std::mutex` per-$N$ lazy cache shared across all engine instances. |
+
+### Reproduce
+
+```bash
+pytest tests/proofs/test_cross_language_theorems.py -v  # Python/C++ numerical agreement
+pytest tests/native/ -v                                 # Native backend tests
+python benchmarks/rftmw_error_sweep.py                  # Error sweep across N
+python benchmarks/rftmw_memory_scaling.py               # Memory scaling benchmark
+```
+
+---
+
+## Hardware RTL (RFTPU)
+
+**Location:** [`hardware/`](hardware/)
+**Status:** Simulation-only concept. **No silicon, no deployed FPGA bitstream.**
+
+TL-Verilog / SystemVerilog design for an RFT Processing Unit (RFTPU) targeting FPGA implementation. Includes testbenches, synthesis TCL scripts, and constraint files for Lattice MachXO2 (StepFPGA) and WebFPGA targets.
+
+| Component | File |
+|-----------|------|
+| Architecture | [`rftpu_architecture.tlv`](hardware/rftpu_architecture.tlv) |
+| FPGA top-level | [`fpga_top.sv`](hardware/fpga_top.sv) |
+| Middleware engine | [`rft_middleware_engine.sv`](hardware/rft_middleware_engine.sv) |
+| Testbenches | [`tb/`](hardware/tb/), [`fpga_top_tb.v`](hardware/fpga_top_tb.v) |
+
+### Reproduce
+
+```bash
+python hardware/run_full_verification.py       # Full RTL verification suite
+python hardware/run_capabilities_test.py       # Capability enumeration
+```
+
+---
+
+## Benchmarks
+
+**Location:** [`benchmarks/`](benchmarks/)
+
+| Benchmark | File | What It Measures |
+|-----------|------|------------------|
+| **KV-Cache Boundary** | [`kv_cache_boundary_error.py`](benchmarks/kv_cache_boundary_error.py) | RFT vs RoPE cross-window leakage (47-80% reduction) |
+| **Codec Pipeline** | [`codec_pipeline_benchmark.py`](benchmarks/codec_pipeline_benchmark.py) | End-to-end compression ratio/speed |
+| **R-D Curves** | [`codec_rd_curve_real.py`](benchmarks/codec_rd_curve_real.py) | Rate-distortion operating points |
+| **Variant Harness** | [`variant_benchmark_harness.py`](benchmarks/variant_benchmark_harness.py) | All 27 variants head-to-head |
+| **RFT vs DCT/FFT** | [`chirp_benchmark_rft_vs_dct_fft.py`](benchmarks/chirp_benchmark_rft_vs_dct_fft.py) | Signal-class comparison |
+| **Medical (Wavelet)** | [`rft_medical_benchmark_v2.py`](benchmarks/rft_medical_benchmark_v2.py) | Biosignal compression quality |
+| **Real-World Data** | [`rft_realworld_benchmark.py`](benchmarks/rft_realworld_benchmark.py) | Natural signals, images |
+| **Memory Scaling** | [`rftmw_memory_scaling.py`](benchmarks/rftmw_memory_scaling.py) | C++ engine memory usage vs $N$ |
+
+### Reproduce
+
+```bash
+# Run all benchmarks
+python benchmarks/run_all_benchmarks.py
+
+# Individual
+python benchmarks/kv_cache_boundary_error.py    # KV-cache (generates CSV)
+python benchmarks/chirp_benchmark_rft_vs_dct_fft.py
+python benchmarks/variant_benchmark_harness.py
+```
+
+---
+
+## Full Test Suite (2,621 tests)
+
+```bash
+# Everything
+pytest tests/ -v
+
+# By category
+pytest tests/proofs/ -v                  # 479 theorem proof tests
+pytest tests/crypto/ -v                  # 57 crypto tests
+pytest tests/codec_tests/ -v             # Codec roundtrip tests
+pytest tests/compression/ -v             # Compression subsystem
+pytest tests/native/ -v                  # C++ backend
+pytest tests/transforms/ -v              # Transform correctness
+pytest tests/test_compression_pipeline.py -v  # Pipeline verification
+```
 
 ---
 
 ## Documentation
 
 | Doc | Purpose |
-|-----|---------| 
+|-----|---------|
 | [docs/THEOREMS\_RFT\_IRONCLAD.md](docs/THEOREMS_RFT_IRONCLAD.md) | Formal proofs + full Prior Art positioning |
 | [docs/MATHEMATICAL\_CLAIMS\_INVENTORY.md](docs/MATHEMATICAL_CLAIMS_INVENTORY.md) | Complete claims inventory with status |
 | [docs/NON\_CLAIMS.md](docs/NON_CLAIMS.md) | What RFT does NOT claim |
@@ -459,7 +648,7 @@ C++ structs designed for future FPGA/ASIC integration via memory-mapped register
 | [docs/NOVEL\_ALGORITHMS.md](docs/NOVEL_ALGORITHMS.md) | Full algorithm inventory |
 | [docs/TECHNICAL\_DETAILS.md](docs/TECHNICAL_DETAILS.md) | Variants, benchmarks, API reference |
 | [docs/guides/GETTING\_STARTED.md](docs/guides/GETTING_STARTED.md) | First run, examples, learning path |
-| [STUBS\_AND\_LEGACY\_FILES.md](STUBS_AND_LEGACY_FILES.md) | Honest inventory of root-level legacy stubs |
+| [STUBS\_AND\_LEGACY\_FILES.md](STUBS_AND_LEGACY_FILES.md) | Legacy file inventory |
 
 ## Licensing
 
