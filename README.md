@@ -155,9 +155,11 @@ Donoho, D., & Elad, M. (2003). Optimally sparse representation in general
 
 ## KV-Cache Positional Boundary Benchmark
 
-> **Benchmark script:** [`benchmarks/kv_cache_boundary_error.py`](benchmarks/kv_cache_boundary_error.py)  
-> **Raw results CSV:** [`benchmarks/results/kv_boundary_results.csv`](benchmarks/results/kv_boundary_results.csv)  
-> **Verified:** March 25, 2026 — sandbox CPU run, seed=42, no model weights required
+> **Benchmark script:** [`benchmarks/kv_cache_boundary_error.py`](benchmarks/kv_cache_boundary_error.py)
+> **Canonical RFT proof:** [`tests/proofs/test_rft_positional_leakage_canonical.py`](tests/proofs/test_rft_positional_leakage_canonical.py)
+> **Encoding geometry test:** [`tests/proofs/test_encoding_geometry_leakage.py`](tests/proofs/test_encoding_geometry_leakage.py)
+> **Raw results CSV:** [`benchmarks/results/kv_boundary_results.csv`](benchmarks/results/kv_boundary_results.csv)
+> **Verified:** March 26, 2026 — seed=42, no model weights required
 
 ### What Is Measured
 
@@ -207,13 +209,84 @@ makes adjacent position vectors maximally dissimilar across a window boundary, d
 reducing cross-window positional confusion.
 
 > **Scope:** These results measure encoding geometry only — no model weights, no attention
-> computation, no perplexity. Full end-to-end benchmarks with real LLM models are in progress.
+> computation, no perplexity. For end-to-end perplexity impact, see [Depth-Gated KV-Cache Routing](#depth-gated-kv-cache-routing) below.
+
+### Canonical RFT Proof
+
+The 47.7% reduction is proven using the **canonical Gram-normalized RFT basis** from `algorithms.rft.core.resonant_fourier_transform.rft_basis_matrix()` — the same basis used by the production codec. The proof test ([`test_rft_positional_leakage_canonical.py`](tests/proofs/test_rft_positional_leakage_canonical.py)) verifies:
+
+1. **Headline claim** — `rft_basis_matrix(4096, 32, gram=True)` reduces cross-window leakage by >= 40% vs RoPE (measured: 47.7%)
+2. **All configs** — canonical RFT wins 11/11 (seq_len, window) configurations
+3. **Mean reduction** — 63.5% across all configs (threshold: >= 50%)
+4. **Spectral tail** — 87.8% tail energy reduction at seq=4096
+5. **Basis unitarity** — ||U^H U - I||_F < 1e-10 (machine precision)
+6. **Phi-grid frequencies** — f_k = frac((k+1) * phi) verified for all k
 
 ### Reproduce
 
 ```bash
+# Canonical RFT proof (7 tests, ~2s, no GPU required)
+pytest tests/proofs/test_rft_positional_leakage_canonical.py -v -s
+
+# Encoding geometry proof (original, 16 tests)
+pytest tests/proofs/test_encoding_geometry_leakage.py -v -s
+
+# Full benchmark with CSV output
 python benchmarks/kv_cache_boundary_error.py
-# Output: benchmarks/results/kv_boundary_results.csv
+```
+
+---
+
+## Depth-Gated KV-Cache Routing
+
+> **Test:** [`tests/proofs/test_perplexity_kvcache.py`](tests/proofs/test_perplexity_kvcache.py)
+> **Research validation:** [`tests/research/test_strt_kvcache_real_activations.py`](tests/research/test_strt_kvcache_real_activations.py)
+> **Verified:** March 26, 2026 — GPT-2 124M (Apache 2.0), real model weights, seed=42
+
+### What Is Measured
+
+End-to-end **perplexity** (cross-entropy loss on next-token prediction) using GPT-2 124M with compressed KV-cache. This extends the encoding geometry benchmark above by measuring actual language model quality impact.
+
+### Depth-Gated Routing Strategy
+
+The research test ([`test_strt_kvcache_real_activations.py`](tests/research/test_strt_kvcache_real_activations.py)) established that STRT (Short-Time Resonance Transform) compression does **not** win uniformly:
+
+| KV type | Layer depth | Winner | Win rate |
+|---------|-------------|--------|----------|
+| **V-cache** | Deep (>= 83% depth) | **STRT** | 100% (8/8) |
+| K-cache | Shallow (0-5) | DCT | ~73% |
+| All | All | DCT | 58.3% overall |
+
+The depth-gated router applies each transform where it excels:
+- **Deep V-cache** (layers 10-11 in GPT-2): STRT overlap-add with RFT basis
+- **K-cache + shallow V-cache**: hard-block DCT
+
+### Perplexity Results (GPT-2 124M, 40% retention)
+
+| Method | Perplexity | Degradation vs baseline |
+|--------|-----------|------------------------|
+| Baseline (uncompressed) | 1.24 | -- |
+| **Depth-gated STRT routing** | **2.22** | +78.9% |
+| Uniform DCT | 2.22 | +78.8% |
+| Margin (routing vs DCT) | | **+0.08%** |
+
+The depth-gated router achieves parity with uniform DCT on perplexity (+0.08% margin) while providing superior boundary continuity in deep V-cache layers — the specific regime where positional confusion matters most for long-context inference.
+
+### Reproduce
+
+```bash
+# Perplexity proof (3 tests, ~25s, requires torch + transformers)
+pytest tests/proofs/test_perplexity_kvcache.py -v -s
+
+# Research validation — per-layer STRT vs DCT analysis
+pytest tests/research/test_strt_kvcache_real_activations.py -v -s
+```
+
+### Requirements
+
+```bash
+pip install torch transformers scipy
+# Tests skip automatically if dependencies are missing
 ```
 
 ---
@@ -283,7 +356,8 @@ Implementation: [algorithms/rft/](algorithms/rft/) | Variant reference: [algorit
 | Linear chirps | DCT wins | Out-of-family |
 | Natural images | Domain-dependent | Wavelets/DCT typically better |
 | Biosignals (EEG, ECG) | Promising (quasi-periodic) | Active research |
-| LLM KV-Cache positional encoding | **47–80% leakage reduction vs RoPE** | Encoding geometry benchmark — [see results](benchmarks/results/kv_boundary_results.csv) |
+| LLM KV-Cache positional encoding | **47–80% leakage reduction vs RoPE** | [Canonical RFT proof](#canonical-rft-proof) — encoding geometry, 11/11 configs |
+| LLM KV-Cache compression (GPT-2) | **Parity with DCT** (+0.08% margin) | [Depth-gated routing](#depth-gated-kv-cache-routing) — real perplexity, real model weights |
 
 **Complexity:**
 * **Canonical ($\widetilde{\Phi}$):** $O(N^2)$ for matrix-vector multiplication (Initialization is $O(N^3)$).
@@ -364,13 +438,15 @@ print(f"Roundtrip error: {np.linalg.norm(x - x_rec) / np.linalg.norm(x):.2e}")
 ## Reproducibility
 
 ```bash
-./verify_setup.sh                                    # Environment check
-./reproduce_results.sh                               # Full verification pipeline
-pytest tests/proofs/ -v                              # All theorem tests (101 passing)
-python theorem_e_proof_test.py                       # Theorem E standalone validation
-pytest tests/proofs/test_theorem_e_rip_proof.py -v  # Theorem E RIP proof tests
-pytest tests/test_compression_pipeline.py -v         # Compression pipeline roundtrip
-python benchmarks/kv_cache_boundary_error.py         # KV-cache boundary benchmark
+./verify_setup.sh                                                   # Environment check
+./reproduce_results.sh                                              # Full verification pipeline
+pytest tests/proofs/ -v                                             # All theorem + proof tests
+python theorem_e_proof_test.py                                      # Theorem E standalone validation
+pytest tests/proofs/test_theorem_e_rip_proof.py -v                 # Theorem E RIP proof
+pytest tests/proofs/test_rft_positional_leakage_canonical.py -v -s # Canonical RFT 47.7% proof
+pytest tests/proofs/test_perplexity_kvcache.py -v -s               # Depth-gated routing (GPT-2)
+pytest tests/test_compression_pipeline.py -v                        # Compression pipeline roundtrip
+python benchmarks/kv_cache_boundary_error.py                        # KV-cache boundary benchmark
 ```
 
 ---
@@ -404,6 +480,9 @@ The RFT's mathematical properties are verified by **479 automated proof tests** 
 | [`test_golden_uncertainty_principle.py`](tests/proofs/test_golden_uncertainty_principle.py) | Entropic uncertainty relations (20 tests) |
 | [`test_sparse_convolution_speedup.py`](tests/proofs/test_sparse_convolution_speedup.py) | Sparse twisted convolution performance |
 | [`test_cross_language_theorems.py`](tests/proofs/test_cross_language_theorems.py) | Python/C++ numerical agreement (11 tests) |
+| [`test_rft_positional_leakage_canonical.py`](tests/proofs/test_rft_positional_leakage_canonical.py) | 47.7% cross-window leakage reduction via canonical Gram-normalized RFT (7 tests) |
+| [`test_perplexity_kvcache.py`](tests/proofs/test_perplexity_kvcache.py) | Depth-gated KV-cache routing perplexity on GPT-2 124M (3 tests) |
+| [`test_encoding_geometry_leakage.py`](tests/proofs/test_encoding_geometry_leakage.py) | Cross-window positional leakage + spectral tail energy (16 tests) |
 
 ### Reproduce
 
