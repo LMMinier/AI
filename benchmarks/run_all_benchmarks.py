@@ -59,6 +59,10 @@ from benchmarks import ensure_utf8_console
 
 ensure_utf8_console()
 
+_LOCAL_OQS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'third_party', '_oqs'))
+if os.path.isdir(_LOCAL_OQS_DIR):
+    os.environ.setdefault("OQS_INSTALL_PATH", _LOCAL_OQS_DIR)
+
 
 def check_dependencies():
     """Check and report available dependencies"""
@@ -139,7 +143,7 @@ def check_dependencies():
     try:
         import oqs
         deps['class_d']['liboqs'] = True
-    except ImportError:
+    except Exception:
         deps['class_d']['liboqs'] = None
     
     # Class E - Audio

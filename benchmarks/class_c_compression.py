@@ -28,6 +28,8 @@ import time
 import hashlib
 import zlib
 import lzma
+import math
+import numpy as np
 from pathlib import Path
 
 # Add project root
@@ -87,6 +89,13 @@ try:
     RFT_NATIVE_AVAILABLE = True
 except ImportError:
     pass
+
+try:
+    from quantonium_os_src.engine.rft_compress import compress as rftmw_compress_actual
+    from quantonium_os_src.engine.rft_compress import decompress as rftmw_decompress_actual
+    RFT_PIPELINE_AVAILABLE = True
+except Exception:
+    RFT_PIPELINE_AVAILABLE = False
 
 
 def generate_test_data():
@@ -265,25 +274,63 @@ def compress_lz4(data):
 
 def compress_rftmw(data, config=None):
     """RFTMW compression"""
-    if not RFT_NATIVE_AVAILABLE:
+    if not RFT_PIPELINE_AVAILABLE:
         return None
     
     try:
-        # Use native module
-        result = rft.compress(data)
-        
+        tensor = np.frombuffer(data, dtype=np.uint8).copy()
+        chunk_size = 1024
+        compressed_size = 0
+        reconstructed_chunks = []
+
+        start = time.perf_counter()
+        blobs = []
+        for offset in range(0, tensor.size, chunk_size):
+            chunk = tensor[offset:offset + chunk_size]
+            blobs.append((chunk.shape, rftmw_compress_actual(chunk, quality='balanced')))
+        compress_time = time.perf_counter() - start
+
+        start = time.perf_counter()
+        for chunk_shape, blob in blobs:
+            compressed_size += len(blob)
+            reconstructed_chunks.append(
+                rftmw_decompress_actual(blob, shape=chunk_shape, dtype=tensor.dtype)
+            )
+        decompress_time = time.perf_counter() - start
+
+        decompressed = np.concatenate(reconstructed_chunks)[:tensor.size]
+
+        byte_counts = np.bincount(tensor, minlength=256)
+        n = int(tensor.size)
+        entropy = 0.0
+        for count in byte_counts:
+            if count > 0:
+                p = count / n
+                entropy -= p * math.log2(p)
+
+        mse = float(np.mean((decompressed.astype(np.float64) - tensor.astype(np.float64)) ** 2))
         return {
             'original': len(data),
-            'compressed': result['compressed_size'],
-            'ratio': len(data) / result['compressed_size'],
-            'compress_ms': result.get('compress_ms', 0),
-            'decompress_ms': result.get('decompress_ms', 0),
-            'entropy_gap': result.get('entropy_gap', None),
-            'verified': result.get('verified', True)
+            'compressed': compressed_size,
+            'ratio': len(data) / compressed_size,
+            'compress_ms': compress_time * 1000,
+            'decompress_ms': decompress_time * 1000,
+            'entropy_bits': entropy,
+            'entropy_gap': 8.0 - entropy,
+            'verified': bool(np.array_equal(decompressed, tensor)),
+            'mse': mse,
+            'note': f'actual-chunked-{chunk_size}'
         }
     except Exception as e:
-        # Fallback to Python simulation
-        return simulate_rftmw_entropy(data)
+        return {
+            'original': len(data),
+            'compressed': None,
+            'ratio': None,
+            'compress_ms': None,
+            'decompress_ms': None,
+            'verified': False,
+            'error': str(e)
+        }
 
 
 def simulate_rftmw_entropy(data):
@@ -384,8 +431,8 @@ def run_class_c_benchmark():
         if LZ4_AVAILABLE:
             row += f" {lz4_r['ratio']:>8.2f} │" if lz4_r and 'ratio' in lz4_r else f" {'N/A':>8} │"
         
-        if rftmw_r and 'ratio' in rftmw_r:
-            note = '*' if rftmw_r.get('note') == 'simulated' else ''
+        if rftmw_r and 'ratio' in rftmw_r and rftmw_r['ratio'] is not None:
+            note = '*' if rftmw_r.get('note') else ''
             row += f" {rftmw_r['ratio']:>7.2f}{note}"
         else:
             row += f" {'N/A':>8}"
@@ -403,8 +450,7 @@ def run_class_c_benchmark():
         }
     
     print()
-    if not RFT_NATIVE_AVAILABLE:
-        print("  * Simulated based on entropy analysis")
+    print("  * RFTMW entries with a note are benchmark-side qualified paths")
     print()
     
     # Throughput comparison

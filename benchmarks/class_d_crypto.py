@@ -35,6 +35,10 @@ from benchmarks import ensure_utf8_console
 
 ensure_utf8_console()
 
+_LOCAL_OQS_DIR = PROJECT_ROOT / "third_party" / "_oqs"
+if _LOCAL_OQS_DIR.exists():
+    os.environ.setdefault("OQS_INSTALL_PATH", str(_LOCAL_OQS_DIR))
+
 # Import variant harness
 try:
     from benchmarks.variant_benchmark_harness import (
@@ -68,8 +72,8 @@ except ImportError:
 
 try:
     import oqs
-    OQS_AVAILABLE = True
-except ImportError:
+    OQS_AVAILABLE = hasattr(oqs, "KeyEncapsulation") and hasattr(oqs, "Signature")
+except Exception:
     pass
 
 try:
@@ -244,7 +248,16 @@ def benchmark_dilithium(iterations=100):
         return None
     
     try:
-        sig = oqs.Signature("Dilithium2")
+        sig = None
+        last_error = None
+        for mechanism in ("Dilithium2", "ML-DSA-44"):
+            try:
+                sig = oqs.Signature(mechanism)
+                break
+            except Exception as e:
+                last_error = e
+        if sig is None:
+            raise last_error or RuntimeError("No Dilithium/ML-DSA signature mechanism available")
         message = b'Test message for signing'
         
         # Key generation
@@ -279,16 +292,32 @@ def benchmark_dilithium(iterations=100):
 
 def benchmark_rft_sis_hash(iterations=1000):
     """Benchmark RFT-SIS hash (native)"""
-    if not RFT_NATIVE_AVAILABLE:
-        return simulate_rft_sis()
-    
     try:
-        result = rft.benchmark_rft_sis_hash(iterations)
+        if RFT_NATIVE_AVAILABLE and hasattr(rft, 'benchmark_rft_sis_hash'):
+            result = rft.benchmark_rft_sis_hash(iterations)
+            return {
+                'time_us': result['per_hash_us'],
+                'throughput_mbs': result.get('throughput_mbs', 0),
+                'output_size': 32,
+                'avalanche': result.get('avalanche', 0)
+            }
+
+        from algorithms.rft.crypto.rft_sis_hash import RFTSISHash
+
+        hasher = RFTSISHash()
+        data = b'x' * 1024
+        start = time.perf_counter()
+        for _ in range(iterations):
+            digest = hasher.hash(data)
+        elapsed = (time.perf_counter() - start) / iterations * 1e6
+        throughput = (len(data) / 1e6) / (elapsed / 1e6)
+        avalanche = measure_avalanche(lambda d: hasher.hash(d), iterations=25) / 100.0
         return {
-            'time_us': result['per_hash_us'],
-            'throughput_mbs': result.get('throughput_mbs', 0),
-            'output_size': 32,
-            'avalanche': result.get('avalanche', 0)
+            'time_us': elapsed,
+            'throughput_mbs': throughput,
+            'output_size': len(digest),
+            'avalanche': avalanche,
+            'note': 'python-fallback'
         }
     except Exception as e:
         return simulate_rft_sis()
@@ -475,6 +504,8 @@ def run_class_d_benchmark():
     print("━" * 75)
     print()
     
+    kyber_r = None
+    dili_r = None
     if OQS_AVAILABLE:
         kyber_r = benchmark_kyber()
         if kyber_r and 'keygen_us' in kyber_r:
@@ -538,6 +569,7 @@ def run_class_d_benchmark():
     return {
         'hashes': {'sha256': sha256_r, 'sha3': sha3_r, 'blake2': blake2_r, 'rft_sis': rft_sis_r},
         'aead': {'aes_gcm': aes_r, 'chacha20': chacha_r, 'feistel': feistel_r},
+        'pq': {'kyber512': kyber_r, 'dilithium2': dili_r},
         'avalanche': {'sha256': sha256_aval, 'sha3': sha3_aval, 'blake2': blake2_aval}
     }
 
