@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -10,7 +10,7 @@ Real Corpus Testing with Full Entropy Coding
 Tests H3, FH2, FH3, FH5 cascade methods on:
 - Calgary Corpus
 - Canterbury Corpus
-- QuantoniumOS source code
+- quantoniumos source code
 
 Compares to gzip, zstd, bzip2 with actual file sizes.
 """
@@ -489,11 +489,11 @@ def main():
     
     all_results = []
     
-    # Test QuantoniumOS source code
+    # Test quantoniumos source code
     quantonium_dir = Path("/workspaces/quantoniumos")
     if quantonium_dir.exists():
         print("\n" + "="*80)
-        print("QuantoniumOS Source Code (Python files)")
+        print("quantoniumos Source Code (Python files)")
         print("="*80)
         
         # Test core Python files
@@ -512,7 +512,7 @@ def main():
     data_dir = quantonium_dir / "data"
     if data_dir.exists():
         print("\n" + "="*80)
-        print("QuantoniumOS Data Files")
+        print("quantoniumos Data Files")
         print("="*80)
         
         for data_file in list(data_dir.glob("*.json"))[:3]:  # Sample JSON files

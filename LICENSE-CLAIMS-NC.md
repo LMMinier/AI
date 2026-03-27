@@ -143,7 +143,7 @@ Commercial practice of the claimed methods **requires a separate written patent 
 
 ### 3.3 Trademark Restrictions
 
-The names "QuantoniumOS," "RFTPU," "Φ-RFT," "RFTMW," and associated logos
+The names "quantoniumos," "RFTPU," "Φ-RFT," "RFTMW," and associated logos
 are trademarks of Luis M. Minier and are **NOT licensed** under this agreement.
 
 ### 3.4 Patent-Practicing Files — Complete Inventory
@@ -200,7 +200,7 @@ All permitted uses must include:
 
 ### 4.1 Source Code Attribution
 ```
-This software includes code from QuantoniumOS (https://github.com/LMMinier/quantoniumos)
+This software includes code from quantoniumos (https://github.com/LMMinier/quantoniumos)
 Licensed under LICENSE-CLAIMS-NC.md (Research Use Only)
 Patent Pending: USPTO 19/169,399
 Copyright (c) 2024-2026 Luis M. Minier
@@ -211,7 +211,7 @@ If you publish research using this software, cite:
 ```bibtex
 @software{quantoniumos,
   author = {Minier, Luis M.},
-  title = {QuantoniumOS: Quantum-Inspired Research Platform},
+  title = {quantoniumos: Quantum-Inspired Research Platform},
   year = {2025},
   doi = {10.5281/zenodo.17712905},
   note = {Patent Pending: USPTO 19/169,399}
@@ -254,7 +254,7 @@ For Research Sandbox Files only, you may create derivative works provided:
 
 ### 6.2 Upstream Contributions
 
-Contributions to the original QuantoniumOS repository:
+Contributions to the original quantoniumos repository:
 - Must be submitted under the Contributor License Agreement (CLA)
 - Grant Luis M. Minier rights to include in commercial versions
 - Do not grant you commercial rights to the overall work

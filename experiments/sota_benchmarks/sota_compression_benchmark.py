@@ -36,7 +36,7 @@ Fundamental bounds investigated:
 - ASCII theoretical minimum: log₂(95) ≈ 6.57 bits for printable ASCII
 - Context-dependent bounds
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: 2024
 """
 
@@ -668,7 +668,7 @@ if __name__ == '__main__':
 <document>
     <metadata>
         <title>Compression Benchmark Document</title>
-        <author>QuantoniumOS Team</author>
+        <author>quantoniumos Team</author>
         <date>2024-01-01</date>
         <version>1.0</version>
     </metadata>

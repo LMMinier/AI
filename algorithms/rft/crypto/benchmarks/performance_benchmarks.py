@@ -5,7 +5,7 @@
 Performance Benchmarking Suite
 ==============================
 
-Comprehensive performance analysis of QuantoniumOS cryptographic components.
+Comprehensive performance analysis of quantoniumos cryptographic components.
 Measures throughput, latency, memory usage, and scaling characteristics.
 
 Validates paper claims:

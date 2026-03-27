@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-QuantoniumOS Reproducibility Harness
+quantoniumos Reproducibility Harness
 =====================================
 
 Executes comprehensive test suite and generates timestamped JSON artifacts
@@ -268,7 +268,7 @@ class ReproducibilityHarness:
     
     def run_all(self):
         """Execute the complete test suite"""
-        self.log("Starting QuantoniumOS Reproducibility Harness")
+        self.log("Starting quantoniumos Reproducibility Harness")
         self.log(f"Mode: {'Quick' if self.quick_mode else 'Full'}")
         self.log(f"Output directory: {self.output_dir}")
         
@@ -300,7 +300,7 @@ class ReproducibilityHarness:
 def main():
     import argparse
     
-    parser = argparse.ArgumentParser(description="QuantoniumOS Reproducibility Harness")
+    parser = argparse.ArgumentParser(description="quantoniumos Reproducibility Harness")
     parser.add_argument("--quick", action="store_true", help="Run fast tests only")
     parser.add_argument("--output", default="results", help="Output directory for results")
     

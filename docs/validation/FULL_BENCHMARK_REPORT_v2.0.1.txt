@@ -18,13 +18,13 @@
 
 ===========================================================================
   CLASS A: QUANTUM SIMULATION BENCHMARK
-  QuantoniumOS vs Classical Simulators (Qiskit, Cirq)
+  quantoniumos vs Classical Simulators (Qiskit, Cirq)
 ===========================================================================
 
   Available simulators:
     Qiskit (IBM):      ✓
     Cirq (Google):     ✓
-    QuantoniumOS QSC:  ✓
+    quantoniumos QSC:  ✓
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   CLASSICAL SIMULATORS (Full Amplitude)
@@ -67,7 +67,7 @@
   ├─────────────────────────────────────────────────────────────────────┤
   │  Qiskit (IBM)           │ ~30         │ O(2^n)    │ 2^n × 16 bytes │
   │  Cirq (Google)          │ ~30         │ O(2^n)    │ 2^n × 16 bytes │
-  │  QuantoniumOS QSC       │ 10,000,000+ │ O(n)      │ 64 complex     │
+  │  quantoniumos QSC       │ 10,000,000+ │ O(n)      │ 64 complex     │
   └─────────────────────────────────────────────────────────────────────┘
 
   HONEST FRAMING:
@@ -84,7 +84,7 @@
 
 ===========================================================================
   CLASS B: TRANSFORM & DSP BENCHMARK
-  QuantoniumOS Φ-RFT vs FFT Ecosystem
+  quantoniumos Φ-RFT vs FFT Ecosystem
 ===========================================================================
 
   Available transforms:
@@ -205,7 +205,7 @@ Legacy_Hybrid_Codec       | MISSING         | -
 
 ===========================================================================
   CLASS C: COMPRESSION BENCHMARK
-  QuantoniumOS RFTMW vs Industrial Codecs
+  quantoniumos RFTMW vs Industrial Codecs
 ===========================================================================
 
   Available compressors:
@@ -283,7 +283,7 @@ Legacy_Hybrid_Codec       | MISSING         | -
 
 ===========================================================================
   CLASS D: CRYPTOGRAPHY & POST-QUANTUM BENCHMARK
-  QuantoniumOS RFT-SIS + Feistel vs Industry Standards
+  quantoniumos RFT-SIS + Feistel vs Industry Standards
 ===========================================================================
 
   Available crypto libraries:
@@ -372,7 +372,7 @@ Legacy_Hybrid_Codec       | MISSING         | -
 
 ===========================================================================
   CLASS E: AUDIO & DAW PERFORMANCE BENCHMARK
-  QuantoniumOS Audio Engine vs Industry Tools
+  quantoniumos Audio Engine vs Industry Tools
 ===========================================================================
 
   Available audio libraries:
@@ -468,7 +468,7 @@ Legacy_Hybrid_Codec       | MISSING         | -
   HONEST FRAMING ACROSS ALL CLASSES:
   ┌─────────────────────────────────────────────────────────────────────┐
   │  We do NOT claim to beat industry standards everywhere.            │
-  │  We show where QuantoniumOS physics-inspired transforms offer      │
+  │  We show where quantoniumos physics-inspired transforms offer      │
   │  unique properties: irrational spectral mixing, entropy gap        │
   │  exploitation, and lattice-style experimental primitives.          │
   └─────────────────────────────────────────────────────────────────────┘

@@ -5,7 +5,7 @@
 CLASS E - Audio & DAW Performance
 ==================================
 
-Compares QuantoniumOS Audio Engine against:
+Compares quantoniumos Audio Engine against:
 - sounddevice/pyaudio latency
 - librosa spectral analysis
 - scipy.signal filters
@@ -13,7 +13,7 @@ Compares QuantoniumOS Audio Engine against:
 
 HONEST FRAMING:
 - DAW engines: decades of optimization, sub-ms latency, VST ecosystem
-- QuantoniumOS: φ-RFT spectral processing, unique decorrelation properties
+- quantoniumos: φ-RFT spectral processing, unique decorrelation properties
 - NOT replacing Pro Tools/Ableton, showing niche audio processing strengths
 
 VARIANT COVERAGE:
@@ -318,7 +318,7 @@ def run_class_e_benchmark():
     """Run full Class E benchmark suite"""
     print("=" * 75)
     print("  CLASS E: AUDIO & DAW PERFORMANCE BENCHMARK")
-    print("  QuantoniumOS Audio Engine vs Industry Tools")
+    print("  quantoniumos Audio Engine vs Industry Tools")
     print("=" * 75)
     print()
     

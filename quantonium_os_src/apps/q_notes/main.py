@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-SPX-Proprietary
-# Copyright (C) 2026 Luis M. Minier / QuantoniumOS
+# Copyright (C) 2026 Luis M. Minier / quantoniumos
 # See LICENSE-SPX-PROPRIETARY.md for terms.
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
@@ -44,7 +44,7 @@ except Exception:
     _md = None
 
 APP_NAME = "Q-Notes"
-NOTE_ROOT = os.path.join(os.path.expanduser("~"), "QuantoniumOS", "QNotes")
+NOTE_ROOT = os.path.join(os.path.expanduser("~"), "quantoniumos", "QNotes")
 INDEX_PATH = os.path.join(NOTE_ROOT, "index.json")
 
 # ---------- Models ----------

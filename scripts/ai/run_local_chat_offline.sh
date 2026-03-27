@@ -3,7 +3,7 @@
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 set -euo pipefail
 
-# Runs the QuantoniumOS chatbox using a locally cached HF model, with no network.
+# Runs the quantoniumos chatbox using a locally cached HF model, with no network.
 #
 # Usage (first time, while online):
 #   python src/apps/cache_local_llm.py --model distilgpt2 --cache-dir ai/hf_cache

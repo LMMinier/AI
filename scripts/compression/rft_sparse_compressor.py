@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 🎯 RFT SPARSE MODEL COMPRESSOR
@@ -13,7 +13,7 @@ Strategy:
 4. Quantize to int8/int16 for smaller values
 5. Compress with zlib
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: December 19, 2025
 """
 

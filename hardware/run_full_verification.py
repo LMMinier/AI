@@ -24,7 +24,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-# Import QuantoniumOS modules
+# Import quantoniumos modules
 try:
     # CANONICAL RFT (January 2026): Gram-normalized φ-grid basis
     from algorithms.rft.core.resonant_fourier_transform import (
@@ -45,7 +45,7 @@ try:
         OPERATOR_VARIANTS,
     )
     from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
-    print("✓ Successfully imported QuantoniumOS modules")
+    print("✓ Successfully imported quantoniumos modules")
 except ImportError as e:
     print(f"✗ Import error: {e}")
     sys.exit(1)

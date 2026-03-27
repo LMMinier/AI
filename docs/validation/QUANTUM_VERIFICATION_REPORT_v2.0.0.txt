@@ -1,5 +1,5 @@
 ============================================================
-QuantoniumOS - Quantum Fidelity Verification
+quantoniumos - Quantum Fidelity Verification
 ============================================================
 
 [2] Testing Superposition Fidelity (Hadamard)
@@ -38,13 +38,13 @@ QuantoniumOS - Quantum Fidelity Verification
         24 | 2^24     | SKIPPING (Matrix too large for naive dense representation)
 ===========================================================================
   CLASS A: QUANTUM SIMULATION BENCHMARK
-  QuantoniumOS vs Classical Simulators (Qiskit, Cirq)
+  quantoniumos vs Classical Simulators (Qiskit, Cirq)
 ===========================================================================
 
   Available simulators:
     Qiskit (IBM):      ✓
     Cirq (Google):     ✓
-    QuantoniumOS QSC:  ✓
+    quantoniumos QSC:  ✓
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   CLASSICAL SIMULATORS (Full Amplitude)
@@ -87,7 +87,7 @@ QuantoniumOS - Quantum Fidelity Verification
   ├─────────────────────────────────────────────────────────────────────┤
   │  Qiskit (IBM)           │ ~30         │ O(2^n)    │ 2^n × 16 bytes │
   │  Cirq (Google)          │ ~30         │ O(2^n)    │ 2^n × 16 bytes │
-  │  QuantoniumOS QSC       │ 10,000,000+ │ O(n)      │ 64 complex     │
+  │  quantoniumos QSC       │ 10,000,000+ │ O(n)      │ 64 complex     │
   └─────────────────────────────────────────────────────────────────────┘
 
   HONEST FRAMING:
@@ -162,7 +162,7 @@ SUCCESS: Assembly library loaded from /workspaces/quantoniumos/algorithms/rft/ke
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   GROVER'S SEARCH BENCHMARK
-  Comparing Qiskit vs QuantoniumOS Geometric Search
+  Comparing Qiskit vs quantoniumos Geometric Search
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   Items      | Qiskit (ms)     | Quantonium (ms) | Speedup   

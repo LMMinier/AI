@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 🎯 REAL TinyLlama RFT Compressor
@@ -7,7 +7,7 @@
 Downloads and compresses TinyLlama-1.1B-Chat-v1.0 using RFT-based streaming compression.
 Adapts the RFT Golden Ratio Streaming method for the Llama architecture.
 
-Author: QuantoniumOS Team (Adapted by Copilot)
+Author: quantoniumos Team (Adapted by Copilot)
 """
 
 import json

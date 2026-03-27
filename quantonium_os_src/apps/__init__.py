@@ -3,4 +3,4 @@
 # This file is governed by LICENSE-SPX-PROPRIETARY.md.
 # Commercial use requires a separate written patent license from Luis M. Minier.
 # Patent pending: USPTO Application 19/169,399
-"""QuantoniumOS Apps Package"""
+"""quantoniumos Apps Package"""

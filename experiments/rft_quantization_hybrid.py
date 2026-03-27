@@ -532,7 +532,7 @@ def main():
 ║         RFT SYMBOLIC RESONANCE + QUANTIZATION EXPERIMENT             ║
 ║                                                                      ║
 ║  Testing if golden ratio (φ) and η=0 coherence principles from       ║
-║  QuantoniumOS can improve neural network quantization.               ║
+║  quantoniumos can improve neural network quantization.               ║
 ║                                                                      ║
 ║  Methods tested:                                                     ║
 ║  1. uniform   - Standard INT8 (baseline)                             ║

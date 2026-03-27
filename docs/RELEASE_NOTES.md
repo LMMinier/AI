@@ -1,4 +1,4 @@
-# QuantoniumOS Release Notes
+# quantoniumos Release Notes
 
 ## v2.0.3 — Theorem 8 Diophantine Upgrade
 

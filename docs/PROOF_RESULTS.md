@@ -1,4 +1,4 @@
-# QuantoniumOS — Verified Proof Results
+# quantoniumos — Verified Proof Results
 
 > **Date recorded:** March 24, 2026  
 > **Platform:** Windows 11, Python 3.12.9, pytest 9.0.1  

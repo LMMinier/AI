@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-Quantum Search (Classical Simulation) — QuantoniumOS
+Quantum Search (Classical Simulation) — quantoniumos
 =====================================================
 
 Classical full-state-vector simulation of Grover's search algorithm

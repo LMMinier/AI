@@ -1,11 +1,11 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
 # rights require a separate patent license from the author.
 # (shebang removed; Windows/PyQt entrypoint)
 """
-QuantoniumOS Desktop Manager - Scientific Minimal Design with SVG Icons
+quantoniumos Desktop Manager - Scientific Minimal Design with SVG Icons
 ======================================================
 PhD-level UI/UX for quantum computing research platform
 """
@@ -188,7 +188,7 @@ class QuantoniumDesktop(QMainWindow):
         self.base_unit = 16  # Base unit for scaling (multiply by ╧å powers for harmony)
         
         # Setup UI
-        self.setWindowTitle("QuantoniumOS")
+        self.setWindowTitle("quantoniumos")
         self.setWindowFlags(Qt.FramelessWindowHint)
         
         # Start transparent for cross-fade
@@ -650,7 +650,7 @@ class QuantoniumDesktop(QMainWindow):
         print("Collapsed application arch")
     
     def launch_app(self, app_data):
-        """Launch application within QuantoniumOS environment"""
+        """Launch application within quantoniumos environment"""
         app_name = app_data["name"]
         app_path = app_data["path"]
         
@@ -693,7 +693,7 @@ class QuantoniumDesktop(QMainWindow):
                 self.launch_app_subprocess(app_data)
                 return
             
-            print(f"Successfully launched {app_name} within QuantoniumOS")
+            print(f"Successfully launched {app_name} within quantoniumos")
             
             # Reset status after delay using golden ratio timing (╧å seconds)
             reset_delay = int(self.phi * 1000)  # ╧å seconds in milliseconds

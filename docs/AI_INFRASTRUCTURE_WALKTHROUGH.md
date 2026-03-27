@@ -116,7 +116,7 @@ Embedding matrices and KV-cache tensors with positional structure are exactly th
 ## 3. RFTMW Memory Layer (`rftmw_memory.py`)
 
 **File:** `quantonium_os_src/engine/rftmw_memory.py` (36 KB)  
-**License:** LicenseRef-QuantoniumOS-Claims-NC (practices Claims 1 & 4 of USPTO 19/169,399)
+**License:** LicenseRef-quantoniumos-Claims-NC (practices Claims 1 & 4 of USPTO 19/169,399)
 
 ### Core Classes
 
@@ -272,7 +272,7 @@ Offset  Size   Field
 ## 4. Compressed Inference Engine (`rftmw_inference.py`)
 
 **File:** `quantonium_os_src/engine/rftmw_inference.py` (26 KB)  
-**License:** LicenseRef-QuantoniumOS-Claims-NC (practices Claims 1 & 4 of USPTO 19/169,399)
+**License:** LicenseRef-quantoniumos-Claims-NC (practices Claims 1 & 4 of USPTO 19/169,399)
 
 ### What It Does
 

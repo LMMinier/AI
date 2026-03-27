@@ -44,7 +44,7 @@ We evaluated the `RFTSISHash` implementation using the NIST SP 800-22 Frequency 
 The RFT-SIS hash function produces output that is statistically indistinguishable from true randomness according to the Monobit test. This is an empirical check only and does not validate cryptographic security or suitability for production RNG.
 
 ## Final Verdict
-The "Class F" benchmarks successfully demonstrate that QuantoniumOS possesses unique capabilities in:
+The "Class F" benchmarks successfully demonstrate that quantoniumos possesses unique capabilities in:
 1.  **Signal Physics:** Superior handling of non-integer harmonic structures.
 2.  **Information Security:** Empirical entropy signals via lattice-style dynamics (not a security proof).
 

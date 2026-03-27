@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# reproduce_results.sh — QuantoniumOS Full Proof & Benchmark Reproduction
+# reproduce_results.sh — quantoniumos Full Proof & Benchmark Reproduction
 # =============================================================================
 # Reproduces all 255 formal proof tests + STRT KV-cache research benchmark
 # documented in docs/PROOF_RESULTS.md
@@ -15,7 +15,7 @@
 set -e
 
 echo "============================================================"
-echo " QuantoniumOS — Full Results Reproduction"
+echo " quantoniumos — Full Results Reproduction"
 echo " See docs/PROOF_RESULTS.md for expected output"
 echo "============================================================"
 echo ""

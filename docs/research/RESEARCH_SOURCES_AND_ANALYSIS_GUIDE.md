@@ -1,4 +1,4 @@
-# QuantoniumOS Research Sources & Analysis Guide
+# quantoniumos Research Sources & Analysis Guide
 
 > **Purpose:** Authoritative sources for validating claims and guiding broad research analysis across all domains in this repository.
 

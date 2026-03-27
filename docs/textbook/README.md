@@ -1,6 +1,6 @@
-# QuantoniumOS Textbook
+# quantoniumos Textbook
 
-This directory contains the source code for the **QuantoniumOS Comprehensive Textbook** (Version 2.0).
+This directory contains the source code for the **quantoniumos Comprehensive Textbook** (Version 2.0).
 
 ## Contents
 
@@ -18,7 +18,7 @@ The textbook covers:
 
 - **Study Checklists**: Each chapter starts with a todo list for self-assessment
 - **Key Concept Boxes**: Highlighted important ideas
-- **Code Examples**: Directly from the QuantoniumOS repository
+- **Code Examples**: Directly from the quantoniumos repository
 - **TikZ Diagrams**: Architecture and algorithm visualizations
 - **Theorem/Proof Structure**: Rigorous mathematical presentation
 
@@ -37,15 +37,15 @@ xcolor, fancyhdr, titlesec, tcolorbox, booktabs, tikz, pgfplots
 
 ```bash
 cd docs/textbook
-pdflatex QuantoniumOS_Textbook.tex
-pdflatex QuantoniumOS_Textbook.tex  # Run twice for TOC/references
+pdflatex quantoniumos_Textbook.tex
+pdflatex quantoniumos_Textbook.tex  # Run twice for TOC/references
 ```
 
 ### Using latexmk (recommended)
 
 ```bash
-latexmk -pdf QuantoniumOS_Textbook.tex
+latexmk -pdf quantoniumos_Textbook.tex
 ```
 
 ### Output
-The command will generate `QuantoniumOS_Textbook.pdf` (~50 pages).
+The command will generate `quantoniumos_Textbook.pdf` (~50 pages).

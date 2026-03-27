@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 #
-# QuantoniumOS Paper Validation Container
+# quantoniumos Paper Validation Container
 # ========================================
 # This Dockerfile creates an environment for reproducing all claims
-# from the QuantoniumOS research papers:
+# from the quantoniumos research papers:
 #
 #   - TechRxiv: 10.36227/techrxiv.175384307.75693850/v1
 #   - Zenodo: 10.5281/zenodo.17712905
@@ -22,7 +22,7 @@
 FROM python:3.11-slim
 
 LABEL maintainer="Luis M. Minier"
-LABEL description="QuantoniumOS Paper Validation Environment"
+LABEL description="quantoniumos Paper Validation Environment"
 LABEL version="1.0"
 
 # Environment
@@ -65,7 +65,7 @@ RUN pip install -e .
 # Create validation script
 RUN echo '#!/bin/bash\n\
 echo "========================================"\n\
-echo "QuantoniumOS Paper Validation Suite"\n\
+echo "quantoniumos Paper Validation Suite"\n\
 echo "========================================"\n\
 echo ""\n\
 echo "Papers validated:"\n\

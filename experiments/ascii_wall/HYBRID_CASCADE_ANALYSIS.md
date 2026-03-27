@@ -1,6 +1,6 @@
 # Hybrid Cascade Transform Analysis
 
-**Copyright (C) 2025 QuantoniumOS Research Team**  
+**Copyright (C) 2025 quantoniumos Research Team**  
 **Licensed under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**  
 **For commercial licensing inquiries, contact: github.com/mandcony/quantoniumos**
 
@@ -456,7 +456,7 @@ Through systematic hypothesis testing (15 variants across 4 signal types), we ha
 
 ---
 
-**Authors:** QuantoniumOS Research Team  
+**Authors:** quantoniumos Research Team  
 **Date:** November 25, 2025  
 **Status:** Theorem finalized, production implementation pending  
 **Next Steps:** Calgary Corpus testing, arithmetic coding integration, paper submission

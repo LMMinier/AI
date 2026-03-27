@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 """Theorem 8 Option A vectors (Q1.15) for hardware energy-dump verification.
 
 Contract (Option A)

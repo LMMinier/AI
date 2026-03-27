@@ -1,6 +1,6 @@
 # Deterministic Irrational-Frequency Frame Normalization (φ-Grid RFT)
 
-This note formalizes the **finite-$N$** correction used in QuantoniumOS for an irrational-frequency exponential RFT: **Gram-matrix normalization** and (optionally) **dual-frame coefficient extraction**.
+This note formalizes the **finite-$N$** correction used in quantoniumos for an irrational-frequency exponential RFT: **Gram-matrix normalization** and (optionally) **dual-frame coefficient extraction**.
 
 The key point is simple and fully general:
 

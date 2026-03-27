@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 ﻿#!/usr/bin/env python3
 """
-RFT Scientific Validation Visualizer - QuantoniumOS
+RFT Scientific Validation Visualizer - quantoniumos
 ===================================================
 This is a bridge module that loads the actual implementation from launch_rft_validation.py
 for compatibility with the rest of the system.

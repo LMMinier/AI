@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -21,7 +21,7 @@ This binding layer exposes the AVX2/AES-NI accelerated C++ kernels from
 Python implementation in ``algorithms.rft.core.canonical_true_rft`` when the
 native shared library is unavailable.
 
-License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+License: LicenseRef-quantoniumos-Claims-NC (research/education only)
 Patent:  USPTO 19/169,399, Claims 1 & 4
 
 IMPORTANT

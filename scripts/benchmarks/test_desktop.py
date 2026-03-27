@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
-"""Quick test script to verify QuantoniumOS desktop launches"""
+"""Quick test script to verify quantoniumos desktop launches"""
 
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
 print("=" * 60)
-print("QuantoniumOS Desktop Test")
+print("quantoniumos Desktop Test")
 print("=" * 60)
 
 # Test imports
@@ -61,7 +61,7 @@ except Exception as e:
     print(f"  ⚠ Registry warning: {e}")
 
 print("\n" + "=" * 60)
-print("✅ ALL TESTS PASSED - QuantoniumOS ready to launch!")
+print("✅ ALL TESTS PASSED - quantoniumos ready to launch!")
 print("=" * 60)
 print("\nLaunch desktop with:")
 print("  python3 scripts/quantonium_boot.py")

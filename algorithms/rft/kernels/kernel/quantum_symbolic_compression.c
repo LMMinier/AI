@@ -6,7 +6,7 @@
  * O(n) scaling for quantum simulations beyond classical limits.
  */
 
-/* SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+/* SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
  * Copyright (C) 2025 Luis M. Minier / quantoniumos
  * Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
  * (research/education only). Commercial rights require a separate license.
@@ -393,7 +393,7 @@ qsc_error_t qsc_get_version(char* buffer, size_t buffer_size) {
         return QSC_ERROR_INVALID_PARAM;
     }
     
-    const char* version = "QuantoniumOS v1.0.0 - Quantum Symbolic Compression Engine";
+    const char* version = "quantoniumos v1.0.0 - Quantum Symbolic Compression Engine";
     size_t version_len = strlen(version);
     
     if (version_len >= buffer_size) {
@@ -411,7 +411,7 @@ qsc_error_t qsc_get_build_info(char* buffer, size_t buffer_size) {
     }
     
     const char* build_info = 
-        "Build: QuantoniumOS Quantum Symbolic Compression Engine\n"
+        "Build: quantoniumos Quantum Symbolic Compression Engine\n"
         "Architecture: x86_64\n"
         "Optimization: AVX2/SIMD enabled\n"
         "Build Date: 2025-09-13\n"

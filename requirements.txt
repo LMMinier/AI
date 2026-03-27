@@ -1,5 +1,5 @@
 # ============================================================
-# QuantoniumOS — Quick-start requirements
+# quantoniumos — Quick-start requirements
 # For full install with extras:  pip install -e ".[benchmark]"
 # For dev install:               pip install -e ".[dev,benchmark]"
 # See pyproject.toml for all optional dependency groups.

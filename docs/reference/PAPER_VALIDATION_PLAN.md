@@ -53,7 +53,7 @@ ls -lh sim_rft sim_quantoniumos
 # Run RFT middleware test
 ./sim_rft
 
-# Run full QuantoniumOS engines test
+# Run full quantoniumos engines test
 ./sim_quantoniumos
 
 # Or recompile if needed

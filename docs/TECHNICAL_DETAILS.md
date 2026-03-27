@@ -275,7 +275,7 @@ python scripts/run_proofs.py --category unitarity
 ## Repository Layout
 
 ```
-QuantoniumOS/
+quantoniumos/
 ├─ algorithms/rft/          # RFT core, variants, hybrids, crypto
 ├─ src/rftmw_native/        # C++ SIMD engine (AVX2/AVX512)
 ├─ hardware/                # RTL, testbenches, 3D viewer

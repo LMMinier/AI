@@ -2,9 +2,9 @@
 
 ## General Questions
 
-### Q: What is QuantoniumOS?
+### Q: What is quantoniumos?
 
-**A:** QuantoniumOS is a research platform exploring quantum-inspired compression techniques running on classical CPUs. It's NOT a quantum computer, but rather uses mathematical concepts (like the golden ratio and unitary transforms) to create novel compression and encoding algorithms.
+**A:** quantoniumos is a research platform exploring quantum-inspired compression techniques running on classical CPUs. It's NOT a quantum computer, but rather uses mathematical concepts (like the golden ratio and unitary transforms) to create novel compression and encoding algorithms.
 
 **Key Points:**
 - Runs entirely on classical hardware (no quantum computer needed)
@@ -15,7 +15,7 @@
 
 ### Q: Do I need a quantum computer to run this?
 
-**A:** No! QuantoniumOS runs on regular CPUs. The "quantum" terminology refers to:
+**A:** No! quantoniumos runs on regular CPUs. The "quantum" terminology refers to:
 - Mathematical properties (unitarity, like quantum operators)
 - Quantum state *simulation* (classical computer simulating small quantum systems)
 - Quantum-*inspired* algorithms (using ideas from quantum mechanics)
@@ -29,7 +29,7 @@ You need:
 
 ### Q: Is this peer-reviewed research?
 
-**A:** Currently, QuantoniumOS is **not peer-reviewed**. It is:
+**A:** Currently, quantoniumos is **not peer-reviewed**. It is:
 - A research prototype in active development
 - Patent-pending (application filed, not granted)
 - Seeking validation through reproducible benchmarks
@@ -595,7 +595,7 @@ System: Ubuntu 22.04, Python 3.10, 16GB RAM
 
 ---
 
-### Q: What's the difference between QuantoniumOS and traditional compression?
+### Q: What's the difference between quantoniumos and traditional compression?
 
 **Traditional compression** (gzip, LZMA):
 - General-purpose
@@ -603,7 +603,7 @@ System: Ubuntu 22.04, Python 3.10, 16GB RAM
 - Well-understood algorithms
 - Production-ready
 
-**QuantoniumOS compression**:
+**quantoniumos compression**:
 - Domain-specific (quantum states, AI models)
 - Lossy with bounded distortion
 - Novel mathematical approaches
@@ -611,7 +611,7 @@ System: Ubuntu 22.04, Python 3.10, 16GB RAM
 
 **Use cases:**
 - Traditional: Compress files, data transfer
-- QuantoniumOS: Compress AI models, quantum simulation data
+- quantoniumos: Compress AI models, quantum simulation data
 
 ---
 

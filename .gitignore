@@ -32,7 +32,7 @@ personalAi/
 papers/
 figures/
 
-# QuantoniumOS hygiene: ignore large model assets and generated outputs
+# quantoniumos hygiene: ignore large model assets and generated outputs
 results/
 logs/
 .pytest_cache/
@@ -118,7 +118,7 @@ cython_debug/
 .vscode/
 *.code-workspace
 
-# QuantoniumOS Specific
+# quantoniumos Specific
 hardware/sim_build/
 hardware/*.vcd
 hardware/*.log

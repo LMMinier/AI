@@ -1,4 +1,4 @@
-# QuantoniumOS Algorithm Inventory
+# quantoniumos Algorithm Inventory
 
 > **Generated**: 2026-01-26  
 > **Patent Reference**: USPTO 19/169,399 (pending)

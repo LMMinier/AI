@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-Load QuantoniumOS Chatbox with Compressed AI Weights
+Load quantoniumos Chatbox with Compressed AI Weights
 
 This script:
 1. Downloads a real HuggingFace model (DialoGPT-small for fast testing)
@@ -24,7 +24,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "tools" / "compression"))
 sys.path.insert(0, str(PROJECT_ROOT / "algorithms" / "rft" / "core"))
 
 print("=" * 60)
-print("🔧 QuantoniumOS AI Weight Loader")
+print("🔧 quantoniumos AI Weight Loader")
 print("=" * 60)
 
 # Check dependencies

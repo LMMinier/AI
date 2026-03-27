@@ -17,6 +17,6 @@ Luis M. Minier is the **sole inventor** and an **independent researcher** buildi
    - **Research/Education:** Free to use (see LICENSE-CLAIMS-NC.md)
    - **Commercial Use:** Requires a separate patent license.
    - **Identifier:** These files contain the header:
-     `SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC`
+     `SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC`
 
 Please check the file header before copying code into a commercial project.

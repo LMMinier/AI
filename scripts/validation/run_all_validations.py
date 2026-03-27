@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -100,7 +100,7 @@ def generate_report(results):
     """Generates a markdown report from the test results."""
     print(f"\n📝 Generating report at {REPORT_FILE}...")
     
-    summary = "## 🚀 QuantoniumOS Master Validation Report\n\n"
+    summary = "## 🚀 quantoniumos Master Validation Report\n\n"
     summary += f"**Date:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}\n\n"
     summary += "### Summary\n\n| Status | Test Description | Script |\n"
     summary += "|:------:|:-----------------|:-------|\n"

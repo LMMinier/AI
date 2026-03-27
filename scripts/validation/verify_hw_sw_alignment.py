@@ -275,7 +275,7 @@ def verify_crypto_implementation():
         cipher = EnhancedRFTCryptoV2(key)
         
         # Test basic encrypt/decrypt (using AEAD methods)
-        plaintext = b"Hello QuantoniumOS!"
+        plaintext = b"Hello quantoniumos!"
         
         # Check which method exists
         if hasattr(cipher, 'encrypt_aead'):

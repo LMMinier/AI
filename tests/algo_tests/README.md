@@ -1,6 +1,6 @@
 # Algorithm Test Suite
 
-Comprehensive tests for all QuantoniumOS mathematical algorithms.
+Comprehensive tests for all quantoniumos mathematical algorithms.
 
 ## Test Categories
 

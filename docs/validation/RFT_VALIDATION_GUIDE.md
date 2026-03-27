@@ -1,6 +1,6 @@
-# RFT Validation Guide - QuantoniumOS
+# RFT Validation Guide - quantoniumos
 
-This document describes the validation framework for the Resonance Fourier Transform (RFT) implementation in QuantoniumOS.
+This document describes the validation framework for the Resonance Fourier Transform (RFT) implementation in quantoniumos.
 
 ## Overview
 
@@ -63,7 +63,7 @@ python tests/test_rft_kernel.py
 
 ## Integration Testing
 
-The RFT validation is integrated into the QuantoniumOS application suite:
+The RFT validation is integrated into the quantoniumos application suite:
 
 - **Quantum Simulator**: Uses RFT for large-scale state compression
 - **Cryptographic System**: Leverages RFT for key schedule generation

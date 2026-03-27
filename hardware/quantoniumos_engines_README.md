@@ -1,4 +1,4 @@
-# QuantoniumOS Unified Engines - Hardware Implementation
+# quantoniumos Unified Engines - Hardware Implementation
 
 ## 📊 Visualization & Results
 
@@ -18,7 +18,7 @@ See [`HW_TEST_RESULTS.md`](HW_TEST_RESULTS.md) and [`HW_VISUALIZATION_REPORT.md`
 
 ## Overview
 
-This Verilog design integrates the complete QuantoniumOS cryptographic stack into a unified hardware architecture:
+This Verilog design integrates the complete quantoniumos cryptographic stack into a unified hardware architecture:
 
 1. **Canonical RFT Core** - Unitary Resonance Fourier Transform with golden-ratio parameterization
 2. **RFT-SIS Hash v3.1** - Cryptographic hash with lattice-based security (SIS hardness)
@@ -30,7 +30,7 @@ This Verilog design integrates the complete QuantoniumOS cryptographic stack int
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                QuantoniumOS Unified Core                    │
+│                quantoniumos Unified Core                    │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  ┌────────────┐   ┌──────────────┐   ┌──────────────┐    │
@@ -114,7 +114,7 @@ sudo apt-get install iverilog gtkwave yosys verilator
 ### Quick Start
 
 ```bash
-# Clone or navigate to the QuantoniumOS directory
+# Clone or navigate to the quantoniumos directory
 cd /workspaces/quantoniumos
 
 # Run simulation
@@ -344,7 +344,7 @@ Commercial rights require a separate patent license from the author.
 
 ## References
 
-- **QuantoniumOS Paper**: See `docs/TECHNICAL_SUMMARY.md`
+- **quantoniumos Paper**: See `docs/TECHNICAL_SUMMARY.md`
 - **RFT Theory**: See `docs/RFT_THEOREMS.md`
 - **Cryptographic Analysis**: See `docs/PATENT_CLAIMS_IMPLEMENTATION_ANALYSIS.md`
 - **Benchmarks**: See `COMPETITIVE_BENCHMARKS_ADDED.md`

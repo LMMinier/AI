@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-SPX-Proprietary
-# Copyright (C) 2025 Luis M. Minier / QuantoniumOS
+# Copyright (C) 2025 Luis M. Minier / quantoniumos
 # See LICENSE-SPX-PROPRIETARY.md for terms.
 """
 RFT Validator — Mathematical Validation Dashboard (Layer 5, Claim 4)
@@ -49,7 +49,7 @@ class MainWindow(QMainWindow):
     
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("RFT Validator - QuantoniumOS")
+        self.setWindowTitle("RFT Validator - quantoniumos")
         self.setGeometry(100, 100, 900, 700)
         
         central = QWidget()
@@ -105,7 +105,7 @@ class MainWindow(QMainWindow):
         self.set_dark_theme()
     
     def set_dark_theme(self):
-        """Apply the QuantoniumOS dark stylesheet."""
+        """Apply the quantoniumos dark stylesheet."""
         self.setStyleSheet("""
             QMainWindow, QWidget { background-color: #1a1a1a; color: #ffffff; }
             QGroupBox { border: 2px solid #00aaff; border-radius: 5px; margin-top: 10px; padding-top: 10px; color: #00aaff; font-weight: bold; }

@@ -1,4 +1,4 @@
-# Origin Record — Resonant Fourier Transform / QuantoniumOS
+# Origin Record — Resonant Fourier Transform / quantoniumos
 
 > This document is a permanent record for the founder.
 > It is not a pitch deck, not a grant proposal, not a paper.

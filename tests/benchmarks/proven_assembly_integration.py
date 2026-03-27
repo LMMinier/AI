@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-QuantoniumOS Assembly Engine Integration
+quantoniumos Assembly Engine Integration
 ========================================
 
 Integrates C/Assembly optimized engines:
@@ -68,7 +68,7 @@ class QuantumSymbolicEngine(AssemblyEngine):
 
     def __init__(self, compression_size: int = 4096):
         library_path = str(compiled_path / "libquantum_symbolic.so")
-        super().__init__("QuantoniumOS Core RFT", library_path)
+        super().__init__("quantoniumos Core RFT", library_path)
         self._compression_size = compression_size
         try:
             self._core_engine = CoreQuantumSymbolicEngine(
@@ -80,7 +80,7 @@ class QuantumSymbolicEngine(AssemblyEngine):
                 f"Failed to initialize quantum symbolic engine binding: {exc}"
             ) from exc
 
-        print("✅ PROVEN ASSEMBLY: QuantoniumOS Core functions configured")
+        print("✅ PROVEN ASSEMBLY: quantoniumos Core functions configured")
 
     def compress_structured_states(self, data: np.ndarray) -> Tuple[np.ndarray, int]:
         """Compress using structured state algorithm via the core binding.

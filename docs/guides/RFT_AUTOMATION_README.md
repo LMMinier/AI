@@ -74,7 +74,7 @@ To move beyond pure lossless storage and tackle multi-hundred-gigabyte checkpoin
 
 | Layer | What Changes | Complexity Envelope | Proven Source or Analogue |
 | --- | --- | --- | --- |
-| **RFT Lossless Base** | Existing `encode_tensor` / `decode_tensor` (chunking, safetensors streaming, deterministic seeds) | $O(n \log^* n)$ per chunk (assembly) | QuantoniumOS RFT Vertex Codec (this repo) |
+| **RFT Lossless Base** | Existing `encode_tensor` / `decode_tensor` (chunking, safetensors streaming, deterministic seeds) | $O(n \log^* n)$ per chunk (assembly) | quantoniumos RFT Vertex Codec (this repo) |
 | **Entropy Pruning** | Drop post-transform vertices with tiny amplitude $A$ (configurable threshold). 30–70 % storage reduction observed in structured pruning literature. | Sort + threshold per chunk: $O(k \log k)$ | Neural entropy pruning papers; linked GPTQ benchmarks show minimal perplexity drift when near-zero weights removed. |
 | **Amplitude/Phase Quantization** | Map $A$ to 12 bit grids, $\phi$ to 10 bit grids (Fourier quantization). Keeps high-frequency detail while shrinking payload 3–5×. | Linear pass per chunk: $O(k)$ | GPTQ 4-bit quantization (real LLaMA runs), ExLlama inference kernels (2–4× throughput). |
 | **Entropy Coding (ANS)** | Encode quantized symbols with Asymmetric Numeral Systems for near-Shannon packing. | $O(k)$ streaming | ANS compression deployed in JPEG XL, Zstd, and neural codecs. |
@@ -97,4 +97,4 @@ To move beyond pure lossless storage and tackle multi-hundred-gigabyte checkpoin
 	- Reuse the integration test but attach a custom NVIDIA/A100 optional target that runs perplexity checks on WikiText-103 or equivalent.  
 	- Automate reporting of compression ratio vs. accuracy drift.
 
-When composed, the stack mirrors Seidel’s $O(n^{\omega} \log n)$ guidance for nested linear programs: the outer pipeline stays polynomial, and each approximation stage has a tunable $(1+\varepsilon)$ control so we can dial compression down to the 10–20 GB range without sacrificing correctness. Crucially, every technique above is already validated on real LLaMA/GPT-family checkpoints—we simply need to wire them into the RFT container so QuantoniumOS can host both lossless archives and aggressive, behavior-preserving compressions in one format.
+When composed, the stack mirrors Seidel’s $O(n^{\omega} \log n)$ guidance for nested linear programs: the outer pipeline stays polynomial, and each approximation stage has a tunable $(1+\varepsilon)$ control so we can dial compression down to the 10–20 GB range without sacrificing correctness. Crucially, every technique above is already validated on real LLaMA/GPT-family checkpoints—we simply need to wire them into the RFT container so quantoniumos can host both lossless archives and aggressive, behavior-preserving compressions in one format.

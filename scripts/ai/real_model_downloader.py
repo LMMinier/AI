@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -9,7 +9,7 @@
 REAL HuggingFace Model Downloader & Quantum Compressor
 =====================================================
 NO SYNTHETIC BULLSHIT - Downloads actual model weights via HF CLI
-Uses existing QuantoniumOS streaming compression methods
+Uses existing quantoniumos streaming compression methods
 Based on proven streaming_llama_integrator.py architecture
 
 Downloads and compresses ONE MODEL AT A TIME:
@@ -32,7 +32,7 @@ from typing import Dict, List
 import shutil
 from huggingface_hub import snapshot_download
 
-# Add QuantoniumOS to path
+# Add quantoniumos to path
 sys.path.append('/workspaces/quantoniumos/src')
 
 class RealModelDownloadCompressor:

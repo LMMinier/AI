@@ -12,7 +12,7 @@ of quantized spectral coefficients.
 
 This implementation is based on the principles described by Jarek Duda and is
 designed to be simple, correct, and self-contained for integration into the
-QuantoniumOS compression pipeline.
+quantoniumos compression pipeline.
 
 Key Components:
 - `RansEncoder`: Encodes a sequence of symbols given their frequency distribution.

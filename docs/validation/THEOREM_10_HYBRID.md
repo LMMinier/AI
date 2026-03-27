@@ -84,7 +84,7 @@ We verified the theorem using `tests/rft/test_hybrid_basis.py` and `verify_hybri
 | **Fibonacci Wave** | $\Phi$-RFT | >95% | < 0.005 |
 | **Mixed Signal** | Hybrid | >80% (Combined) | < 0.005 |
 
-**Conclusion:** The hybrid framework successfully breaks the ASCII bottleneck, allowing QuantoniumOS to handle general-purpose computing data (text/code) and physical simulation data (quasi-crystals) within a single unified pipeline.
+**Conclusion:** The hybrid framework successfully breaks the ASCII bottleneck, allowing quantoniumos to handle general-purpose computing data (text/code) and physical simulation data (quasi-crystals) within a single unified pipeline.
 
 ### 5.2 Component Separation (MCA) Test
 

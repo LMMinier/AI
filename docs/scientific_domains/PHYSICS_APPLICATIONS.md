@@ -14,7 +14,7 @@ However, many interesting systems are **aperiodic** but ordered:
 Applying FFT to these systems results in "spectral leakage" and inefficient representation ($O(N^2)$ complexity).
 
 ## The Solution: Resonant Fourier Transform (RFT)
-QuantoniumOS implements the **RFT-Golden** basis, which is constructed from the eigenbasis of a resonance operator with Golden Ratio ($\phi$) structure.
+quantoniumos implements the **RFT-Golden** basis, which is constructed from the eigenbasis of a resonance operator with Golden Ratio ($\phi$) structure.
 
 ### Key Capabilities
 1.  **Sparse Representation:** Represents Fibonacci/Golden-mean structures with near-zero entropy.

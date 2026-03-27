@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
 echo "==============================================="
-echo "QuantoniumOS Unified Engines - Verification"
+echo "quantoniumos Unified Engines - Verification"
 echo "==============================================="
 
 # Check file exists

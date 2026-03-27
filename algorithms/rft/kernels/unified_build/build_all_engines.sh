@@ -1,10 +1,10 @@
 #!/bin/bash
-# QuantoniumOS Build All Engines Script
+# quantoniumos Build All Engines Script
 # Builds crypto, quantum, and OS engines with optimizations
 
 set -e  # Exit on any error
 
-echo "🚀 QuantoniumOS Engine Build System"
+echo "🚀 quantoniumos Engine Build System"
 echo "=================================="
 
 # Configuration

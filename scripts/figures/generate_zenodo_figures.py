@@ -19,9 +19,9 @@ Usage:
     python scripts/generate_zenodo_figures.py --unitarity   # Unitarity plots only
     python scripts/generate_zenodo_figures.py --architecture # Architecture diagrams only
 
-Author: QuantoniumOS Team
-License: LicenseRef-QuantoniumOS-Claims-NC
-SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+Author: quantoniumos Team
+License: LicenseRef-quantoniumos-Claims-NC
+SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 """
 
 import os
@@ -220,7 +220,7 @@ class ZenodoFigureGenerator:
                 ha='center', fontsize=10, color=WARN_ORANGE, style='italic')
         
         # Patent notice
-        ax.text(8, 0.1, 'US Patent Application 19/169,399 | © 2025 QuantoniumOS',
+        ax.text(8, 0.1, 'US Patent Application 19/169,399 | © 2025 quantoniumos',
                 ha='center', fontsize=9, color='gray', style='italic')
         
         # Save

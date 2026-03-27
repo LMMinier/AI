@@ -32,14 +32,14 @@
 \begin{abstract}
 We present the Quantonium Resonance Fourier Transform (RFT) as a reproducible, unitary transform stack centered on deterministic Golden Ratio ($\phi$) structure. A key contribution is a mathematically complete treatment of an irrational-frequency exponential construction at finite transform size $N$: because irrationally spaced exponentials are generally non-orthogonal for finite $N$, correlation inversion is not valid without correction. We therefore introduce Gram-matrix normalization, $\widetilde{\Phi}=\Phi(\Phi^H\Phi)^{-1/2}$, which yields a unitary (Parseval/tight) basis at finite $N$, and we provide dual-frame coefficient extraction as an exact alternative.
 
-We further report empirical validation artifacts from the QuantoniumOS repository: (i) machine-precision unitarity tests, (ii) finite-$N$ reconstruction benchmarks for frame-corrected and Gram-normalized $\phi$-grid bases, and (iii) large-$N$ (up to $N=4096$) coherence and real-data coefficient diagnostics. Separately, we retain a closed-form $O(N\log N)$ $\phi$-phase FFT operator that is hardware-friendly; the paper distinguishes this fast unitary operator from the irrational-frequency frame-normalized construction.
+We further report empirical validation artifacts from the quantoniumos repository: (i) machine-precision unitarity tests, (ii) finite-$N$ reconstruction benchmarks for frame-corrected and Gram-normalized $\phi$-grid bases, and (iii) large-$N$ (up to $N=4096$) coherence and real-data coefficient diagnostics. Separately, we retain a closed-form $O(N\log N)$ $\phi$-phase FFT operator that is hardware-friendly; the paper distinguishes this fast unitary operator from the irrational-frequency frame-normalized construction.
 \end{abstract}
 
 \section{Introduction}
 
 Classical bases such as the Discrete Fourier Transform (DFT) and Discrete Cosine Transform (DCT) excel at periodic and piecewise-smooth content but remain inefficient for quasi-periodic phenomena driven by irrational resonances. Conversely, physical transforms tailored to continuous systems fare poorly on discrete symbolic data, creating the ``ASCII Bottleneck.''
 
-The $\Phi$-RFT framework addresses both limitations by introducing a Golden Ratio phase kernel layered atop the FFT, producing a closed-form unitary operator $\Psi = D_\phi C_\sigma F$. QuantoniumOS implements these transforms across software and hardware, delivering: (i) exact diagonalization of Fibonacci graph dynamics, (ii) sparse encodings for golden signals, (iii) adaptive hybrid codecs that automatically combine DCT and $\Phi$-RFT, and (iv) post-quantum cryptographic primitives.
+The $\Phi$-RFT framework addresses both limitations by introducing a Golden Ratio phase kernel layered atop the FFT, producing a closed-form unitary operator $\Psi = D_\phi C_\sigma F$. quantoniumos implements these transforms across software and hardware, delivering: (i) exact diagonalization of Fibonacci graph dynamics, (ii) sparse encodings for golden signals, (iii) adaptive hybrid codecs that automatically combine DCT and $\Phi$-RFT, and (iv) post-quantum cryptographic primitives.
 
 \section{Mathematical Framework}
 
@@ -126,7 +126,7 @@ If $\Phi$ is full rank and $G=\Phi^H\Phi$, then $\widetilde{\Phi}=\Phi G^{-1/2}$
 X=(\Phi^H\Phi)^{-1}\Phi^H x.
 \]
 
-	extbf{Reproducibility hooks.} The QuantoniumOS repository includes:
+	extbf{Reproducibility hooks.} The quantoniumos repository includes:
 \begin{itemize}
     \item Unitarity and reconstruction validation: \texttt{tests/validation/test\_phi\_frame\_normalization.py}
     \item Finite-$N$ benchmark: \texttt{benchmarks/rft\_phi\_frame\_benchmark.py}
@@ -238,7 +238,7 @@ def generate_original_phi_rft(N):
 
 \section{Implementation Architecture}
 
-QuantoniumOS realises the theory through a layered toolchain:
+quantoniumos realises the theory through a layered toolchain:
 
 \begin{itemize}
     \item \textbf{Algorithms:} Reference NumPy/SciPy implementations under \texttt{algorithms/rft}.
@@ -403,7 +403,7 @@ Analogous scripts generate \texttt{rft\_rate\_distortion\_matlab.pdf}. The LaTeX
 
 \section{Project Scope and Vision}
 
-QuantoniumOS pursues a wave-native operating system wherein resonant transforms, adaptive codecs, and post-quantum cryptography interoperate seamlessly. The seven unitary $\Phi$-RFT variants supply the mathematical substrate; the adaptive hybrid codec eliminates the ASCII bottleneck blocking symbolic workloads; the FPGA prototypes demonstrate feasibility for dedicated accelerators. Together, these elements chart a path toward wave computers able to interleave physical simulation, secure communication, and classical data processing.
+quantoniumos pursues a wave-native operating system wherein resonant transforms, adaptive codecs, and post-quantum cryptography interoperate seamlessly. The seven unitary $\Phi$-RFT variants supply the mathematical substrate; the adaptive hybrid codec eliminates the ASCII bottleneck blocking symbolic workloads; the FPGA prototypes demonstrate feasibility for dedicated accelerators. Together, these elements chart a path toward wave computers able to interleave physical simulation, secure communication, and classical data processing.
 
 \section{Discussion and Conclusion}
 
@@ -420,7 +420,7 @@ Hence the $\Phi$-RFT framework constitutes a fully substantiated, reproducible f
 \begin{thebibliography}{9}
 
 \bibitem{repo}
-Minier, L. M. (2025). \textit{QuantoniumOS Repository}. GitHub.
+Minier, L. M. (2025). \textit{quantoniumos Repository}. GitHub.
 
 \bibitem{patent}
 Minier, L. M. (2025). \textit{U.S. Patent Application No. 19/169,399}.

@@ -1,4 +1,4 @@
-# Getting Started with QuantoniumOS
+# Getting Started with quantoniumos
 
 **Your first steps with the Φ-RFT framework**
 
@@ -6,7 +6,7 @@
 
 ## [OK] Setup Complete!
 
-Your QuantoniumOS repository is configured and ready to use.
+Your quantoniumos repository is configured and ready to use.
 
 **Current Status:**
 - ✓ Virtual environment active (`.venv/`)
@@ -41,9 +41,9 @@ print(f'  Status: {"EXCELLENT" if error < 1e-12 else "GOOD"}')
 
 ---
 
-## What QuantoniumOS Actually Does
+## What quantoniumos Actually Does
 
-QuantoniumOS uses a single mathematical object — the φ-basis unitary matrix — as computational **infrastructure**, not just a signal processing tool. The same matrix simultaneously:
+quantoniumos uses a single mathematical object — the φ-basis unitary matrix — as computational **infrastructure**, not just a signal processing tool. The same matrix simultaneously:
 
 1. **Stores state** — encodes positional information in KV-caches via φ-grid geometry (47–80% less cross-window confusion than RoPE)
 2. **Computes logic** — runs a Binary→Wave→Compute→Binary pipeline where the unitary matrix acts as the computational gate
@@ -58,7 +58,7 @@ For the full "Frequency as Infrastructure" explanation, see the [README](../../R
 
 ## Understanding the Architecture
 
-QuantoniumOS uses a **multi-layer stack** where each layer provides different performance:
+quantoniumos uses a **multi-layer stack** where each layer provides different performance:
 
 \`\`\`
 Python (2-5 GB/s)    ← Always available, research-friendly
@@ -321,7 +321,7 @@ x = np.random.randn(1024).astype(np.complex128)  # Not complex64
 
 ## You're Ready!
 
-Your QuantoniumOS setup is complete. Start exploring:
+Your quantoniumos setup is complete. Start exploring:
 
 \`\`\`bash
 # Try the first example
@@ -338,7 +338,7 @@ cat docs/ARCHITECTURE_QUICKREF.md
 
 ---
 
-**QuantoniumOS:** Quantum-inspired research operating system  
+**quantoniumos:** Quantum-inspired research operating system  
 **Φ-RFT:** Golden-ratio phase modulated unitary transform  
 **DOI:** [10.5281/zenodo.17712905](https://doi.org/10.5281/zenodo.17712905)  
 **Patent:** U.S. Application No. 19/169,399 (Pending)

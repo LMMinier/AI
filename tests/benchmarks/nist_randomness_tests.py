@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-NIST SP 800-22 Randomness Test Suite for QuantoniumOS PRNG
+NIST SP 800-22 Randomness Test Suite for quantoniumos PRNG
 ========================================================
 
 Critical validation test for cryptographic random number generation.
-This is a BLOCKING requirement for QuantoniumOS validation.
+This is a BLOCKING requirement for quantoniumos validation.
 
 PHASE 1.2: Fix NIST Frequency Test Failures
 Timeline: 2-4 weeks
@@ -28,14 +28,14 @@ class NISTRandomnessTests:
         self.alpha = 0.01  # Significance level (p-value threshold)
     
     def generate_test_bits(self, n_bits: int = 1000000) -> List[int]:
-        """Generate bits from QuantoniumOS PRNG for testing."""
+        """Generate bits from quantoniumos PRNG for testing."""
         try:
-            # Import QuantoniumOS PRNG
+            # Import quantoniumos PRNG
             from algorithms.rft.crypto.primitives.quantum_prng import QuantumPRNG
             prng = QuantumPRNG()
             return prng.generate_bits(n_bits)
         except ImportError:
-            print("⚠️ WARNING: QuantoniumOS PRNG not found, using numpy fallback")
+            print("⚠️ WARNING: quantoniumos PRNG not found, using numpy fallback")
             # Fallback for demonstration
             return list(np.random.randint(0, 2, n_bits))
     
@@ -319,7 +319,7 @@ class NISTRandomnessTests:
         print(f"\n📊 Results saved to: {results_path}")
 
 def main():
-    """Run NIST randomness tests on QuantoniumOS PRNG."""
+    """Run NIST randomness tests on quantoniumos PRNG."""
     tester = NISTRandomnessTests()
     
     # Generate test bits

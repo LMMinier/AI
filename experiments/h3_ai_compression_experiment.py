@@ -13,7 +13,7 @@ This is an HONEST scientific experiment:
 - We test inference at each ratio
 - We measure degradation quantitatively
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: December 21, 2025
 """
 

@@ -2,7 +2,7 @@
 
 **Date:** November 23, 2025  
 **Status:** Experimental / Proposed  
-**Context:** QuantoniumOS Research  
+**Context:** quantoniumos Research  
 
 ---
 

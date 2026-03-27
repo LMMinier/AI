@@ -3,7 +3,7 @@
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 Hardware Test Results Visualization
-Generates comprehensive figures for QuantoniumOS hardware implementations
+Generates comprehensive figures for quantoniumos hardware implementations
 """
 
 import re
@@ -62,7 +62,7 @@ def parse_rft_test_log(log_file):
 def plot_frequency_spectra(tests, output_dir):
     """Plot frequency domain spectra for all tests"""
     fig, axes = plt.subplots(3, 3, figsize=(16, 12))
-    fig.suptitle('QuantoniumOS Hardware RFT - Frequency Domain Analysis\n8×8 CORDIC Implementation', 
+    fig.suptitle('quantoniumos Hardware RFT - Frequency Domain Analysis\n8×8 CORDIC Implementation', 
                  fontsize=16, fontweight='bold')
     
     axes = axes.flatten()
@@ -140,7 +140,7 @@ def plot_energy_comparison(tests, output_dir):
 def plot_phase_analysis(tests, output_dir):
     """Plot phase information for selected tests"""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-    fig.suptitle('QuantoniumOS Hardware RFT - Phase Analysis\nComplex Frequency Domain Representation', 
+    fig.suptitle('quantoniumos Hardware RFT - Phase Analysis\nComplex Frequency Domain Representation', 
                  fontsize=14, fontweight='bold')
     
     axes = axes.flatten()
@@ -185,7 +185,7 @@ def plot_test_suite_overview(tests, output_dir):
     fig = plt.figure(figsize=(16, 10))
     gs = fig.add_gridspec(3, 3, hspace=0.3, wspace=0.3)
     
-    fig.suptitle('QuantoniumOS Hardware RFT - Test Suite Overview\n' + 
+    fig.suptitle('quantoniumos Hardware RFT - Test Suite Overview\n' + 
                  'CORDIC-based 8×8 Transform with Q1.15 Fixed-Point Arithmetic',
                  fontsize=16, fontweight='bold')
     
@@ -286,7 +286,7 @@ def plot_hardware_architecture(output_dir):
     ax.set_ylim(0, 10)
     ax.axis('off')
     
-    fig.suptitle('QuantoniumOS Hardware Architecture\nRFT Middleware Engine Block Diagram',
+    fig.suptitle('quantoniumos Hardware Architecture\nRFT Middleware Engine Block Diagram',
                  fontsize=16, fontweight='bold', y=0.98)
     
     # Draw blocks with connections
@@ -356,7 +356,7 @@ def plot_hardware_architecture(output_dir):
 def plot_test_verification_metrics(output_dir):
     """Create test verification metrics visualization - REAL DATA ONLY"""
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    fig.suptitle('QuantoniumOS Hardware - Test Verification Results\n' +
+    fig.suptitle('quantoniumos Hardware - Test Verification Results\n' +
                  'Actual Simulation Data from Icarus Verilog',
                  fontsize=14, fontweight='bold')
     
@@ -427,7 +427,7 @@ def plot_test_verification_metrics(output_dir):
 
 def generate_summary_report(tests, output_dir):
     """Generate markdown summary report"""
-    report = f"""# QuantoniumOS Hardware Implementation - Visualization Report
+    report = f"""# quantoniumos Hardware Implementation - Visualization Report
 
 **Generated:** {Path(__file__).name}
 **Date:** November 20, 2025
@@ -488,7 +488,7 @@ Status: **✅ ALL PASSED**
 - Full pipeline operation
 
 ---
-*QuantoniumOS Hardware Implementation*
+*quantoniumos Hardware Implementation*
 *Copyright (C) 2025 Luis M. Minier / quantoniumos*
 """
     
@@ -502,7 +502,7 @@ Status: **✅ ALL PASSED**
 def main():
     """Main execution"""
     print("╔════════════════════════════════════════════════════════════╗")
-    print("║  QuantoniumOS Hardware Test Results Visualization         ║")
+    print("║  quantoniumos Hardware Test Results Visualization         ║")
     print("║  Generating comprehensive figures and analysis             ║")
     print("╚════════════════════════════════════════════════════════════╝\n")
     

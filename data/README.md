@@ -50,7 +50,7 @@ USE_REAL_DATA=1 python scripts/test_real_data.py --json  # CI-friendly output
 ```
 usage: test_real_data.py [-h] [--ecg] [--eeg] [--genomics] [--mri] [--verbose] [--json]
 
-Real-Data Validation CLI for QuantoniumOS RFT
+Real-Data Validation CLI for quantoniumos RFT
 
 options:
   --ecg         Test MIT-BIH ECG only

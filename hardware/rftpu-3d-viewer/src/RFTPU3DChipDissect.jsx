@@ -29,7 +29,7 @@ const smoothDamp = (current, target, velocity, smoothTime, deltaTime) => {
 // Interactive 3D Hardware Visualization
 // Based on quantoniumos_unified_engines.sv & rftpu_architecture.tlv
 // USPTO Patent Application #19/169,399 • DOI: 10.5281/zenodo.17822056
-// Copyright (C) 2025 Luis M. Minier / QuantoniumOS
+// Copyright (C) 2025 Luis M. Minier / quantoniumos
 // ===============================================
 
 // ===============================================
@@ -343,10 +343,10 @@ const EXPLANATIONS = {
     specs: "Rounds: 48 • Gates: 45,000 • F-function: 8,500 gates • Power: 280mW • Freq: 1.4GHz (clk_feistel)"
   },
   qlogo: {
-    name: "QuantoniumOS / RFT-Processor Logo",
-    simple: "The 'Q' represents QuantoniumOS - the hybrid computational framework implementing the Resonant Fourier Transform. Created by Luis M. Minier.",
+    name: "quantoniumos / RFT-Processor Logo",
+    simple: "The 'Q' represents quantoniumos - the hybrid computational framework implementing the Resonant Fourier Transform. Created by Luis M. Minier.",
     technical: "Brand identifier for USPTO Patent Application #19/169,399 - Hybrid Computational Framework for Quantum and Resonance Simulation using Resonant Fourier Transform.",
-    specs: "Patent: USPTO #19/169,399 • Filed: 2024 • Inventor: Luis M. Minier • Framework: QuantoniumOS"
+    specs: "Patent: USPTO #19/169,399 • Filed: 2024 • Inventor: Luis M. Minier • Framework: quantoniumos"
   },
   dma: {
     name: "DMA Ingress Controller (rpu_dma_ingress)",
@@ -433,8 +433,8 @@ const WEBFPGA_EXPLANATIONS = {
     specs: "Achieved: 21.9 MHz (static) / 36.15 MHz (placement) • Target: 1 MHz • Margin: 21.9×"
   },
   qlogo_fpga: {
-    name: "QuantoniumOS Logo (FPGA)",
-    simple: "QuantoniumOS brand identifier. This FPGA implementation proves the RFT algorithm works on real hardware - synthesis complete, bitstream generated.",
+    name: "quantoniumos Logo (FPGA)",
+    simple: "quantoniumos brand identifier. This FPGA implementation proves the RFT algorithm works on real hardware - synthesis complete, bitstream generated.",
     technical: "WebFPGA bitstream timestamp: Tue Nov 25 01:27:51 AM UTC 2025. Ready to flash to physical hardware via webfpga.io.",
     specs: "Status: ✅ SYNTHESIZED • Bitstream: Ready • Platform: webfpga.io • Date: 2025-11-25"
   }

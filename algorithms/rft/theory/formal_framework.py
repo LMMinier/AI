@@ -7,7 +7,7 @@ Resonant Fourier Transform (RFT) - Formal Mathematical Framework
 This module provides the formal mathematical derivation and proofs
 for the Resonant Fourier Transform, suitable for academic publication.
 
-Author: QuantoniumOS Research
+Author: quantoniumos Research
 Date: December 2025
 """
 

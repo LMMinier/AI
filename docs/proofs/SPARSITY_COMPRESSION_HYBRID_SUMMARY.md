@@ -259,5 +259,5 @@ Test: Quasi-periodic Signal
 
 **Status:** All sparsity/compression RFT/DCT hybrid theorems are accurate, properly documented, and finalized.
 
-**Signed:** QuantoniumOS Verification System  
+**Signed:** quantoniumos Verification System  
 **Date:** December 7, 2025

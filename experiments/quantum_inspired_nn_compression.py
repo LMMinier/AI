@@ -27,7 +27,7 @@ def explain_the_connection():
     print("""
 YOUR INSIGHT IS ACTUALLY PROFOUND. Let me explain:
 
-The "quantum simulation" in QuantoniumOS is based on:
+The "quantum simulation" in quantoniumos is based on:
 1. Golden ratio (φ) phase modulation → creates quasi-periodic bases
 2. Zero coherence (η=0) → orthogonal decomposition
 3. Vertex-based computation → graph structure encoding

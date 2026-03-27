@@ -301,7 +301,7 @@ def fig3_framework_flow():
     ax.text(6.8, 0.7, 'iCE40UP5K', ha='center', fontsize=8, style='italic')
     ax.text(8.7, 0.7, f'{WEBFPGA_RESULTS["luts"]} LUTs', ha='center', fontsize=8, style='italic')
     
-    ax.set_title('QuantoniumOS Design Framework', fontsize=11)
+    ax.set_title('quantoniumos Design Framework', fontsize=11)
     
     plt.tight_layout()
     fig.savefig(OUTPUT_DIR / 'fig3_framework_flow.pdf')

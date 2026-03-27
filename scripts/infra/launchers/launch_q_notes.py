@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 ﻿#!/usr/bin/env python3
 """
-QuantoniumOS Q-Notes
+quantoniumos Q-Notes
 ==================
 Secure note-taking application
 """
@@ -234,7 +234,7 @@ class QNotesApp(AppWindow):
                 welcome_note = {
                     "id": "welcome",
                     "title": "Welcome to Q-Notes",
-                    "content": "Welcome to Q-Notes!\n\nThis is a secure note-taking application built on the QuantoniumOS platform.\n\nKey features:\n- Quantum-secure encryption\n- Simple and intuitive interface\n- Integration with QuantoniumOS\n\nEnjoy using Q-Notes!\n\nThe QuantoniumOS Team",
+                    "content": "Welcome to Q-Notes!\n\nThis is a secure note-taking application built on the quantoniumos platform.\n\nKey features:\n- Quantum-secure encryption\n- Simple and intuitive interface\n- Integration with quantoniumos\n\nEnjoy using Q-Notes!\n\nThe quantoniumos Team",
                     "created": datetime.datetime.now().isoformat(),
                     "modified": datetime.datetime.now().isoformat()
                 }
@@ -405,7 +405,7 @@ class QNotesTerminal(AppTerminal):
                 welcome_note = {
                     "id": "welcome",
                     "title": "Welcome to Q-Notes",
-                    "content": "Welcome to Q-Notes!\n\nThis is a secure note-taking application built on the QuantoniumOS platform.\n\nKey features:\n- Quantum-secure encryption\n- Simple and intuitive interface\n- Integration with QuantoniumOS\n\nEnjoy using Q-Notes!\n\nThe QuantoniumOS Team",
+                    "content": "Welcome to Q-Notes!\n\nThis is a secure note-taking application built on the quantoniumos platform.\n\nKey features:\n- Quantum-secure encryption\n- Simple and intuitive interface\n- Integration with quantoniumos\n\nEnjoy using Q-Notes!\n\nThe quantoniumos Team",
                     "created": datetime.datetime.now().isoformat(),
                     "modified": datetime.datetime.now().isoformat()
                 }

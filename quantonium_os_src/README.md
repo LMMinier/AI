@@ -1,6 +1,6 @@
-# QuantoniumOS — Unified Framework (Claim 4)
+# quantoniumos — Unified Framework (Claim 4)
 
-> **License:** LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+> **License:** LicenseRef-quantoniumos-Claims-NC (research/education only)
 > **Patent:** USPTO Application 19/169,399, Claim 4 — Hybrid Mode Integration
 > **Contact:** luisminier79@gmail.com for commercial licensing
 

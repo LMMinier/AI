@@ -1,6 +1,6 @@
 # Component Deep Dive
 
-This document provides detailed information about each major component in QuantoniumOS.
+This document provides detailed information about each major component in quantoniumos.
 
 ## 1. Assembly & Optimization Layer
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-Test Vector Generator for QuantoniumOS Verilog Implementation
+Test Vector Generator for quantoniumos Verilog Implementation
 Generates reference outputs from Python to verify hardware correctness
 """
 
@@ -17,10 +17,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 try:
     from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
     from algorithms.crypto.crypto_benchmarks.rft_sis.rft_sis_hash_v31 import RFTSISHashV31, Point2D
-    print("✓ Successfully imported QuantoniumOS modules")
+    print("✓ Successfully imported quantoniumos modules")
 except ImportError as e:
     print(f"✗ Import error: {e}")
-    print("Make sure you're running from the QuantoniumOS root directory")
+    print("Make sure you're running from the quantoniumos root directory")
     sys.exit(1)
 
 
@@ -301,7 +301,7 @@ def generate_golden_ratio_constants(output_file="golden_ratio_constants.vh"):
 def main():
     """Generate all test vectors"""
     print("="*60)
-    print("QuantoniumOS Hardware Test Vector Generator")
+    print("quantoniumos Hardware Test Vector Generator")
     print("="*60)
     
     # Create output directory

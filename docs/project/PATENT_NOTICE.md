@@ -1,4 +1,4 @@
-# PATENT NOTICE - QuantoniumOS
+# PATENT NOTICE - quantoniumos
 
 **Version 2.1 — March 2026**
 
@@ -7,8 +7,9 @@
 ## USPTO Application 19/169,399
 
 **Title:** Hybrid Computational Framework for Quantum and Resonance Simulation  
+**Priority Date:** January 26, 2025
 **Filing Date:** April 3, 2025  
-**First Named Inventor:** Luis Michael Minier  
+**First Named Inventor:** Luis M. Minier (Maicol)  
 **Confirmation No.:** 6802  
 **Status:** Pending
 
@@ -66,7 +67,7 @@ A unified computational framework comprising the symbolic transformation engine 
 - **Synchronized Orchestration:** Dynamic resource allocation and topological integrity maintained through synchronized orchestration
 - **Modular Phase-Aware Architecture:** Suitable for symbolic simulation, secure communication, and nonbinary data management
 
-This is the operating framework — the "OS" — that integrates and runs Claims 1-3 as a unified system.
+This is the framework layer that integrates and runs Claims 1-3 as a unified system.
 
 ---
 
@@ -179,7 +180,7 @@ The following marks are trademarks of Luis M. Minier:
 
 | Mark | Status |
 |------|--------|
-| **QuantoniumOS** | ™ Common Law |
+| **quantoniumos** | ™ Common Law |
 | **RFTPU** | ™ Common Law |
 | **Φ-RFT** | ™ Common Law |
 | **Resonant Fourier Transform** | ™ Common Law |

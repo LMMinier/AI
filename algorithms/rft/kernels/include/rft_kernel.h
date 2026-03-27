@@ -11,11 +11,11 @@
  * - SIMD optimization support
  * - Resonance-based basis functions
  * 
- * Author: QuantoniumOS Team
+ * Author: quantoniumos Team
  * License: See LICENSE.md
  */
 
-/* SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+/* SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
  * Copyright (C) 2025 Luis M. Minier / quantoniumos
  * Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
  * (research/education only). Commercial rights require a separate license.

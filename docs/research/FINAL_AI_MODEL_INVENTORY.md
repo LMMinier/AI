@@ -1,4 +1,4 @@
-# QuantoniumOS – Model & Codec Inventory (September 2025)
+# quantoniumos – Model & Codec Inventory (September 2025)
 
 Earlier versions of this document referenced dozens of quantum-compressed models and multi-gigabyte HuggingFace checkpoints that are **not** present in the current repository snapshot. This page lists the assets that actually exist, along with the evidence collected during the latest audit.
 
@@ -64,7 +64,7 @@ An orphaned 224 MB chunk (`transformer_h_0_attn_c_attn_weight.json`) formerly 
 `tools/real_hf_model_compressor.py` expects a downloaded model at `hf_models/downloaded/DialoGPT-small`. Running the script without that directory prints:
 
 ```
-✅ Using QuantoniumOS RFT engine
+✅ Using quantoniumos RFT engine
 ❌ Model not found at .../hf_models/downloaded/DialoGPT-small
 ```
 

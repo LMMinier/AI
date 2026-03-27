@@ -1,4 +1,4 @@
-# QuantoniumOS WebFPGA Minimal Synthesis Report
+# quantoniumos WebFPGA Minimal Synthesis Report
 
 **Date:** March 24, 2026  
 **Target:** WebFPGA (Lattice iCE40UP5K)  
@@ -194,7 +194,7 @@ The minimal build achieves **7.5× higher clock frequency** and uses **76% fewer
 
 ## Patent & Licensing
 
-- **SPDX License:** `LicenseRef-QuantoniumOS-Claims-NC`
+- **SPDX License:** `LicenseRef-quantoniumos-Claims-NC`
 - **Copyright:** © 2025–2026 Luis M. Minier / quantoniumos
 - **Patent Application:** USPTO #19/169,399
 - **Claims File:** Listed in `CLAIMS_PRACTICING_FILES.txt`

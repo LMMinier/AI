@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC -->
+<!-- SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC -->
 
 # CWRU Bearing Fault Detection Benchmark
 ## RFT vs FFT vs STFT — Industrial Vibration Monitoring

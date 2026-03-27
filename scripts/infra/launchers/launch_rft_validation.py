@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 ﻿#!/usr/bin/env python3
 """
-QuantoniumOS RFT Scientific Validation Launcher
+quantoniumos RFT Scientific Validation Launcher
 ==============================================
 Interactive test suite and visualizer for validating the RFT implementation.
 """
@@ -245,7 +245,7 @@ class MatplotlibCanvas(FigureCanvas):
 class RFTValidatorApp(AppWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("RFT Scientific Validator - QuantoniumOS")
+        self.setWindowTitle("RFT Scientific Validator - quantoniumos")
         self.resize(1200, 800)
         
         # State
@@ -283,7 +283,7 @@ class RFTValidatorApp(AppWindow):
         self.setLayout(main_layout)
         
         # Header
-        header = QLabel("QuantoniumOS - RFT Scientific Validation Suite")
+        header = QLabel("quantoniumos - RFT Scientific Validation Suite")
         header.setFont(QFont("Arial", 16, QFont.Bold))
         header.setAlignment(Qt.AlignCenter)
         header.setStyleSheet("margin: 10px;")

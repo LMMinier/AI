@@ -6,7 +6,7 @@ RFT vs FFT Competitive Benchmark Suite
 =====================================
 
 Critical validation test comparing RFT performance against standard FFT.
-This is a BLOCKING requirement for QuantoniumOS validation.
+This is a BLOCKING requirement for quantoniumos validation.
 
 PHASE 1.1: Competitive Transform Benchmarks
 Timeline: 1-2 weeks
@@ -21,7 +21,7 @@ from scipy.fftpack import fft, ifft
 from typing import Dict, List, Tuple
 import matplotlib.pyplot as plt
 
-# Import QuantoniumOS RFT implementation
+# Import quantoniumos RFT implementation
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -280,7 +280,7 @@ class TransformBenchmark:
 
 ## Executive Summary
 
-This report presents competitive benchmarks between QuantoniumOS RFT and standard FFT implementations.
+This report presents competitive benchmarks between quantoniumos RFT and standard FFT implementations.
 
 ## Speed Performance
 

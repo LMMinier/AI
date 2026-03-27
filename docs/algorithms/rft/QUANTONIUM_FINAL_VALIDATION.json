@@ -1,7 +1,7 @@
 {
   "validation_date": "2025-09-06",
   "updated": "2025-11-29",
-  "system": "QuantoniumOS Symbolic Compression Engine",
+  "system": "quantoniumos Symbolic Compression Engine",
   "status": "INTERNAL VALIDATION COMPLETE",
   "note": "This is a structured state compression engine, NOT general quantum simulation",
   "validated_properties": [

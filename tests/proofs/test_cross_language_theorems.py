@@ -4,7 +4,7 @@ Cross-Language Verification Tests for RFT Theorems 10-12
 This test suite validates that Theorem 10-12 implementations are consistent
 across all code stacks for IP verification evidence.
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 License: See LICENSE.md
 """
 

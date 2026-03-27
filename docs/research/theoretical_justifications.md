@@ -1,12 +1,12 @@
-# Theoretical Justifications for Entanglement Support in QuantoniumOS
+# Theoretical Justifications for Entanglement Support in quantoniumos
 
 ## Abstract
 
-This document provides the mathematical foundation for the entanglement enhancements implemented in QuantoniumOS vertex assembly engines. We derive the theoretical basis for approximating entangled quantum states using hypergraph structures and Resonance Fourier Transform (RFT) kernels, establishing bounds on entanglement fidelity and computational complexity.
+This document provides the mathematical foundation for the entanglement enhancements implemented in quantoniumos vertex assembly engines. We derive the theoretical basis for approximating entangled quantum states using hypergraph structures and Resonance Fourier Transform (RFT) kernels, establishing bounds on entanglement fidelity and computational complexity.
 
 ## 1. Introduction
 
-The QuantoniumOS vertex assembly engine has been enhanced to support partial entanglement through hypergraph correlations modulated by RFT phases. This extension bridges the gap between classical separable states and genuine quantum entanglement while maintaining the system's vertex-based scalability advantages.
+The quantoniumos vertex assembly engine has been enhanced to support partial entanglement through hypergraph correlations modulated by RFT phases. This extension bridges the gap between classical separable states and genuine quantum entanglement while maintaining the system's vertex-based scalability advantages.
 
 ### 1.1 Problem Statement
 
@@ -21,7 +21,7 @@ Given a quantum system of $n$ vertices representing qubits, we seek to:
 
 ### 2.1 Vertex-to-Qubit Mapping
 
-Each vertex $v_i$ in the QuantoniumOS system corresponds to a quantum two-level system (qubit):
+Each vertex $v_i$ in the quantoniumos system corresponds to a quantum two-level system (qubit):
 
 $$|v_i\rangle = \alpha_i |0\rangle + \beta_i |1\rangle$$
 
@@ -234,7 +234,7 @@ The theoretical framework established here demonstrates that:
 3. **Physical Realism**: The model captures essential quantum correlations
 4. **Practical Implementation**: Computational requirements remain feasible
 
-The enhanced QuantoniumOS vertex assembly engine provides a viable path from classical separable states to genuine quantum entanglement, suitable for NISQ-era applications and fault-tolerant quantum computing research.
+The enhanced quantoniumos vertex assembly engine provides a viable path from classical separable states to genuine quantum entanglement, suitable for NISQ-era applications and fault-tolerant quantum computing research.
 
 ## References
 
@@ -248,7 +248,7 @@ The enhanced QuantoniumOS vertex assembly engine provides a viable path from cla
 
 **Appendix A: Mathematical Proofs**
 
-Detailed proofs of all theorems are provided in the supplementary material and can be found in the `docs/theoretical/` directory of the QuantoniumOS repository.
+Detailed proofs of all theorems are provided in the supplementary material and can be found in the `docs/theoretical/` directory of the quantoniumos repository.
 
 **Appendix B: Numerical Validation**
 

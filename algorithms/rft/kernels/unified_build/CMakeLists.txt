@@ -1,8 +1,8 @@
-# QuantoniumOS Unified Build System
+# quantoniumos Unified Build System
 # Builds all 3 engines: OS + Crypto + Quantum
 
 cmake_minimum_required(VERSION 3.15)
-project(QuantoniumOS_Engines VERSION 1.0 LANGUAGES C CXX ASM_NASM)
+project(quantoniumos_Engines VERSION 1.0 LANGUAGES C CXX ASM_NASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
@@ -258,7 +258,7 @@ add_custom_target(clean_bloat
 )
 
 # Print configuration
-message(STATUS "QuantoniumOS Engine Configuration:")
+message(STATUS "quantoniumos Engine Configuration:")
 message(STATUS "  Crypto Engine: ${BUILD_CRYPTO_ENGINE}")
 message(STATUS "  Quantum Engine: ${BUILD_QUANTUM_ENGINE}")
 message(STATUS "  OS Engine: ${BUILD_OS_ENGINE}")

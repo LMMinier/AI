@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-SPX-Proprietary
-# Copyright (C) 2025 Luis M. Minier / QuantoniumOS
+# Copyright (C) 2025 Luis M. Minier / quantoniumos
 # See LICENSE-SPX-PROPRIETARY.md for terms.
 """
-System Monitor — QuantoniumOS Performance Dashboard (Layer 5, Claim 4)
+System Monitor — quantoniumos Performance Dashboard (Layer 5, Claim 4)
 ======================================================================
 
 PyQt5 application providing real-time CPU/memory/disk monitoring alongside
@@ -115,7 +115,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("System Monitor - QuantoniumOS")
+        self.setWindowTitle("System Monitor - quantoniumos")
         self.setGeometry(100, 100, 900, 700)
         
         central = QWidget()
@@ -202,7 +202,7 @@ class MainWindow(QMainWindow):
         self.update_stats()
     
     def set_dark_theme(self):
-        """Apply the QuantoniumOS dark stylesheet to all child widgets."""
+        """Apply the quantoniumos dark stylesheet to all child widgets."""
         self.setStyleSheet("""
             QMainWindow, QWidget { background-color: #1a1a1a; color: #ffffff; }
             QGroupBox { border: 2px solid #00aaff; border-radius: 5px; margin-top: 10px; padding-top: 10px; color: #00aaff; font-weight: bold; }

@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 ﻿#!/usr/bin/env python3
 """
-QuantoniumOS Q-Vault
+quantoniumos Q-Vault
 =================
 Secure quantum-encrypted password vault
 """

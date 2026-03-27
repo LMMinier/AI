@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 ﻿#!/usr/bin/env python3
 """
-QuantoniumOS App Launcher Base
+quantoniumos App Launcher Base
 ==============================
 Base class for app launchers
 """

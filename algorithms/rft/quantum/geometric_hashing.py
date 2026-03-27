@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-Geometric Hashing - QuantoniumOS
+Geometric Hashing - quantoniumos
 ================================
 
 Geometric hashing algorithms for spatial data structures and collision detection.

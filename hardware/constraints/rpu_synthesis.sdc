@@ -1,9 +1,9 @@
 # ============================================================================
-# QuantoniumOS RPU Synthesis Constraints (SDC)
+# quantoniumos RPU Synthesis Constraints (SDC)
 # Derived from PHYSICAL_DESIGN_SPEC.md — December 2025
 # Target: TSMC N7FF @ 950 MHz tile clock
 # ============================================================================
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 
 # ============================================================================

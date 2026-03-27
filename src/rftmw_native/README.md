@@ -1,6 +1,6 @@
 # RFTMW Native - High-Performance C++/ASM Extension
 
-This module provides C++/SIMD/ASM-accelerated implementations of the QuantoniumOS
+This module provides C++/SIMD/ASM-accelerated implementations of the quantoniumos
 RFTMW (Resonance Field Theory Middleware) stack.
 
 ---
@@ -274,4 +274,4 @@ print(f"Canonical RFT magnitude match: {np.allclose(np.abs(canonical_x), np.abs(
 ## License
 
 AGPL-3.0-or-later for the native module.
-ASM kernels from algorithms/rft/kernels/ are under LicenseRef-QuantoniumOS-Claims-NC.
+ASM kernels from algorithms/rft/kernels/ are under LicenseRef-quantoniumos-Claims-NC.

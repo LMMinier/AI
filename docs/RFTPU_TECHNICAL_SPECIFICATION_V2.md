@@ -692,7 +692,7 @@ cd hardware && yosys -p "read_verilog -sv fpga_top.sv; synth_ice40 -top fpga_top
 
 > **Embodiment of US Patent Application 19/169,399**  
 > *"Resonance Fourier Transform Methods and Apparatus for Signal Processing and Cryptographic Applications"*  
-> © 2025 QuantoniumOS Contributors  
+> © 2025 quantoniumos Contributors  
 > Licensed under non-commercial license with patent claims.  
 > Commercial licensing available upon request.
 

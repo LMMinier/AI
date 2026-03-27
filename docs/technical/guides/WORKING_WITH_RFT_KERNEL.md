@@ -1,10 +1,10 @@
 # Working with the RFT Kernel
 
-This guide covers everything you need to know about working with the Resonance Fourier Transform (RFT) kernel in QuantoniumOS.
+This guide covers everything you need to know about working with the Resonance Fourier Transform (RFT) kernel in quantoniumos.
 
 ## Overview
 
-The RFT kernel is the mathematical heart of QuantoniumOS. It provides high-performance quantum-inspired transforms using golden ratio parameterization.
+The RFT kernel is the mathematical heart of quantoniumos. It provides high-performance quantum-inspired transforms using golden ratio parameterization.
 
 **Key Features:**
 - Unitary transforms with <1e-12 precision

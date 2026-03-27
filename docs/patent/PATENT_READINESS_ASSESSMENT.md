@@ -1,4 +1,4 @@
-# QuantoniumOS Patent Readiness Assessment
+# quantoniumos Patent Readiness Assessment
 
 > **Last Updated:** March 24, 2026 — All performance claims in this document are sourced directly from `docs/research/benchmarks/VERIFIED_BENCHMARKS.md`. No speculative or unverified numbers appear here.
 

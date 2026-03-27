@@ -1,11 +1,11 @@
 # How to Add a New Application
 
-This guide walks you through the process of creating a new application for the QuantoniumOS desktop environment.
+This guide walks you through the process of creating a new application for the quantoniumos desktop environment.
 
 ## Prerequisites
 
 - Basic knowledge of Python and PyQt5
-- Understanding of the QuantoniumOS architecture
+- Understanding of the quantoniumos architecture
 - Development environment set up (see [Quick Start](../../onboarding/QUICK_START.md))
 
 ## Step 1: Create Application Directory
@@ -36,7 +36,7 @@ my_new_app/
 
 ## Step 3: Implement the Main Application Class
 
-Create `main.py` with the standard QuantoniumOS application pattern:
+Create `main.py` with the standard quantoniumos application pattern:
 
 ```python
 #!/usr/bin/env python3
@@ -62,7 +62,7 @@ class MyNewApp(QMainWindow):
     """
     Main application class for My New App.
     
-    This class follows the standard QuantoniumOS application pattern:
+    This class follows the standard quantoniumos application pattern:
     - RFT integration with graceful fallback
     - Golden ratio UI proportions
     - Standard theme integration
@@ -99,7 +99,7 @@ class MyNewApp(QMainWindow):
     def init_ui(self):
         """Initialize the user interface"""
         # Set window properties
-        self.setWindowTitle("My New App — QuantoniumOS")
+        self.setWindowTitle("My New App — quantoniumos")
         
         # Calculate dimensions using golden ratio
         width = int(800)
@@ -127,7 +127,7 @@ class MyNewApp(QMainWindow):
         
     def load_styles(self):
         """Load application styles"""
-        # Use the standard QuantoniumOS color scheme
+        # Use the standard quantoniumos color scheme
         self.setStyleSheet("""
             QMainWindow {
                 background-color: #1e1e1e;
@@ -294,7 +294,7 @@ def test_app_creation(app):
     """Test that the app can be created"""
     window = MyNewApp()
     assert window is not None
-    assert window.windowTitle() == "My New App — QuantoniumOS"
+    assert window.windowTitle() == "My New App — quantoniumos"
 
 def test_rft_fallback(app):
     """Test that app works without RFT"""
@@ -351,12 +351,12 @@ Save user preferences:
 from PyQt5.QtCore import QSettings
 
 def save_settings(self):
-    settings = QSettings("QuantoniumOS", "MyNewApp")
+    settings = QSettings("quantoniumos", "MyNewApp")
     settings.setValue("window_geometry", self.saveGeometry())
     settings.setValue("user_preference", self.preference_value)
 
 def load_settings(self):
-    settings = QSettings("QuantoniumOS", "MyNewApp")
+    settings = QSettings("quantoniumos", "MyNewApp")
     geometry = settings.value("window_geometry")
     if geometry:
         self.restoreGeometry(geometry)

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 #
-# This file is part of QuantoniumOS.
+# This file is part of quantoniumos.
 #
-# This file is a "Covered File" under the "QuantoniumOS Research License –
+# This file is a "Covered File" under the "quantoniumos Research License –
 # Claims-Practicing Implementations (Non-Commercial)".
 #
 # You may use this file ONLY for research, academic, or teaching purposes.
@@ -62,7 +62,7 @@ Container Format (per tensor JSON):
 Decoding reconstructs coarse coefficients and (optionally) applies the residual
 predictor:  logA' = logA_coarse + delta_logA  ;  phase' = clamp(phase_coarse + delta_phase).
 
-Author: QuantoniumOS Hybrid Compression Initiative
+Author: quantoniumos Hybrid Compression Initiative
 License: MIT
 """
 from __future__ import annotations

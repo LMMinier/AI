@@ -6,7 +6,7 @@
 
 ## Test Setup
 
-**Corpus:** QuantoniumOS source code (Python files) + JSON data
+**Corpus:** quantoniumos source code (Python files) + JSON data
 - 3 Python files (4096-sample windows each)
 - 1 JSON file (1412 bytes)
 - Total: 4 test files
@@ -92,7 +92,7 @@ Transform methods are **competitive in speed**:
 
 ### Validated (Real Data)
 
-> "On QuantoniumOS Python source code, H3 cascade achieves 2.30 BPP—10.5% better than gzip (2.57 BPP) and 9.8% better than bzip2 (2.55 BPP)—while maintaining 16.86 dB PSNR. The frequency-domain variant (FH3) achieves near-lossless quality (18.18 dB) at 2.63 BPP, within 2.3% of gzip's lossless compression."
+> "On quantoniumos Python source code, H3 cascade achieves 2.30 BPP—10.5% better than gzip (2.57 BPP) and 9.8% better than bzip2 (2.55 BPP)—while maintaining 16.86 dB PSNR. The frequency-domain variant (FH3) achieves near-lossless quality (18.18 dB) at 2.63 BPP, within 2.3% of gzip's lossless compression."
 
 ## Limitations Discovered
 

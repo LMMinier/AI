@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-Unified RFT Interface for QuantoniumOS
+Unified RFT Interface for quantoniumos
 ====================================
 
 Provides a single interface to all RFT implementations:
@@ -438,7 +438,7 @@ def benchmark_all_implementations(size: int = 64) -> Dict[str, Dict]:
 
 
 if __name__ == "__main__":
-    print("🔬 QuantoniumOS Unified RFT Interface Test")
+    print("🔬 quantoniumos Unified RFT Interface Test")
     print("=" * 50)
     
     # Check available implementations

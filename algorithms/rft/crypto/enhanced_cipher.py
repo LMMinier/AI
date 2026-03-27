@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -8,7 +8,7 @@
 Enhanced RFT Crypto v2 Implementation
 48-Round Feistel Network with RFT Integration
 
-Implements the cryptographic system described in the QuantoniumOS paper:
+Implements the cryptographic system described in the quantoniumos paper:
 - 48-round Feistel network with 128-bit blocks
 - AES S-box, MixColumns-like diffusion, ARX operations
 - Domain-separated key derivation with golden-ratio parameterization
@@ -42,7 +42,7 @@ class EnhancedRFTCryptoV2:
     """
     Enhanced RFT Crypto v2: 48-round Feistel with RFT-informed design.
     
-    Experimental implementation of the QuantoniumOS internal design with:
+    Experimental implementation of the quantoniumos internal design with:
     - Domain-separated key derivation
     - Golden-ratio parameterization
     - Comprehensive diffusion layers
@@ -712,7 +712,7 @@ def validate_enhanced_crypto(metrics_kwargs: Optional[dict] = None) -> dict:
     
     # Test vector
     master_key = b"RFT_TEST_KEY_2025_GOLDEN_RATIO__"  # 32 bytes
-    test_message = b"QuantoniumOS RFT Crypto Test Vector for Research Paper Validation"
+    test_message = b"quantoniumos RFT Crypto Test Vector for Research Paper Validation"
     
     cipher = EnhancedRFTCryptoV2(master_key)
     

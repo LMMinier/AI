@@ -6,7 +6,7 @@ RFT Proof & Validation CLI Runner
 =================================
 
 Unified command-line interface for running all mathematical proofs,
-theorem validations, and reproducibility tests for QuantoniumOS.
+theorem validations, and reproducibility tests for quantoniumos.
 
 Usage:
     python scripts/run_proofs.py                    # Run all proofs
@@ -16,7 +16,7 @@ Usage:
     python scripts/run_proofs.py --full             # Full validation suite
     python scripts/run_proofs.py --hardware         # FPGA/TLV validation
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 """
 
 import argparse
@@ -180,7 +180,7 @@ def compute_coherence(x, coeffs):
     return abs(total_energy - coeff_energy) / max(total_energy, 1e-10)
 
 # Test signal: ASCII text
-x = np.array([ord(c) for c in 'Hello, QuantoniumOS!'], dtype=float)
+x = np.array([ord(c) for c in 'Hello, quantoniumos!'], dtype=float)
 x = (x - x.mean()) / (x.std() + 1e-10)
 
 # H3 cascade: hierarchical DCT

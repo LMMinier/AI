@@ -1,5 +1,5 @@
 
-# QuantoniumOS Quick Start
+# quantoniumos Quick Start
 
 ## Launch the System
 

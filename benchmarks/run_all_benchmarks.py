@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
-# Copyright (c) 2025 QuantoniumOS
+# Copyright (c) 2025 quantoniumos
 #
-# This file is part of QuantoniumOS.
+# This file is part of quantoniumos.
 #
-# QuantoniumOS is free software: you can redistribute it and/or modify
+# quantoniumos is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Affero General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# QuantoniumOS is distributed in the hope that it will be useful,
+# quantoniumos is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU Affero General Public License for more details.
 #
 # You should have received a copy of the GNU Affero General Public License
-# along with QuantoniumOS.  If not, see <https://www.gnu.org/licenses/>.
+# along with quantoniumos.  If not, see <https://www.gnu.org/licenses/>.
 
 """
-QuantoniumOS Formal Benchmark Suite
+quantoniumos Formal Benchmark Suite
 ====================================
 
 Master runner for all benchmark classes.
@@ -384,7 +384,7 @@ def print_summary(results):
     print("  HONEST FRAMING ACROSS ALL CLASSES:")
     print("  ┌─────────────────────────────────────────────────────────────────────┐")
     print("  │  SCIENTIFIC CONTEXT:                                              │")
-    print("  │  QuantoniumOS is a specialized 'microscope' for aperiodic order.   │")
+    print("  │  quantoniumos is a specialized 'microscope' for aperiodic order.   │")
     print("  │  It is NOT a general-purpose replacement for FFT, gzip, or AES.    │")
     print("  │  It excels at analyzing quasi-periodic structures (Class A/B)      │")
     print("  │  but trades computational efficiency for structural precision.     │")
@@ -393,7 +393,7 @@ def print_summary(results):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='QuantoniumOS Benchmark Suite')
+    parser = argparse.ArgumentParser(description='quantoniumos Benchmark Suite')
     parser.add_argument('classes', nargs='*', default=['A', 'B', 'C', 'D', 'E'],
                         help='Classes to run (A, B, C, D, E)')
     parser.add_argument('--install', action='store_true',

@@ -1,4 +1,4 @@
-# QuantoniumOS Project Structure
+# quantoniumos Project Structure
 
 ## Implementation Architecture (September 2025)
 
@@ -43,11 +43,11 @@
 ## Architecture Overview
 
 ```
-QuantoniumOS Implementation:
+quantoniumos Implementation:
 ┌─────────────────────────────────────┐
 │  PyQt5 Applications               │ ← 7 integrated desktop apps
 ├─────────────────────────────────────┤
-│  QuantoniumOS Desktop Manager      │ ← Main desktop environment
+│  quantoniumos Desktop Manager      │ ← Main desktop environment
 ├─────────────────────────────────────┤
 │  Python Core Algorithms           │ ← Mathematical implementations
 ├─────────────────────────────────────┤
@@ -62,7 +62,7 @@ QuantoniumOS Implementation:
 pip install -e .
 ```
 
-### Launch QuantoniumOS
+### Launch quantoniumos
 ```bash
 python quantonium_boot.py
 ```

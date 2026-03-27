@@ -1,4 +1,4 @@
-# QuantoniumOS — Hybrid Computational Framework
+# quantoniumos — Hybrid Computational Framework
 
 [![RFT Framework DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17712905.svg)](https://doi.org/10.5281/zenodo.17712905)
 [![Coherence Paper DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17726611.svg)](https://doi.org/10.5281/zenodo.17726611)
@@ -10,6 +10,14 @@
 [![Theorem E](https://img.shields.io/badge/Theorem%20E-Formally%20Proven%20%E2%80%94%20RIP%20%CE%B4%E2%82%88%3D0.1603-brightgreen.svg)](#theorem-e-formal-proof)
 
 **USPTO Patent Application 19/169,399** — *Hybrid Computational Framework for Quantum and Resonance Simulation*
+
+**Project identity**
+- Name: **quantoniumos** (one word; the final two letters `os` are part of the name, not an acronym)
+- Author: **Luis M. Minier (Maicol)** — independent, self-funded researcher
+- Repository: **https://github.com/LMMinier/quantoniumos**
+- Priority date: **January 26, 2025**
+- License split: **AGPL-3.0** (non-claiming files) / **Research-Only NC** (patent-practicing files)
+- Contact: **luisminier79@gmail.com**
 
 ---
 
@@ -23,7 +31,7 @@ This is **classical signal processing**. No qubits, no quantum gates, no exponen
 
 ## How It Works: Frequency as Infrastructure
 
-Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. QuantoniumOS uses the φ-basis as the **infrastructure itself**. The same unitary matrix $\widetilde{\Phi}$ simultaneously serves three roles that conventional architectures split across separate subsystems:
+Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. quantoniumos uses the φ-basis as the **infrastructure itself**. The same unitary matrix $\widetilde{\Phi}$ simultaneously serves three roles that conventional architectures split across separate subsystems:
 
 ### 1. Storing State — Positional Encoding via Frequency Geometry
 
@@ -39,7 +47,7 @@ The frequency structure holds spatial state the way a memory address holds a poi
 
 ### 2. Computing Logic — The Unitary Matrix as a Gate
 
-Because $\widetilde{\Phi}^\dagger\widetilde{\Phi} = I$ (Theorem 2), the RFT basis is a **unitary operator** — the same mathematical object as a quantum gate. QuantoniumOS uses this directly:
+Because $\widetilde{\Phi}^\dagger\widetilde{\Phi} = I$ (Theorem 2), the RFT basis is a **unitary operator** — the same mathematical object as a quantum gate. quantoniumos uses this directly:
 
 - The RFTMW engine ([`quantonium_os_src/engine/RFTMW.py`](quantonium_os_src/engine/RFTMW.py)) converts binary data to waveforms, applies the φ-basis as a computational transform, and converts back — a complete **Binary → Wave → Compute → Binary** pipeline
 - The `QuantumEngine` inside RFTMW substitutes $\widetilde{\Phi}$ for the DFT matrix inside QFT circuits, running simulated quantum gate operations on classical hardware using standard NumPy arrays
@@ -51,7 +59,7 @@ The transform **is** the logic gate. No separate ALU is needed — the basis mat
 
 ### 3. Composing Structure — Cryptography from Frequency Lattices
 
-Rather than using frequencies only to decompose signals, QuantoniumOS **composes** complex structures from them:
+Rather than using frequencies only to decompose signals, quantoniumos **composes** complex structures from them:
 
 - The RFT-SIS hash ([`algorithms/rft/crypto/rft_sis_hash.py`](algorithms/rft/crypto/rft_sis_hash.py)) builds a lattice matrix $A = A_\phi + R \pmod{q}$ where $A_\phi$ is φ-structured — the security derives from the Short Integer Solution hardness of this specific frequency lattice
 - The 48-round Feistel cipher uses golden-ratio-parameterized key scheduling, where φ modulates the permutation rounds that generate cryptographic diffusion
@@ -152,14 +160,14 @@ Each layer practices one or more claims of **USPTO Patent 19/169,399**:
 
 ## Proprietary Components (Claim 4)
 
-The `quantonium_os_src/` directory implements the **unified framework** of Claim 4. All components are licensed under **LicenseRef-QuantoniumOS-Claims-NC** (research/education only; commercial use requires patent license). The same non-commercial claims license governs the RFT stack itself: canonical transforms, variants, native kernels, and RFT-practicing hardware paths.
+The `quantonium_os_src/` directory implements the **unified framework** of Claim 4. All components are licensed under **LicenseRef-quantoniumos-Claims-NC** (research/education only; commercial use requires patent license). The same non-commercial claims license governs the RFT stack itself: canonical transforms, variants, native kernels, and RFT-practicing hardware paths.
 
 ### Desktop Environment
 
 | Component | Description |
 |-----------|-------------|
 | **Golden Spiral Launcher** | PyQt5 desktop with animated $\phi$-spiral intro, orbital app grid |
-| **App Framework** | Unified launch system for all QuantoniumOS applications |
+| **App Framework** | Unified launch system for all quantoniumos applications |
 
 ### Application Suite
 
@@ -1009,7 +1017,7 @@ pytest tests/test_compression_pipeline.py -v  # Pipeline verification
 
 | License | Applies To | Scope | Commercial | Research |
 |---------|------------|-------|------------|----------|
-| **LicenseRef-QuantoniumOS-Claims-NC** | `quantonium_os_src/`, `algorithms/rft/`, `src/rftmw_native/`, and RFT-practicing `hardware/` paths | Claims 1-4 and all RFT implementations/variants | Requires patent license | Free |
+| **LicenseRef-quantoniumos-Claims-NC** | `quantonium_os_src/`, `algorithms/rft/`, `src/rftmw_native/`, and RFT-practicing `hardware/` paths | Claims 1-4 and all RFT implementations/variants | Requires patent license | Free |
 | **AGPL-3.0** | Tests, examples, benchmarks, and non-claiming support files not listed as covered | Research sandbox / non-claiming support | With AGPL compliance | Free |
 
 **USPTO Application:** 19/169,399 — *Hybrid Computational Framework for Quantum and Resonance Simulation*

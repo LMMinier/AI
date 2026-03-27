@@ -1,7 +1,7 @@
 """
 Test 2: Unitary Fidelity Benchmark
 ===================================
-Protocol  : Test the QuantoniumOS RFT kernel as defined in the patent:
+Protocol  : Test the quantoniumos RFT kernel as defined in the patent:
               Y[k] = FFT(x)[k] * E[k] / sqrt(N)
               E[k] = exp(i*2*pi*frac((k+1)*phi))
             Verify:
@@ -9,7 +9,7 @@ Protocol  : Test the QuantoniumOS RFT kernel as defined in the patent:
               - Phase kernel is unit-modulus (lossless)
               - RFT output has same energy as DFT (Parseval)
               - PSNR of RFT output vs DFT output quantifies signal difference
-Claim     : QuantoniumOS RFT engine — Claim 1 (Symbolic Resonance Fourier
+Claim     : quantoniumos RFT engine — Claim 1 (Symbolic Resonance Fourier
             Transform), Application 19/169,399.
 
 FIX LOG (v2):
@@ -46,7 +46,7 @@ def rft_phase_kernel(N: int) -> np.ndarray:
 
 
 def apply_rft(x: np.ndarray) -> np.ndarray:
-    """Apply QuantoniumOS RFT: Y = E * FFT(x) / sqrt(N)."""
+    """Apply quantoniumos RFT: Y = E * FFT(x) / sqrt(N)."""
     N = len(x)
     E = rft_phase_kernel(N)
     return E * np.fft.fft(x) / np.sqrt(N)

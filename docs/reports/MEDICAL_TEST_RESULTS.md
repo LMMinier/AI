@@ -465,5 +465,5 @@ pytest tests/medical/ --real-data -v
 ---
 
 **Report Generated:** December 9, 2025  
-**System:** QuantoniumOS Medical Test Suite v1.0  
+**System:** quantoniumos Medical Test Suite v1.0  
 **Validation Status:** ✅ All synthetic tests passed; real-data tests pending dataset download

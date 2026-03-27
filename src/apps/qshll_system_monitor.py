@@ -3,7 +3,7 @@
 ﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-QuantoniumOS System Monitor (Futura Minimal)
+quantoniumos System Monitor (Futura Minimal)
 - Clean card layout ΓÇó Light/Dark toggle ΓÇó Pause/Resume
 - Per-core CPU bars + sparkline trend
 - Memory/Disk gauges, Network up/down throughput
@@ -142,7 +142,7 @@ class Bar(QWidget):
 class SystemMonitor(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("QuantoniumOS ΓÇó System Monitor")
+        self.setWindowTitle("quantoniumos ΓÇó System Monitor")
         self.resize(1180, 740)
 
         # live state
@@ -737,7 +737,7 @@ class RFTVisualizerDialog(QDialog):
 def main():
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     app = QApplication(sys.argv)
-    app.setApplicationName("QuantoniumOS System Monitor")
+    app.setApplicationName("quantoniumos System Monitor")
     app.setFont(QFont("Segoe UI", 10))
     w = SystemMonitor()
     w.show()

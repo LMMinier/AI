@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-The QuantoniumOS RFTMW (Resonance Field Transform using Microwave) implements a **novel hybrid FFT/RFT algorithm** that achieves O(N log N) complexity while preserving the golden-ratio phase properties of the pure Resonance Field Transform.
+The quantoniumos RFTMW (Resonance Field Transform using Microwave) implements a **novel hybrid FFT/RFT algorithm** that achieves O(N log N) complexity while preserving the golden-ratio phase properties of the pure Resonance Field Transform.
 
 ### Key Performance Results
 
@@ -367,5 +367,5 @@ HYBRID-FFT-RFT-INVERSE(Y[0..N-1]):
 
 ---
 
-*Document generated from QuantoniumOS v0.1.0 benchmark suite*
+*Document generated from quantoniumos v0.1.0 benchmark suite*
 *Last updated: 2024*

@@ -1,4 +1,4 @@
-# AGENT.md — GitHub Actions Workflow Sprawl Control (QuantoniumOS)
+# AGENT.md — GitHub Actions Workflow Sprawl Control (quantoniumos)
 
 ## Mission
 Reduce GitHub Actions run volume and self-checkout traffic WITHOUT breaking CI, security posture, or research validation.
@@ -47,8 +47,8 @@ Use this exact run-count input (provided by user):
 - Minimal Working Pipeline: 10
 - Nightly Slow Validations: 24
 - Package Build and Test: 53
-- QuantoniumOS Encryption Tests: 21
-- QuantoniumOS Incremental Pipeline: 10
+- quantoniumos Encryption Tests: 21
+- quantoniumos Incremental Pipeline: 10
 - SPDX Header Rollout: 1
 - Security & Supply Chain: 53
 - Security Scan: 76

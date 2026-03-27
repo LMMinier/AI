@@ -16,7 +16,7 @@ sys.path.insert(0, PROJECT_ROOT)
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "src", "apps"))
 
 print("=" * 60)
-print("🚀 QuantoniumOS Quick AI Chatbox Launcher")
+print("🚀 quantoniumos Quick AI Chatbox Launcher")
 print("=" * 60)
 
 # Load model first

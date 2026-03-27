@@ -4,7 +4,7 @@
 """
 Generate Software Bill of Materials (SBOM) in CycloneDX format.
 
-This script generates an SBOM for the QuantoniumOS project, listing all
+This script generates an SBOM for the quantoniumos project, listing all
 dependencies and their versions for supply chain security compliance.
 
 Usage:
@@ -119,7 +119,7 @@ def generate_cyclonedx_sbom(packages: List[Dict[str, str]]) -> Dict[str, Any]:
                 "description": "Quantum-Inspired Signal Processing Research Platform",
                 "licenses": [
                     {"license": {"id": "AGPL-3.0-only"}},
-                    {"license": {"name": "LicenseRef-QuantoniumOS-Claims-NC"}}
+                    {"license": {"name": "LicenseRef-quantoniumos-Claims-NC"}}
                 ],
                 "purl": "pkg:github/mandcony/quantoniumos@2.0.0",
                 "externalReferences": [
@@ -141,7 +141,7 @@ def generate_cyclonedx_sbom(packages: List[Dict[str, str]]) -> Dict[str, Any]:
 
 
 def main():
-    print("Generating SBOM for QuantoniumOS...")
+    print("Generating SBOM for quantoniumos...")
     print()
     
     # Get packages

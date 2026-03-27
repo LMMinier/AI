@@ -52,7 +52,7 @@ def choose_id(path: Path, claims_set: set):
     # Paths in claims list are repo-relative with forward slashes
     rel = path.as_posix()
     if rel in claims_set:
-        return "LicenseRef-QuantoniumOS-Claims-NC"
+        return "LicenseRef-quantoniumos-Claims-NC"
     return "AGPL-3.0-or-later"
 
 def get_style_for(path: Path):

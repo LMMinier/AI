@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-Real-Data Validation CLI for QuantoniumOS RFT
+Real-Data Validation CLI for quantoniumos RFT
 
 ⚠️  RESEARCH USE ONLY — NOT FOR CLINICAL OR DIAGNOSTIC USE  ⚠️
 
@@ -271,7 +271,7 @@ def test_mri(verbose: bool = False) -> List[TestResult]:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Real-Data Validation CLI for QuantoniumOS RFT",
+        description="Real-Data Validation CLI for quantoniumos RFT",
         epilog="⚠️ RESEARCH USE ONLY — NOT FOR CLINICAL OR DIAGNOSTIC USE"
     )
     parser.add_argument("--ecg", action="store_true", help="Test MIT-BIH ECG only")
@@ -291,7 +291,7 @@ def main():
     
     if args.verbose and not args.json:
         print("=" * 60)
-        print("REAL DATA VALIDATION — QuantoniumOS RFT")
+        print("REAL DATA VALIDATION — quantoniumos RFT")
         print("⚠️  RESEARCH USE ONLY — NOT FOR CLINICAL USE")
         print("=" * 60)
     

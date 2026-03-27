@@ -5,7 +5,7 @@
 🚀 QUANTONIUMOS UNIFIED BOOT SCRIPT
 Launches Assembly Engines + Full Project System
 
-This script boots all QuantoniumOS components in proper order:
+This script boots all quantoniumos components in proper order:
 1. Assembly engines (OS + Crypto + Quantum)
 2. Core algorithm validation
 3. Frontend interface
@@ -365,7 +365,7 @@ class QuantoniumBootSystem:
         return True
 
 def main():
-    parser = argparse.ArgumentParser(description="QuantoniumOS Unified Boot Script")
+    parser = argparse.ArgumentParser(description="quantoniumos Unified Boot Script")
     parser.add_argument("--mode", choices=["desktop", "console"], default="desktop",
                        help="Launch mode (default: desktop)")
     parser.add_argument("--no-validate", action="store_true",

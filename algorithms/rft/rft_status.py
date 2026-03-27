@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 """Centralized reporting of Unitary RFT availability.
 
 This module probes the native Φ-RFT kernel once and exposes a shared

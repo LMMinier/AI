@@ -26,7 +26,7 @@ T8: Tetrahedral Sensing Matrix (ΦΔ-sense) - CS recovery
 T9: Tetrahedral Quasicrystal Decoder (QCΔ-RFT) - sharper peaks
 T10: Tetrahedral Quantization Minimizer (QΔ-RFT) - lower MSE
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: 2024
 """
 

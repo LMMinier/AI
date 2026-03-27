@@ -1,5 +1,5 @@
 #!/bin/bash
-# validate_all.sh - Complete reproducibility script for QuantoniumOS
+# validate_all.sh - Complete reproducibility script for quantoniumos
 # This script validates all 6 core claims documented in COMPLETE_DEVELOPER_MANUAL.md
 #
 # Usage:
@@ -11,7 +11,7 @@
 # set -e  # Exit on error (temporarily disabled for full run)
 
 echo "════════════════════════════════════════════════════════════════"
-echo "  QuantoniumOS - Complete Validation Suite"
+echo "  quantoniumos - Complete Validation Suite"
 echo "  Verifying all claims from COMPLETE_DEVELOPER_MANUAL.md"
 if [[ "$1" == "--benchmarks" ]] || [[ "$1" == "--full" ]]; then
     echo "  Mode: FULL (includes competitive benchmarks)"
@@ -340,7 +340,7 @@ echo ""
 if [ $FAILED -eq 0 ]; then
     echo -e "${GREEN}✓ ALL VALIDATIONS PASSED${NC}"
     echo ""
-    echo "  QuantoniumOS is ready to use!"
+    echo "  quantoniumos is ready to use!"
     echo "  See docs/COMPLETE_DEVELOPER_MANUAL.md for usage guide."
     echo ""
     exit 0

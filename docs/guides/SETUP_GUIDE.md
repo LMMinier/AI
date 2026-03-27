@@ -1,6 +1,6 @@
-# QuantoniumOS Setup Guide
+# quantoniumos Setup Guide
 
-**Complete installation and architecture guide for QuantoniumOS**
+**Complete installation and architecture guide for quantoniumos**
 
 ## Table of Contents
 1. [Quick Start](#quick-start)
@@ -58,7 +58,7 @@ pip install --upgrade pip setuptools wheel
 # 5. Install core dependencies (minimal setup)
 pip install numpy scipy sympy numba
 
-# 6. Install QuantoniumOS in development mode (optional)
+# 6. Install quantoniumos in development mode (optional)
 pip install -e .
 
 # 7. Verify installation
@@ -77,7 +77,7 @@ Unitarity Error: 2.72e-16
 
 ### Multi-Layer Stack: ASM → C → C++ → Python
 
-QuantoniumOS implements a **high-performance multi-layer architecture** where performance-critical computations flow through optimized native code:
+quantoniumos implements a **high-performance multi-layer architecture** where performance-critical computations flow through optimized native code:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -758,5 +758,5 @@ y = engine.forward(x)  # Use engine methods
 ---
 
 **Last Updated:** December 2, 2025  
-**QuantoniumOS Version:** 1.0.0  
+**quantoniumos Version:** 1.0.0  
 **Φ-RFT Framework DOI:** [10.5281/zenodo.17712905](https://doi.org/10.5281/zenodo.17712905)

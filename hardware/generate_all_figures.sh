@@ -6,7 +6,7 @@
 set -e
 
 echo "╔════════════════════════════════════════════════════════════╗"
-echo "║  QuantoniumOS Hardware - Generate All Figures             ║"
+echo "║  quantoniumos Hardware - Generate All Figures             ║"
 echo "╚════════════════════════════════════════════════════════════╝"
 echo ""
 
