@@ -55,6 +55,10 @@ from datetime import datetime
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, '..')
 
+from benchmarks import ensure_utf8_console
+
+ensure_utf8_console()
+
 
 def check_dependencies():
     """Check and report available dependencies"""
@@ -289,9 +293,9 @@ def run_class_c():
         print("  RUNNING SHANNON ENTROPY GAP ANALYSIS")
         print("━"*75)
         try:
-            script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../scripts/run_shannon_tests.py'))
+            script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../scripts/crypto/run_shannon_tests.py'))
             cmd = [sys.executable, script_path, "--suites", "entropy_gap"]
-            subprocess.run(cmd, check=False)
+            subprocess.run(cmd, check=False, timeout=30)
         except Exception as e:
             print(f"  Shannon Gap Error: {e}")
 

@@ -31,6 +31,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from benchmarks import ensure_utf8_console
+
+ensure_utf8_console()
+
 # Import variant harness
 try:
     from benchmarks.variant_benchmark_harness import (
@@ -292,17 +296,42 @@ def benchmark_rft_sis_hash(iterations=1000):
 
 def benchmark_rft_feistel(iterations=1000):
     """Benchmark RFT-SIS + Feistel (native)"""
-    if not RFT_NATIVE_AVAILABLE:
-        return None
-    
     try:
-        result = rft.benchmark_feistel_encrypt(iterations)
+        if RFT_NATIVE_AVAILABLE and hasattr(rft, 'benchmark_feistel_encrypt'):
+            result = rft.benchmark_feistel_encrypt(iterations)
+            return {
+                'encrypt_us': result['per_encrypt_us'],
+                'decrypt_us': result.get('per_decrypt_us', 0),
+                'throughput_mbs': result.get('throughput_mbs', 0),
+                'rounds': 48,
+                'pq_integrated': True
+            }
+
+        from algorithms.rft.crypto.enhanced_cipher import EnhancedRFTCryptoV2
+
+        cipher = EnhancedRFTCryptoV2(os.urandom(32))
+        block = os.urandom(16)
+        ciphertext = cipher._feistel_encrypt(block)
+
+        start = time.perf_counter()
+        for _ in range(iterations):
+            ciphertext = cipher._feistel_encrypt(block)
+        encrypt_us = (time.perf_counter() - start) / iterations * 1e6
+
+        start = time.perf_counter()
+        for _ in range(iterations):
+            plaintext = cipher._feistel_decrypt(ciphertext)
+        decrypt_us = (time.perf_counter() - start) / iterations * 1e6
+
+        throughput_mbs = ((len(block) / 1e6) / (encrypt_us / 1e6)) if encrypt_us > 0 else 0.0
         return {
-            'encrypt_us': result['per_encrypt_us'],
-            'decrypt_us': result.get('per_decrypt_us', 0),
-            'throughput_mbs': result.get('throughput_mbs', 0),
+            'encrypt_us': encrypt_us,
+            'decrypt_us': decrypt_us,
+            'throughput_mbs': throughput_mbs,
             'rounds': 48,
-            'pq_integrated': True
+            'pq_integrated': True,
+            'verified': plaintext == block,
+            'note': 'python-fallback'
         }
     except Exception as e:
         return {'error': str(e)}

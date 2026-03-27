@@ -31,6 +31,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from benchmarks import ensure_utf8_console
+
+ensure_utf8_console()
+
 # Import variant harness
 try:
     from benchmarks.variant_benchmark_harness import (
@@ -198,10 +202,19 @@ def benchmark_rft_native(signal, iterations=100):
         return None
     
     try:
-        result = rft.benchmark_transform(len(signal), iterations)
+        engine = rft.RFTMWEngine(len(signal))
+        signal = np.asarray(signal, dtype=np.float64)
+
+        result = engine.forward(signal)
+        start = time.perf_counter()
+        for _ in range(iterations):
+            result = engine.forward(signal)
+        elapsed = (time.perf_counter() - start) / iterations * 1e6
+
         return {
-            'time_us': result['per_iteration_us'],
-            'has_simd': result['has_simd']
+            'time_us': elapsed,
+            'has_simd': bool(getattr(rft, 'HAS_AVX2', False) or getattr(rft, 'HAS_AVX512', False)),
+            'output_size': int(np.asarray(result).size)
         }
     except Exception as e:
         return {'error': str(e)}
@@ -261,8 +274,8 @@ def run_class_b_benchmark():
     print(f"    H3 Hybrid Cascade: {'✓' if RFT_HYBRID_AVAILABLE else '✗'}")
     print()
     
-    sizes = [256, 1024]  # Limited for testing with hybrid
-    iterations = 5  # Minimal for hybrid benchmark
+    sizes = [64, 128]  # Native exact RFT becomes prohibitively slow above this on this build
+    iterations = 3
     
     # Performance comparison
     print("━" * 75)

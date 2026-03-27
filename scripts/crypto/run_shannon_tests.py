@@ -20,9 +20,20 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except OSError:
+        pass
+if hasattr(sys.stderr, "reconfigure"):
+    try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except OSError:
+        pass
+
 # Project root
 _HERE = Path(__file__).resolve().parent
-_PROJECT_ROOT = _HERE.parent
+_PROJECT_ROOT = _HERE.parent.parent
 
 
 @dataclass

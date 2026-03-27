@@ -30,6 +30,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from benchmarks import ensure_utf8_console
+
+ensure_utf8_console()
+
 # Import variant harness
 try:
     from benchmarks.variant_benchmark_harness import (
@@ -47,6 +51,7 @@ except ImportError:
 QISKIT_AVAILABLE = False
 CIRQ_AVAILABLE = False
 QSC_AVAILABLE = False
+QSC_PYTHON_BINDING_AVAILABLE = False
 
 # Try to import Qiskit
 try:
@@ -70,6 +75,13 @@ try:
     QSC_AVAILABLE = rft.HAS_ASM_KERNELS
 except ImportError:
     pass
+
+try:
+    from algorithms.rft.kernels.python_bindings.quantum_symbolic_engine import QuantumSymbolicEngine
+    QSC_PYTHON_BINDING_AVAILABLE = True
+    QSC_AVAILABLE = True
+except Exception:
+    QuantumSymbolicEngine = None
 
 # Import Geometric RFT components
 try:
@@ -154,23 +166,44 @@ def benchmark_qsc(n_qubits):
         return None
     
     try:
-        qsc = rft.QuantumSymbolicCompressor()
-        
-        mem_before = get_memory_mb()
-        start = time.perf_counter()
-        
-        compressed = qsc.compress(n_qubits, 64)
-        entropy = qsc.measure_entanglement()
-        
-        elapsed = time.perf_counter() - start
-        mem_after = get_memory_mb()
-        
-        return {
-            'time_ms': elapsed * 1000,
-            'memory_mb': max(0.001, mem_after - mem_before),  # At least 1KB
-            'compression_size': len(compressed),
-            'entropy': entropy
-        }
+        if 'rft' in globals() and hasattr(rft, 'QuantumSymbolicCompressor'):
+            qsc = rft.QuantumSymbolicCompressor()
+
+            mem_before = get_memory_mb()
+            start = time.perf_counter()
+
+            compressed = qsc.compress(n_qubits, 64)
+            entropy = qsc.measure_entanglement()
+
+            elapsed = time.perf_counter() - start
+            mem_after = get_memory_mb()
+
+            return {
+                'time_ms': elapsed * 1000,
+                'memory_mb': max(0.001, mem_after - mem_before),
+                'compression_size': len(compressed),
+                'entropy': entropy
+            }
+
+        if QSC_PYTHON_BINDING_AVAILABLE:
+            qsc = QuantumSymbolicEngine(compression_size=64, use_assembly=True)
+            ok, perf = qsc.compress_million_qubits(n_qubits)
+            if not ok:
+                return {'error': 'QuantumSymbolicEngine compression failed'}
+
+            compressed = qsc.get_compressed_state()
+            entropy = qsc.measure_entanglement()
+            time_ms = perf.get('compression_time_ms') or perf.get('total_time_ms', 0.0)
+            memory_mb = max(0.001, float(perf.get('memory_mb', 0.001)))
+
+            return {
+                'time_ms': time_ms,
+                'memory_mb': memory_mb,
+                'compression_size': len(compressed) if compressed is not None else 64,
+                'entropy': float(entropy) if entropy is not None else 0.0
+            }
+
+        return {'error': 'No QSC implementation available'}
     except Exception as e:
         return {'error': str(e)}
 

@@ -32,6 +32,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from benchmarks import ensure_utf8_console
+
+ensure_utf8_console()
+
 # Import variant harness
 try:
     from benchmarks.variant_benchmark_harness import (
