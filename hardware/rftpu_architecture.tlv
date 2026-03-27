@@ -6,16 +6,36 @@
 // (research/education only). Commercial rights require a separate license.
 // Patent Application: USPTO #19/169,399
 //
-// Resonant Fourier Transform Processing Unit (RFTPU) Accelerator Architecture Blueprint
-// ------------------------------------------------------------------------------------
-// This TL-V file provides a synthesizable blueprint of the 64-tile RFTPU
-// accelerator highlighted in the Resonant Fourier Transform Processing Unit documentation.
-// Each tile wraps the Φ-RFT + SIS digest flow, supports kernel variant
-// selection, exposes the tile registers described in the spec, and connects to
-// a cycle-accurate NoC fabric model that emulates an 8x8 mesh with wormhole
-// latency. The implementation focuses on architectural intent rather than
-// numerical accuracy so that hardware and verification teams can iterate on the
-// final microarchitecture without losing the documented structure.
+// Resonant Fourier Transform Processing Unit (RFTPU) — Architecture Blueprint
+// ============================================================================
+// STATUS: SIMULATION-ONLY CONCEPT — no silicon, no deployed FPGA bitstream.
+//
+// This TL-Verilog file provides a synthesizable architectural blueprint of the
+// 64-tile RFTPU accelerator (Layer 1 of the QuantoniumOS 6-layer stack).
+//
+// Each tile wraps the Φ-RFT + SIS-hash digest flow, supports kernel variant
+// selection (16 modes), exposes the tile registers described in the spec, and
+// connects to a cycle-accurate NoC fabric model that emulates an 8×8 mesh
+// with wormhole latency.  The implementation focuses on architectural intent
+// rather than numerical accuracy so that hardware and verification teams can
+// iterate on the final microarchitecture without losing the documented
+// structure.
+//
+// Key architectural parameters (see rftpu_pkg below)
+// ---------------------------------------------------
+//   SAMPLE_WIDTH   = 16 bits per sample
+//   BLOCK_SAMPLES  = 8  samples per transform block
+//   DIGEST_WIDTH   = 256 bits (RFT-SIS hash output — Claim 2)
+//   TILE_DIM       = 8  (8×8 = 64 processing tiles)
+//   SCRATCH_DEPTH  = 64 entries per tile scratch RAM
+//
+// RFT mathematical foundation (same as software stack)
+// -----------------------------------------------------
+//   Canonical basis:  Φ_{n,k} = (1/√N) exp(j 2π frac((k+1)φ) n)
+//   Unitary factor:   U = Φ (Φ^H Φ)^{-1/2}   (Löwdin normalization)
+//   Unitarity proven: Theorem 2 — ||U^H U - I||_F < 1e-14 (all N)
+//
+// USPTO 19/169,399 — Claim 1 (Symbolic RFT Engine) & Claim 4 (Hybrid Mode)
 
 \SV
 package rftpu_pkg;

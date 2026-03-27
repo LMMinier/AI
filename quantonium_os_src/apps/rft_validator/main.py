@@ -2,7 +2,35 @@
 # SPDX-License-Identifier: LicenseRef-SPX-Proprietary
 # Copyright (C) 2025 Luis M. Minier / QuantoniumOS
 # See LICENSE-SPX-PROPRIETARY.md for terms.
-"""RFT Validator - Mathematical Validation Dashboard"""
+"""
+RFT Validator — Mathematical Validation Dashboard (Layer 5, Claim 4)
+====================================================================
+
+PyQt5 application that runs interactive bijection, reversibility, and
+entropy verification checks against the RFT transform.
+
+Layer:   5 — Application Suite (quantonium_os_src/apps/)
+License: LicenseRef-SPX-Proprietary (research/education only)
+Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
+
+Tests exposed
+-------------
+Bijection
+    Verifies that the RFT forward mapping is unique and the reverse mapping
+    produces perfect reconstruction (zero round-trip error).
+
+Entropy Preservation
+    Confirms that input and output Shannon entropy match to within 0.01 bits/
+    byte, demonstrating information-lossless transform behaviour.
+
+Reversibility
+    Numerically checks bit-perfect round-trip: RFT(x) → iRFT → x with
+    relative error below machine precision.
+
+For automated theorem proof tests covering the same properties see
+``tests/proofs/`` (479 tests) and the ``pytest`` suite documented in the
+repository README.
+"""
 
 from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QPushButton, QLabel, QTextEdit, QProgressBar, QGroupBox)
@@ -10,7 +38,14 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont
 
 class MainWindow(QMainWindow):
-    """RFT Validator Application"""
+    """RFT Validator main window.
+
+    Presents buttons for bijection, entropy, and reversibility tests plus a
+    "Run All" shortcut, a progress bar, and a read-only results text area.
+    All test logic runs synchronously on the GUI thread — suitable for quick
+    interactive checks; see the automated proof suite in ``tests/proofs/`` for
+    full reproducible validation.
+    """
     
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -70,6 +105,7 @@ class MainWindow(QMainWindow):
         self.set_dark_theme()
     
     def set_dark_theme(self):
+        """Apply the QuantoniumOS dark stylesheet."""
         self.setStyleSheet("""
             QMainWindow, QWidget { background-color: #1a1a1a; color: #ffffff; }
             QGroupBox { border: 2px solid #00aaff; border-radius: 5px; margin-top: 10px; padding-top: 10px; color: #00aaff; font-weight: bold; }
@@ -79,6 +115,14 @@ class MainWindow(QMainWindow):
         """)
     
     def run_test(self, test_type):
+        """Execute the requested validation and display results.
+
+        Parameters
+        ----------
+        test_type : str
+            One of ``"bijection"``, ``"entropy"``, ``"reversible"``, or
+            ``"all"`` to run every check in sequence.
+        """
         self.progress.setValue(0)
         output = f"🔬 Running {test_type.upper()} validation...\n\n"
         

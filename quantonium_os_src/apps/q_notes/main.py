@@ -5,11 +5,23 @@
 # -*- coding: utf-8 -*-
 
 """
-Q-Notes — Quantum Text Editor (revamped)
-- Minimal, fast, persistent
-- Debounced autosave to disk
-- Search + keyboard shortcuts
-- Optional Markdown preview (if 'markdown' is installed)
+Q-Notes — Integrated Text Editor (Layer 5, Claim 4)
+====================================================
+
+PyQt5 text editor with multi-document management, debounced autosave, and
+optional Markdown preview.
+
+Layer:   5 — Application Suite (quantonium_os_src/apps/)
+License: LicenseRef-SPX-Proprietary (research/education only)
+Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
+
+Features
+--------
+- Minimal, fast, persistent multi-note UI (sidebar list + editor panel)
+- Debounced autosave to disk (JSON store, configurable path)
+- Incremental full-text search across all notes
+- Standard keyboard shortcuts (Ctrl+N new, Ctrl+S save, Ctrl+F find)
+- Optional Markdown preview pane (requires ``markdown`` package)
 - Light/Dark theme toggle
 """
 

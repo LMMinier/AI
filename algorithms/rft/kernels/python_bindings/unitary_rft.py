@@ -4,10 +4,33 @@
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
 # rights require a separate patent license from the author.
 """
-Python interface to the Bare Metal Unitary RFT implementation.
+Python bindings for the bare-metal Unitary RFT (Resonant Fourier Transform).
+============================================================================
 
-This module provides Python bindings to the C/ASM implementation of the
-Resonance Field Theory (RFT) algorithm implemented at the bare metal level.
+Provides ctypes-based Python bindings to the C/ASM implementation of the
+Resonant Fourier Transform (RFT) — a unitary transform that uses golden-ratio
+(φ) frequency spacing instead of integer harmonics.
+
+The canonical RFT is defined as:
+
+    Φ_{n,k} = (1/√N) exp(j 2π frac((k+1)φ) n)
+    U = Φ (ΦᴴΦ)^{-1/2}       (Gram/Löwdin normalization → exact unitary)
+
+This binding layer exposes the AVX2/AES-NI accelerated C++ kernels from
+``src/rftmw_native/`` through ctypes.  The engine falls back to the pure
+Python implementation in ``algorithms.rft.core.canonical_true_rft`` when the
+native shared library is unavailable.
+
+License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+Patent:  USPTO 19/169,399, Claims 1 & 4
+
+IMPORTANT
+---------
+Keep :class:`RFTEngine` field layout exactly in sync with ``rft_engine_t`` in
+``src/assembly/include/rft_kernel.h``.  Any field additions or reordering on
+the native side must be reflected here immediately; otherwise ctypes will
+misalign the struct, leading to heap corruption (historically observed as a
+GC crash when topological fields were omitted).
 """
 
 import os

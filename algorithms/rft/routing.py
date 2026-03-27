@@ -16,16 +16,41 @@
 RFT Variant Routing Helper
 ===========================
 
-Auto-selects optimal RFT variant based on signal characteristics.
+Signal-analysis helper that selects an RFT variant based on detected signal
+characteristics.  This is a *separate* analysis layer from the profile-based
+selection inside ``quantonium_os_src.engine.RFTMW.select_optimal_transform``.
 
-Based on comprehensive benchmarking results (test_all_hybrids.py):
-- H3 CASCADE: 0.673 BPP average, η=0 coherence, best general-purpose
+IMPORTANT BOUNDARY NOTE (from README — March 2026)
+---------------------------------------------------
+This module provides routing *heuristics* based on signal-type labels and
+benchmark data.  It does **not** contain a single benchmark-trained oracle
+that always reproduces the variant-shootout winners at runtime.
+
+The correct framing for the Claim 4 framework value is:
+
+    The middleware architecture *can* route among a family of related
+    φ-derived bases.  The claim is not that one hard-coded router is
+    already globally optimal.
+
+Shootout winners (``tests/variant_shootout.py``) for reference:
+
+| Signal class              | Winning transform       |
+|---------------------------|-------------------------|
+| ECG (real)                | op_rft_fibonacci        |
+| Bearing vibration (real)  | op_rft_fibonacci        |
+| Fibonacci quasicrystal    | noise_shrink_manifold   |
+| Quasi-periodic synthetic  | dct                     |
+
+Benchmarked codec results (``benchmarks/test_all_hybrids.py``):
+
+- H3 CASCADE:      0.673 BPP average, η=0 coherence, best general-purpose
 - FH5 ENTROPY_GUIDED: 0.406 BPP on edges, 50% improvement over baseline
-- H6 DICTIONARY: 49.9 dB PSNR, best quality for smooth signals
+- H6 DICTIONARY:   49.9 dB PSNR, best quality for smooth signals
 
-Usage:
+Usage
+-----
     from algorithms.rft.routing import select_best_variant
-    
+
     variant = select_best_variant('quantum')  # Returns 8 (CASCADE)
     codec = RFTHybridCodec(1024, variant=variant)
 """

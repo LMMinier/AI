@@ -6,8 +6,28 @@
 #!/usr/bin/env python3
 
 """
-RFT Visualizer - 2D Wave Pattern Engine
-Simple 2D visualization with real-time wave patterns
+RFT Visualizer — 2D Wave Pattern Engine (Layer 5, Claim 4)
+==========================================================
+
+PyQt5 application that renders real-time 2D wave patterns derived from
+φ-grid frequencies, allowing interactive exploration of RFT coefficient
+distributions versus DFT.
+
+Layer:   5 — Application Suite (quantonium_os_src/apps/)
+License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
+
+Features
+--------
+- Interactive frequency and amplitude sliders
+- Recursive depth control for multi-scale wave overlays
+- Real-time QPainter-based canvas with golden-ratio modulated patterns
+- Status bar displaying live φ-frequency parameters
+
+See also
+--------
+``algorithms.rft.core.resonant_fourier_transform`` — canonical RFT basis
+``quantonium_os_src.engine.RFTMW`` — middleware that routes to this basis
 """
 
 import sys
@@ -283,34 +303,34 @@ class RFTVisualizer(QMainWindow):
 ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü
 
 ≡ƒôè WAVE PROPERTIES:
-   ΓÇó Recursive Layers: {depth}
-   ΓÇó Base Frequency: {freq:.1f} Hz
-   ΓÇó Field Complexity: {complexity}%
-   ΓÇó Wave Amplitude: {self.canvas.amplitude}px
+   · Recursive Layers: {depth}
+   · Base Frequency: {freq:.1f} Hz
+   · Field Complexity: {complexity}%
+   · Wave Amplitude: {self.canvas.amplitude}px
 
 ≡ƒöä FIELD DYNAMICS:
-   ΓÇó Coherence Level: {coherence}%
-   ΓÇó Interference: {interference}%
-   ΓÇó Phase Sync: {phase_sync}%
-   ΓÇó Coupling Effect: {coupling_effect}%
+   · Coherence Level: {coherence}%
+   · Interference: {interference}%
+   · Phase Sync: {phase_sync}%
+   · Coupling Effect: {coupling_effect}%
 
 ΓÜ¢∩╕Å QUANTUM PARAMETERS:
-   ΓÇó Quantum Coupling: {coupling:.3f}
-   ΓÇó Time Evolution: {time_step:.1f}s
-   ΓÇó Wave Speed: {self.canvas.wave_speed}
-   ΓÇó Pattern Mode: 2D Recursive
+   · Quantum Coupling: {coupling:.3f}
+   · Time Evolution: {time_step:.1f}s
+   · Wave Speed: {self.canvas.wave_speed}
+   · Pattern Mode: 2D Recursive
 
 ≡ƒôê FIELD EXPLANATION:
-   ΓÇó Multiple wave layers create depth
-   ΓÇó Quantum coupling adds complexity
-   ΓÇó Phase relationships show stability
-   ΓÇó Real-time frequency modulation
+   · Multiple wave layers create depth
+   · Quantum coupling adds complexity
+   · Phase relationships show stability
+   · Real-time frequency modulation
 
 ≡ƒö¼ OBSERVED EFFECTS:
-   ΓÇó Layered wave interference
-   ΓÇó Recursive pattern generation
-   ΓÇó Dynamic phase evolution
-   ΓÇó Quantum-inspired coupling
+   · Layered wave interference
+   · Recursive pattern generation
+   · Dynamic phase evolution
+   · Quantum-inspired coupling
         """
         
         self.metrics_text.setText(metrics_text)

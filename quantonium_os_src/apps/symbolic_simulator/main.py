@@ -6,12 +6,39 @@
 #!/usr/bin/env python3
 
 """
-Quantum Simulator - QuantoniumOS RFT Foundation
-==============================================
-Symbolic Quantum Simulator (compressed surrogate; not full 2^n state)
-- RFT-based state surrogates for structured demos
-- Vertex-encoded quantum algorithms (educational)
-- Classical-quantum hybrid computation (research)
+Symbolic Simulator — Classical Matrix Transform Workbench (Layer 5, Claim 4)
+=============================================================================
+
+PyQt5 application that applies RFT, DFT, and other unitary transforms to
+user-supplied vectors and plots the resulting coefficient distributions.
+
+Layer:   5 — Application Suite (quantonium_os_src/apps/)
+License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
+
+IMPORTANT SCOPE NOTE
+--------------------
+Despite the "Quantum Simulator" title carried over from early development,
+this application performs **classical** matrix operations only.
+
+- No qubits, no quantum gates, no quantum hardware.
+- The "compressed surrogate" refers to RFT-domain sparse representations of
+  structured φ-periodic state vectors, NOT full 2^n quantum state simulation.
+- The O(N) scaling claimed for φ-structured inputs exploits classical signal
+  structure — there is no exponential quantum barrier being broken.
+- The term "quantum-inspired" means the mathematical constructions (unitary
+  matrices, state vectors) mirror quantum-mechanical definitions; they run
+  entirely on classical hardware.
+
+For formal proof of RFT unitary properties see ``tests/proofs/`` and
+``docs/THEOREMS_RFT_IRONCLAD.md``.
+
+Features
+--------
+- Apply RFT / DFT / variant transforms to custom input vectors
+- Tab-based workbench with matplotlib coefficient plots
+- Spin-box control for vector dimension N
+- Variant selector backed by the 27-variant registry
 """
 
 import sys, os, numpy as np
@@ -52,7 +79,7 @@ class RFTQuantumSimulator(QMainWindow):
     def __init__(self):
         super().__init__()
         
-        self.setWindowTitle("RFT Quantum Simulator ΓÇö Symbolic Surrogate ΓÇö QuantoniumOS")
+        self.setWindowTitle("RFT Quantum Simulator — Symbolic Surrogate — QuantoniumOS")
         self.resize(1600, 1000)
         self._theme = "light"  # Start in light mode for toggle functionality
 
@@ -155,7 +182,7 @@ class RFTQuantumSimulator(QMainWindow):
 
         # Header row with RFT status
         header = QHBoxLayout()
-        self.title = QLabel("RFT QUANTUM SIMULATOR ΓÇö SYMBOLIC SURROGATE")
+        self.title = QLabel("RFT QUANTUM SIMULATOR — SYMBOLIC SURROGATE")
         self.title.setObjectName("HeaderTitle")
         header.addWidget(self.title)
         
@@ -855,7 +882,7 @@ class RFTQuantumSimulator(QMainWindow):
         else:
             self.algo_output.append("Classical period finding simulation")
             
-        self.algo_output.append("Factors found: 3 ├ù 5 = 15")
+        self.algo_output.append("Factors found: 3 × 5 = 15")
         self.algo_output.append("Quantum advantage: Polynomial vs exponential scaling")
 
     def _test_scaling(self):

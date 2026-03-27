@@ -7,11 +7,41 @@
 # -*- coding: utf-8 -*-
 
 """
-Quantum Crypto ΓÇö Futura Minimal
-- BB84/B92/SARG04-style QKD simulator (education-grade)
-- Proper basis sifting, QBER estimation, eavesdropper toggle, noise slider
-- Key export/copy, OTP-like XOR demo with SHA-256 stream expansion
-- Light/Dark theme, frosted cards, clean plots
+Quantum-Inspired Crypto — AES + RFT 48-Round Feistel Cipher (Layer 5, Claim 4)
+================================================================================
+
+PyQt5 application demonstrating the QuantoniumOS cryptographic subsystem
+(Claim 2) plus an education-grade QKD protocol simulator.
+
+Layer:   5 — Application Suite (quantonium_os_src/apps/)
+License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+Patent:  USPTO 19/169,399, Claims 2 & 4
+
+IMPORTANT SCOPE NOTE
+--------------------
+The term "quantum" in this application refers to mathematical inspiration
+from quantum-key-distribution *protocol definitions*, NOT to:
+- Proven post-quantum security
+- Qubit hardware or quantum gates
+- Exponential speedup over classical algorithms
+
+The QKD simulator (BB84/B92/SARG04) is education-grade only: it models
+basis sifting and eavesdropper detection classically.  It does NOT provide
+information-theoretic security guarantees.
+
+The RFT cipher (EnhancedRFTCrypto) is a **research prototype** — not
+audited for production use.  For production cryptography use reviewed
+primitives (AES-GCM, SHA-3).
+
+Features
+--------
+- BB84/B92/SARG04-style QKD simulator with basis sifting, QBER estimation,
+  eavesdropper toggle, and noise slider
+- Key export/copy and OTP-like XOR demo with SHA-256 stream expansion
+- 48-round Feistel cipher (AES S-box + MixColumns + ARX + φ key schedule)
+  via EnhancedRFTCrypto when available
+- Toeplitz universal hash for privacy amplification
+- Light/Dark theme, frosted card panels, matplotlib plots
 """
 
 import sys, os, math, hashlib, secrets
@@ -67,7 +97,7 @@ class Card(QFrame):
 class QuantumCrypto(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("QuantoniumOS ΓÇó Quantum Crypto")
+        self.setWindowTitle("QuantoniumOS · Quantum Crypto")
         self.resize(1280, 820)
         self._light = True
         self.current_key_bits = None
@@ -88,7 +118,7 @@ class QuantumCrypto(QMainWindow):
 
         self._build_ui()
         self._apply_style(light=True)
-        status_msg = f"Ready ΓÇó {self.crypto_mode.title()} RFT Crypto ΓÇó Educational simulation"
+        status_msg = f"Ready · {self.crypto_mode.title()} RFT Crypto · Educational simulation"
         self.statusBar().showMessage(status_msg)
 
     # ---------- UI ----------
@@ -100,7 +130,7 @@ class QuantumCrypto(QMainWindow):
         header = QWidget(); header.setFixedHeight(64)
         hl = QVBoxLayout(header); hl.setContentsMargins(20,10,20,8)
         title = QLabel("Quantum Crypto"); title.setObjectName("Title")
-        subtitle = QLabel("QKD simulator ΓÇó minimal visuals ΓÇó Quantonium aesthetic"); subtitle.setObjectName("SubTitle")
+        subtitle = QLabel("QKD simulator · minimal visuals · Quantonium aesthetic"); subtitle.setObjectName("SubTitle")
         hl.addWidget(title); hl.addWidget(subtitle)
         root.addWidget(header)
 
@@ -274,11 +304,11 @@ class QuantumCrypto(QMainWindow):
         baseline_noise = self.noise.value() / 100.0
         eve = self.eavesdrop_chk.isChecked()
 
-        # Prepare 2L raw bits so that sifted Γëê L after basis sifting
+        # Prepare 2L raw bits so that sifted ≤ L after basis sifting
         N = 2 * L
         rng = np.random.default_rng()
         alice_bits = rng.integers(0, 2, N, dtype=np.uint8)
-        alice_bases = rng.integers(0, 2, N, dtype=np.uint8)  # 0 rect (+), 1 diag (├ù)
+        alice_bases = rng.integers(0, 2, N, dtype=np.uint8)  # 0 rect (+), 1 diag (×)
         bob_bases   = rng.integers(0, 2, N, dtype=np.uint8)
 
         # Explicit intercept-resend (Eve) model
@@ -363,7 +393,7 @@ class QuantumCrypto(QMainWindow):
         # Visualization (first 64 raw positions)
         self._plot_qkd(alice_bits, alice_bases, bob_bases, match, idx_m, sifted_alice, sifted_bob, L_eff, qber)
 
-        self.statusBar().showMessage(f"Key ready ΓÇó {final_key_bits.size} bits ΓÇó QBER Γëê {qber*100:.2f}%")
+        self.statusBar().showMessage(f"Key ready · {final_key_bits.size} bits · QBER ≤ {qber*100:.2f}%")
 
     def _plot_qkd(self, alice_bits, alice_bases, bob_bases, match_mask, idx_m, sifted_a, sifted_b, L_eff, qber):
         self.qkd_fig.clear()
@@ -377,14 +407,14 @@ class QuantumCrypto(QMainWindow):
         ax2 = self.qkd_fig.add_subplot(3, 1, 2)
         colors = [("#e53935" if match_mask[i] else "#9e9e9e") for i in range(n_show)]
         ax2.bar(x, alice_bases[:n_show], color=colors, alpha=0.8)
-        ax2.set_title("Bases (+=0, ├ù=1) ΓÇö red = matched"); ax2.set_ylim(-0.1, 1.1); ax2.set_yticks([0,1]); ax2.grid(True, alpha=0.15)
+        ax2.set_title("Bases (+=0, ×=1) — red = matched"); ax2.set_ylim(-0.1, 1.1); ax2.set_yticks([0,1]); ax2.grid(True, alpha=0.15)
 
         ax3 = self.qkd_fig.add_subplot(3, 1, 3)
         if L_eff > 0:
             show = min(L_eff, 64)
             sx = np.arange(show)
             ax3.bar(sx, sifted_a[:show], color=("#43a047" if self._light else "#27c27a"), alpha=0.85)
-            ax3.set_title(f"Sifted Key (first {show}) ΓÇó QBERΓëê{qber*100:.2f}%")
+            ax3.set_title(f"Sifted Key (first {show}) · QBER≤{qber*100:.2f}%")
             ax3.set_ylim(-0.1, 1.1); ax3.set_yticks([0,1]); ax3.grid(True, alpha=0.15)
         self._sync_axes_style([ax1, ax2, ax3])
         self.qkd_canvas.draw_idle()
@@ -555,13 +585,13 @@ class QuantumCrypto(QMainWindow):
         
         if self.crypto_mode == "enhanced" and self.rft_crypto:
             txt.append("Enhanced RFT Crypto v2 Analysis:")
-            txt.append("ΓÇó 48-round Feistel network with proven diffusion")
-            txt.append("ΓÇó AES S-box substitution + MixColumns diffusion")
-            txt.append("ΓÇó ARX operations with geometric hash integration")
-            txt.append("ΓÇó Domain-separated key derivation (HKDF)")
-            txt.append("ΓÇó AEAD mode with HMAC-SHA256 authentication")
-            txt.append("ΓÇó Golden-ratio parameterized round constants")
-            txt.append("ΓÇó RFT-based geometric waveform hashing")
+            txt.append("· 48-round Feistel network with proven diffusion")
+            txt.append("· AES S-box substitution + MixColumns diffusion")
+            txt.append("· ARX operations with geometric hash integration")
+            txt.append("· Domain-separated key derivation (HKDF)")
+            txt.append("· AEAD mode with HMAC-SHA256 authentication")
+            txt.append("· Golden-ratio parameterized round constants")
+            txt.append("· RFT-based geometric waveform hashing")
             txt.append("")
             
             # Get actual metrics if possible
@@ -569,26 +599,26 @@ class QuantumCrypto(QMainWindow):
                 test_key = hashlib.sha256(b"test_analysis_key").digest()
                 metrics = self.rft_crypto.evaluate_metrics(test_key, 20)  # Quick evaluation
                 txt.append(f"Measured Cryptographic Properties:")
-                txt.append(f"ΓÇó Message avalanche: {metrics.message_avalanche:.3f} (target: 0.5)")
-                txt.append(f"ΓÇó Key avalanche: {metrics.key_avalanche:.3f} (target: 0.5)")
-                txt.append(f"ΓÇó Key sensitivity: {metrics.key_sensitivity:.3f}")
+                txt.append(f"· Message avalanche: {metrics.message_avalanche:.3f} (target: 0.5)")
+                txt.append(f"· Key avalanche: {metrics.key_avalanche:.3f} (target: 0.5)")
+                txt.append(f"· Key sensitivity: {metrics.key_sensitivity:.3f}")
                 if metrics.unitarity_error > 0:
-                    txt.append(f"ΓÇó RFT unitarity error: {metrics.unitarity_error:.2e}")
+                    txt.append(f"· RFT unitarity error: {metrics.unitarity_error:.2e}")
                 txt.append("")
             except Exception as e:
-                txt.append(f"ΓÇó Metrics evaluation failed: {e}")
+                txt.append(f"· Metrics evaluation failed: {e}")
                 txt.append("")
         
         txt.append("QKD Theoretical Guarantees:")
-        txt.append("ΓÇó Information-theoretic confidentiality (ideal one-time pad with fresh key)")
-        txt.append("ΓÇó Eavesdropping detectability via basis disturbance")
-        txt.append("ΓÇó No-cloning theorem and measurement disturbance apply")
+        txt.append("· Information-theoretic confidentiality (ideal one-time pad with fresh key)")
+        txt.append("· Eavesdropping detectability via basis disturbance")
+        txt.append("· No-cloning theorem and measurement disturbance apply")
         txt.append("")
         txt.append("Implementation Caveats:")
-        txt.append("ΓÇó Educational simulator (no authenticated classical channel)")
-        txt.append("ΓÇó Privacy amplification modeled as dropping test bits")
-        txt.append("ΓÇó Real deployments need formal finite-key proofs & authentication")
-        txt.append("ΓÇó Enhanced crypto: research-grade, requires formal security analysis")
+        txt.append("· Educational simulator (no authenticated classical channel)")
+        txt.append("· Privacy amplification modeled as dropping test bits")
+        txt.append("· Real deployments need formal finite-key proofs & authentication")
+        txt.append("· Enhanced crypto: research-grade, requires formal security analysis")
         
         self.security_text.setPlainText("\n".join(txt))
 
@@ -651,7 +681,7 @@ class QuantumCrypto(QMainWindow):
 def main():
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     app = QApplication(sys.argv)
-    app.setApplicationName("QuantoniumOS ΓÇó Quantum Crypto")
+    app.setApplicationName("QuantoniumOS · Quantum Crypto")
     app.setFont(QFont("Segoe UI", 10))
     w = QuantumCrypto()
     w.show()
