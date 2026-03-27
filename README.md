@@ -15,7 +15,7 @@
 
 ## What This Is
 
-QuantoniumOS is a **full-stack computational system** — from desktop environment to hardware RTL — built around the **Resonant Fourier Transform (RFT)**, a novel unitary transform basis that uses golden-ratio ($\phi$) frequency spacing instead of integer harmonics.
+quantoniumos is a **full-stack computational system** — from desktop environment to hardware RTL — built around the **Resonant Fourier Transform (RFT)**, a novel unitary transform basis that uses golden-ratio ($\phi$) frequency spacing instead of integer harmonics.
 
 This is **classical signal processing**. No qubits, no quantum gates, no exponential speedup. The RFT provably outperforms FFT/DFT on **golden quasi-periodic signals** — and provably loses on everything else.
 
@@ -24,7 +24,7 @@ This is **classical signal processing**. No qubits, no quantum gates, no exponen
 ## System Architecture
 
 ```
-Layer 6  QuantoniumOS Desktop         PyQt5 desktop environment + golden spiral launcher
+Layer 6  Quantoniumos Desktop         PyQt5 desktop environment + golden spiral launcher
          quantonium_os_src/frontend/   [Proprietary — Claim 4]
 
 Layer 5  Application Suite            7 integrated apps (crypto, vault, notes, validator,
