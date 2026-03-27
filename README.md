@@ -21,6 +21,102 @@ This is **classical signal processing**. No qubits, no quantum gates, no exponen
 
 ---
 
+## How It Works: Frequency as Infrastructure
+
+Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. QuantoniumOS uses the φ-basis as the **infrastructure itself**. The same unitary matrix $\widetilde{\Phi}$ simultaneously serves three roles that conventional architectures split across separate subsystems:
+
+### 1. Storing State — Positional Encoding via Frequency Geometry
+
+The φ-grid frequencies $f_k = \text{frac}((k+1)\phi)$ satisfy the **Three-Distance Theorem**, which minimizes the maximum gap between consecutive frequencies on the unit circle. This geometric property is exploited directly for **positional encoding** in LLM KV-caches:
+
+- Adjacent position vectors become maximally dissimilar across window boundaries
+- Cross-window leakage drops **47–80%** vs RoPE ([benchmark results](#kv-cache-positional-boundary-benchmark))
+- The position information is encoded **in the frequency spacing itself** — not in learned weights or integer indices
+
+The frequency structure holds spatial state the way a memory address holds a pointer: the data's location is embedded in the mathematical geometry of the basis.
+
+**Where this lives:** [`benchmarks/kv_cache_boundary_error.py`](benchmarks/kv_cache_boundary_error.py), [`tests/proofs/test_rft_positional_leakage_canonical.py`](tests/proofs/test_rft_positional_leakage_canonical.py)
+
+### 2. Computing Logic — The Unitary Matrix as a Gate
+
+Because $\widetilde{\Phi}^\dagger\widetilde{\Phi} = I$ (Theorem 2), the RFT basis is a **unitary operator** — the same mathematical object as a quantum gate. QuantoniumOS uses this directly:
+
+- The RFTMW engine ([`quantonium_os_src/engine/RFTMW.py`](quantonium_os_src/engine/RFTMW.py)) converts binary data to waveforms, applies the φ-basis as a computational transform, and converts back — a complete **Binary → Wave → Compute → Binary** pipeline
+- The `QuantumEngine` inside RFTMW substitutes $\widetilde{\Phi}$ for the DFT matrix inside QFT circuits, running simulated quantum gate operations on classical hardware using standard NumPy arrays
+- The twisted convolution theorem (Theorem 4) means multiplication in the φ-domain is equivalent to a structured convolution in the signal domain — enabling algebraic operations directly on frequency-domain representations
+
+The transform **is** the logic gate. No separate ALU is needed — the basis matrix performs the computation.
+
+**Where this lives:** [`quantonium_os_src/engine/RFTMW.py`](quantonium_os_src/engine/RFTMW.py), [`algorithms/rft/quantum_inspired/quantum_gates.py`](algorithms/rft/quantum_inspired/quantum_gates.py)
+
+### 3. Composing Structure — Cryptography from Frequency Lattices
+
+Rather than using frequencies only to decompose signals, QuantoniumOS **composes** complex structures from them:
+
+- The RFT-SIS hash ([`algorithms/rft/crypto/rft_sis_hash.py`](algorithms/rft/crypto/rft_sis_hash.py)) builds a lattice matrix $A = A_\phi + R \pmod{q}$ where $A_\phi$ is φ-structured — the security derives from the Short Integer Solution hardness of this specific frequency lattice
+- The 48-round Feistel cipher uses golden-ratio-parameterized key scheduling, where φ modulates the permutation rounds that generate cryptographic diffusion
+- Geometric waveform hashing projects input through the φ-basis and quantizes onto lattice points — the hash output is a composed frequency structure, not a bit-scramble
+
+The irrational frequency grid creates mathematical structure that is easy to verify (forward transform) but hard to invert without the key (lattice problem) — security from composition rather than confusion alone.
+
+**Where this lives:** [`algorithms/rft/crypto/`](algorithms/rft/crypto/), [`algorithms/rft/quantum_inspired/geometric_waveform_hash.py`](algorithms/rft/quantum_inspired/geometric_waveform_hash.py)
+
+### 4. Routing Intelligence — Choosing the Right Basis
+
+No single basis wins everywhere. The middleware routes signals to the best-matched transform from the φ-family:
+
+```text
+Input signal
+    │
+    ├─ Signal analysis (spectral profile, quasi-periodicity detection)
+    │
+    ├─ Variant selection (27 φ-derived bases + DCT/manifold companions)
+    │     op_rft_fibonacci  → ECG, bearing vibration
+    │     noise_shrink       → step-like binary structures
+    │     dct                → smooth tonal mixtures
+    │     canonical_rft      → golden quasi-periodic signals
+    │
+    ├─ Backend selection (Python/Numba → C/ASM → C++/AVX2)
+    │
+    └─ Rate-distortion check (RFT vs INT8+zlib fallback)
+```
+
+The variant shootout ([`tests/variant_shootout.py`](tests/variant_shootout.py)) empirically validates which basis wins on which signal class. The Claim 4 value is the **framework** that can route among related bases, not a claim that one hard-coded basis is globally optimal.
+
+**Where this lives:** [`algorithms/rft/routing.py`](algorithms/rft/routing.py), [`quantonium_os_src/engine/RFTMW.py`](quantonium_os_src/engine/RFTMW.py), [`algorithms/rft/variants/registry.py`](algorithms/rft/variants/registry.py)
+
+### The Unified Picture
+
+```text
+                        ┌──────────────────────────────────┐
+                        │     φ-Basis  Φ̃ = Φ(Φ†Φ)^{-1/2}  │
+                        │     (One unitary matrix)         │
+                        └──────┬───────┬───────┬───────────┘
+                               │       │       │
+                    ┌──────────┘       │       └──────────┐
+                    ▼                  ▼                   ▼
+            ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+            │  STORE       │  │  COMPUTE     │  │  COMPOSE     │
+            │              │  │              │  │              │
+            │  Positional  │  │  Binary→Wave │  │  Lattice     │
+            │  encoding    │  │  →Compute    │  │  crypto      │
+            │  via φ-grid  │  │  →Binary     │  │  from φ      │
+            │  geometry    │  │  pipeline    │  │  structure   │
+            │              │  │              │  │              │
+            │  KV-cache    │  │  Quantum     │  │  Geometric   │
+            │  boundaries  │  │  gate sim    │  │  waveform    │
+            │              │  │              │  │  hashing     │
+            └──────────────┘  └──────────────┘  └──────────────┘
+
+     Theorem 8 + Three-    Theorem 2 + 4        Theorem 6 + SIS
+     Distance Theorem      (unitarity +          (irrationality +
+                            convolution)          lattice hardness)
+```
+
+Every section below documents one of these roles in detail. The key insight is that they are **not separate features** — they are three consequences of the same mathematical object.
+
+---
+
 ## System Architecture
 
 ```
