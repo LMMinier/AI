@@ -1,9 +1,9 @@
 # ============================================================================
-# QuantoniumOS RPU Floorplan Script (Cadence Innovus)
+# quantoniumos RPU Floorplan Script (Cadence Innovus)
 # Derived from PHYSICAL_DESIGN_SPEC.md — December 2025
 # Target: TSMC N7FF, 8.5×8.5 mm die
 # ============================================================================
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 #
 # Usage:
@@ -11,7 +11,7 @@
 # ============================================================================
 
 puts "========================================================"
-puts " QuantoniumOS RPU Floorplan Script"
+puts " quantoniumos RPU Floorplan Script"
 puts " Target: TSMC N7FF, 64-tile Φ-RFT accelerator"
 puts "========================================================"
 

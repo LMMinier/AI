@@ -1,12 +1,12 @@
-# QuantoniumOS Benchmark Suite
+# quantoniumos Benchmark Suite
 
-Comprehensive performance and validation benchmarks for QuantoniumOS algorithms and systems.
+Comprehensive performance and validation benchmarks for quantoniumos algorithms and systems.
 
 ## Critical Validation Benchmarks
 
 ### 🚨 PHASE 1: BLOCKING REQUIREMENTS
 
-These benchmarks are **CRITICAL** for QuantoniumOS validation and must pass before any publication or claims.
+These benchmarks are **CRITICAL** for quantoniumos validation and must pass before any publication or claims.
 
 #### 1.1 RFT vs FFT Competitive Benchmark ⚠️ BLOCKING
 **File**: `benchmark_rft_vs_fft.py`  

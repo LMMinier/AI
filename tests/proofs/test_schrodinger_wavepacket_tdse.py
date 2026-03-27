@@ -4,7 +4,7 @@ Test 1: Schrödinger Wave-Packet (TDSE) Verification
 Protocol  : Initialize a Gaussian wave-packet on the φ-grid (golden-ratio
             frequency spacing), propagate with the split-operator method,
             compare |ψ(r,t)|² against a high-precision spectral solver.
-Claim     : QuantoniumOS RFT engine — Claim 1 (Symbolic Resonance Fourier
+Claim     : quantoniumos RFT engine — Claim 1 (Symbolic Resonance Fourier
             Transform), Application 19/169,399.
 
 FIX LOG (v3):
@@ -82,7 +82,7 @@ def kinetic_propagator_phi(
     x: np.ndarray, dt: float, hbar: float = 1.0, m: float = 1.0
 ) -> np.ndarray:
     """
-    Half-step kinetic propagator using the QuantoniumOS φ-frequency kernel.
+    Half-step kinetic propagator using the quantoniumos φ-frequency kernel.
     All |T_half[k]| = 1, so this is a unitary phase operator.
     """
     N = len(x)

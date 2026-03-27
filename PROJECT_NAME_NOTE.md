@@ -1,7 +1,7 @@
 # Project Name Note
 
-> **"quantoniumos" is a retained legacy name from early exploratory work.**
-> **This is NOT a quantum project and NOT an operating system.**
+> **"quantoniumos" is the canonical project name (one word).**
+> **The final two letters `os` are part of the name and not an acronym.**
 
 This repository implements the **Resonant Fourier Transform (RFT)**: a classical unitary transform that provides provable spectral concentration advantages for signals with golden-ratio quasi-periodic structure, and **no general advantage on other signals**.
 
@@ -21,15 +21,9 @@ This repository implements the **Resonant Fourier Transform (RFT)**: a classical
 
 ---
 
-## Why the Name Was Not Changed
+## Name Consistency
 
-The repository URL and PyPI package name `quantoniumos` are retained because:
-
-1. Changing them would break Zenodo DOIs, TechRxiv citations, and existing references.
-2. The USPTO patent application 19/169,399 references this repository.
-3. The misleading aspect is fully documented here and in `README.md`.
-
-All new documentation, class names, and descriptions use accurate terminology.
+The repository URL and PyPI package name are both `quantoniumos`, and all documentation should preserve that exact spelling.
 
 ---
 

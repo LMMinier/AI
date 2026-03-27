@@ -1,9 +1,9 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
 # (research/education only). Commercial rights require a separate license.
 # ===============================================
-# QuantoniumOS Unified Engines - Synthesis Script
+# quantoniumos Unified Engines - Synthesis Script
 # For Xilinx Vivado / Yosys
 # ===============================================
 
@@ -19,7 +19,7 @@ set PART "xc7a100tcsg324-1"  # Artix-7 100T (Nexys A7)
 # set PART "xcvu9p-flga2104-2L-e"  # Virtex UltraScale+ (High-end)
 
 puts "==============================================="
-puts "QuantoniumOS Unified Engines Synthesis"
+puts "quantoniumos Unified Engines Synthesis"
 puts "Design: $DESIGN_NAME"
 puts "Target: $PART"
 puts "==============================================="

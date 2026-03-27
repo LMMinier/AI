@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # MIGRATED FROM: algorithms/rft/core/rft_phi_legacy.py
 # STATUS: Legacy lock. DO NOT use in new code.

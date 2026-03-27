@@ -70,7 +70,7 @@
     }
   },
   "paper_framework": {
-    "title": "QuantoniumOS: A Million-Vertex Symbolic Quantum-Inspired Compute Kernel with Unitary Resonance Transforms and Linear Resource Scaling",
+    "title": "quantoniumos: A Million-Vertex Symbolic Quantum-Inspired Compute Kernel with Unitary Resonance Transforms and Linear Resource Scaling",
     "positioning": "Symbolic Quantum-Inspired Computing Engine",
     "key_strengths": [
       "O(n) scaling",

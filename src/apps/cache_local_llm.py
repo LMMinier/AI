@@ -4,7 +4,7 @@
 """Cache a HuggingFace model locally for fully-offline use.
 
 Why this exists
-- "Local LLM" in QuantoniumOS uses HuggingFace Transformers.
+- "Local LLM" in quantoniumos uses HuggingFace Transformers.
 - Once a model is cached, you can set QUANTONIUM_LOCAL_ONLY=1 and run without
   network access (no API calls, no downloads).
 

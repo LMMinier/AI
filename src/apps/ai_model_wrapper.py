@@ -433,7 +433,7 @@ def format_chat_prompt(
     if system_prompt:
         parts.append(f"<|system|>\n{system_prompt.strip()}</s>")
     else:
-        parts.append("<|system|>\nYou are a helpful AI assistant running on QuantoniumOS.</s>")
+        parts.append("<|system|>\nYou are a helpful AI assistant running on quantoniumos.</s>")
     
     # History
     if history:

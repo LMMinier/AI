@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
 # rights require a separate patent license from the author.
 """
-QuantoniumOS - Unified 3-Engine System
+quantoniumos - Unified 3-Engine System
 ======================================
 
 Main entry point integrating three engines:
@@ -59,9 +59,9 @@ except Exception as e:
     print(f"⚠️  OS Kernel not available: {e}")
     OS_KERNEL_AVAILABLE = False
 
-class QuantoniumOS:
+class quantoniumos:
     """
-    QuantoniumOS - Unified System with 3 Engines
+    quantoniumos - Unified System with 3 Engines
     
     This class provides the main interface integrating:
     - OS Engine: System management and kernel operations
@@ -70,13 +70,13 @@ class QuantoniumOS:
     """
     
     def __init__(self):
-        """Initialize QuantoniumOS with all engines"""
+        """Initialize quantoniumos with all engines"""
         self.running = False
         self.engines = {}
         self.system_stats = {}
         self.startup_time = time.time()
         
-        print("🚀 QuantoniumOS - Quantum Operating System")
+        print("🚀 quantoniumos - Quantum Operating System")
         print("=" * 50)
         print("Initializing 3-Engine Architecture...")
         
@@ -158,15 +158,15 @@ class QuantoniumOS:
         
     def _signal_handler(self, signum, frame):
         """Handle shutdown signals"""
-        print(f"\n🛑 Received signal {signum}, shutting down QuantoniumOS...")
+        print(f"\n🛑 Received signal {signum}, shutting down quantoniumos...")
         self.shutdown()
         
     def start(self):
-        """Start the QuantoniumOS"""
+        """Start the quantoniumos"""
         self.running = True
         startup_duration = (time.time() - self.startup_time) * 1000
         
-        print(f"\n🎉 QuantoniumOS started successfully!")
+        print(f"\n🎉 quantoniumos started successfully!")
         print(f"   ⏱️  Startup time: {startup_duration:.1f}ms")
         print(f"   🚀 All engines initialized")
         print(f"   💻 Ready for quantum computing operations")
@@ -192,7 +192,7 @@ class QuantoniumOS:
         engine = self.engines['crypto']['engine']
         
         # Test data
-        test_data = b"QuantoniumOS crypto benchmark test data 12345678"
+        test_data = b"quantoniumos crypto benchmark test data 12345678"
         
         # Benchmark encryption
         start_time = time.perf_counter()
@@ -337,11 +337,11 @@ class QuantoniumOS:
         return results
     
     def shutdown(self):
-        """Shutdown QuantoniumOS"""
+        """Shutdown quantoniumos"""
         if not self.running:
             return
             
-        print("\n🛑 Shutting down QuantoniumOS...")
+        print("\n🛑 Shutting down quantoniumos...")
         self.running = False
         
         # Clean up engines
@@ -354,7 +354,7 @@ class QuantoniumOS:
         
         uptime = time.time() - self.startup_time
         print(f"   ⏱️  Total uptime: {uptime:.1f}s")
-        print("   ✅ QuantoniumOS shutdown complete")
+        print("   ✅ quantoniumos shutdown complete")
         
     def __del__(self):
         """Destructor"""
@@ -362,14 +362,14 @@ class QuantoniumOS:
             self.shutdown()
 
 def main():
-    """Main entry point for QuantoniumOS"""
+    """Main entry point for quantoniumos"""
     try:
-        # Initialize QuantoniumOS
-        quantonium = QuantoniumOS()
+        # Initialize quantoniumos
+        quantonium = quantoniumos()
         
         # Start the system
         if not quantonium.start():
-            print("❌ Failed to start QuantoniumOS")
+            print("❌ Failed to start quantoniumos")
             return 1
         
         # Check command line arguments
@@ -392,18 +392,18 @@ def main():
                 return 0
         
         # Interactive mode
-        print(f"\n💻 QuantoniumOS Interactive Mode")
+        print(f"\n💻 quantoniumos Interactive Mode")
         print(f"Available commands:")
         print(f"  status    - Show system status") 
         print(f"  benchmark - Run full system benchmark")
         print(f"  crypto    - Test crypto engine")
         print(f"  quantum   - Test quantum engine")
         print(f"  os        - Test OS engine")
-        print(f"  quit      - Shutdown QuantoniumOS")
+        print(f"  quit      - Shutdown quantoniumos")
         
         while quantonium.running:
             try:
-                cmd = input(f"\nQuantoniumOS> ").strip().lower()
+                cmd = input(f"\nquantoniumos> ").strip().lower()
                 
                 if cmd == "quit" or cmd == "exit":
                     break
@@ -434,7 +434,7 @@ def main():
         return 0
         
     except Exception as e:
-        print(f"❌ QuantoniumOS error: {e}")
+        print(f"❌ quantoniumos error: {e}")
         import traceback
         traceback.print_exc()
         return 1

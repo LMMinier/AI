@@ -3,7 +3,7 @@
 > **RESEARCH DISCLAIMER:** This API is for experimental research only.
 > Cryptographic features are NOT certified. Do NOT use for production security.
 
-This document provides a comprehensive API reference for QuantoniumOS components.
+This document provides a comprehensive API reference for quantoniumos components.
 
 ## Core RFT API
 
@@ -433,7 +433,7 @@ Main desktop environment manager.
 ```python
 class QuantoniumDesktop(QMainWindow):
     """
-    QuantoniumOS desktop environment.
+    quantoniumos desktop environment.
     
     Manages application launching, windowing, and system integration.
     

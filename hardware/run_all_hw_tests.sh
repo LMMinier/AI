@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# QuantoniumOS Hardware Verification Suite
+# quantoniumos Hardware Verification Suite
 # Run all hardware tests and simulations
 # ============================================================================
 set -e
@@ -10,7 +10,7 @@ HARDWARE_DIR="$(pwd)"
 PROJECT_ROOT="$(dirname "$HARDWARE_DIR")"
 
 echo "=============================================="
-echo " QuantoniumOS Hardware Test Suite"
+echo " quantoniumos Hardware Test Suite"
 echo " Date: $(date)"
 echo "=============================================="
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 Unified Transform Scheduler
@@ -498,7 +498,7 @@ class UnifiedTransformScheduler:
 # =============================================================================
 
 if __name__ == "__main__":
-    print("QuantoniumOS Unified Transform Scheduler")
+    print("quantoniumos Unified Transform Scheduler")
     print("="*50)
 
     scheduler = UnifiedTransformScheduler()

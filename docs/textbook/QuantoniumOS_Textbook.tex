@@ -1,4 +1,4 @@
-% QuantoniumOS Comprehensive Textbook (Work-in-Progress)
+% quantoniumos Comprehensive Textbook (Work-in-Progress)
 % Version 3.0 (Deep Literature Style)
 % Generated: December 26, 2025
 
@@ -71,20 +71,20 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[LE,RO]{\thepage}
-\fancyhead[RE]{\textit{QuantoniumOS Textbook}}
+\fancyhead[RE]{\textit{quantoniumos Textbook}}
 \fancyhead[LO]{\textit{\leftmark}}
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{14pt}
 
 \title{
     \vspace{-1.5cm}
-    \Huge\textbf{QuantoniumOS}\\[0.35cm]
+    \Huge\textbf{quantoniumos}\\[0.35cm]
     \LARGE\textit{A Comprehensive Textbook (v3.0)}\\[0.7cm]
     \Large Deep Literature-Style Exposition of Quantum-Inspired Resonant Computing\\[1.2cm]
     \large Based on USPTO Patent Application 19/169,399\\
     \textit{``Hybrid Computational Framework for Quantum and Resonance Simulation''}
 }
-\author{QuantoniumOS Research Project \\ Compiled by GitHub Copilot}
+\author{quantoniumos Research Project \\ Compiled by GitHub Copilot}
 \date{December 26, 2025}
 
 \begin{document}
@@ -95,18 +95,18 @@
 % PART I ------------------------------------------------------------------
 \part{Foundations}
 
-\chapter{Introduction to QuantoniumOS}
+\chapter{Introduction to quantoniumos}
 
 \begin{todobox}{1}
 \begin{itemize}
     \item[$\square$] Distinguish "quantum-inspired" vs. physical quantum computing.
-    \item[$\square$] State the six functional capabilities of QuantoniumOS.
+    \item[$\square$] State the six functional capabilities of quantoniumos.
     \item[$\square$] Sketch the four-layer architecture and its fallbacks.
     \item[$\square$] Run \texttt{verify\_setup.sh} successfully.
 \end{itemize}
 \end{todobox}
 
-QuantoniumOS is a research operating system for \textbf{resonant computing}. It is not a traditional OS kernel but a curated stack of math, software, and hardware artifacts for exploring computation driven by \textbf{golden-ratio resonance}. All "quantum" modules are \textbf{classical simulations} and \textbf{quantum-inspired data structures} that run on CPUs.
+quantoniumos is a research operating system for \textbf{resonant computing}. It is not a traditional OS kernel but a curated stack of math, software, and hardware artifacts for exploring computation driven by \textbf{golden-ratio resonance}. All "quantum" modules are \textbf{classical simulations} and \textbf{quantum-inspired data structures} that run on CPUs.
 
 \begin{keyconceptbox}
 \textbf{Core Hypothesis:} Resonance---especially golden-ratio ($\phi$) resonance---is a computational resource. By choosing irrational, quasi-periodic bases, certain signals become sparse, coherent energy is reduced, and some algorithms accelerate in specific domains (compression, hashing, search).
@@ -715,8 +715,8 @@ The CNOT (controlled-NOT) gate on 2 qubits:
 \text{CNOT} = \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix}.
 \end{equation}
 
-\section{Common Gates in QuantoniumOS}
-QuantoniumOS provides a gate library in \texttt{algorithms/rft/quantum/quantum\_gates.py}. The implementation uses explicit matrices and validates unitarity at construction.
+\section{Common Gates in quantoniumos}
+quantoniumos provides a gate library in \texttt{algorithms/rft/quantum/quantum\_gates.py}. The implementation uses explicit matrices and validates unitarity at construction.
 \begin{lstlisting}[language=Python, caption={Inspecting Gate Matrices}]
 from algorithms.rft.quantum.quantum_gates import H, X, Z, CNOT
 
@@ -751,7 +751,7 @@ print("Bell state:", bell)
 \end{lstlisting}
 
 \section{Cost of Classical Simulation}
-QuantoniumOS uses state-vector simulation: an $n$-qubit state is a length-$2^n$ complex vector. Memory and time scale as $\Theta(2^n)$, so practical experiments usually stay below a few dozen qubits depending on hardware.
+quantoniumos uses state-vector simulation: an $n$-qubit state is a length-$2^n$ complex vector. Memory and time scale as $\Theta(2^n)$, so practical experiments usually stay below a few dozen qubits depending on hardware.
 
 \begin{table}[h]
 \centering
@@ -798,7 +798,7 @@ G^k|s\rangle = \sin((2k+1)\theta)\,|x^*\rangle + \cos((2k+1)\theta)\,|\omega\ran
 \end{equation}
 Choose $k$ so that $(2k+1)\theta\approx \pi/2$, giving $k\approx \frac{\pi}{4}\sqrt{N}$ for large $N$.
 
-\section{How QuantoniumOS Implements It}
+\section{How quantoniumos Implements It}
 The implementation in \texttt{algorithms/rft/quantum/quantum\_search.py} is a faithful state-vector simulation:
 \begin{itemize}
     \item Uses $n=\lceil\log_2 N\rceil$ qubits and dimension $\mathrm{dim}=2^n$.
@@ -812,7 +812,7 @@ The implementation in \texttt{algorithms/rft/quantum/quantum\_search.py} is a fa
 Because $\mathrm{dim}$ may exceed $N$, the simulator checks that the measured index maps back into the container list. This is a pragmatic detail of embedding $N$ items into a power-of-two Hilbert space.
 \end{remark}
 
-\begin{lstlisting}[language=Python, caption={Grover in QuantoniumOS}]
+\begin{lstlisting}[language=Python, caption={Grover in quantoniumos}]
 from algorithms.rft.quantum.quantum_search import QuantumSearch
 from algorithms.rft.core.geometric_container import GeometricContainer
 
@@ -860,7 +860,7 @@ def multi_target_oracle(dim, targets):
     \item \textbf{Oracle access}: Grover requires a quantum oracle. Constructing this oracle for a classical function can be expensive.
     \item \textbf{Quadratic speedup only}: Grover does not provide exponential speedup; for $N$ items, it still requires $O(\sqrt{N})$ queries.
     \item \textbf{Exact iteration count}: Overshooting the optimal $k$ reduces success probability. In practice, use $k = \lfloor \frac{\pi}{4}\sqrt{N/M} \rfloor$.
-    \item \textbf{QuantoniumOS scope}: The simulator is for education and small-scale experiments, not cryptographic applications.
+    \item \textbf{quantoniumos scope}: The simulator is for education and small-scale experiments, not cryptographic applications.
 \end{itemize}
 
 \section{Exercises}
@@ -1042,7 +1042,7 @@ Validation & Less ecosystem support & Novel research direction \\ \bottomrule
 
 \chapter{Validating Core Claims}
 
-This chapter provides a rigorous framework for evaluating the claims made in this textbook and the QuantoniumOS repository.
+This chapter provides a rigorous framework for evaluating the claims made in this textbook and the quantoniumos repository.
 
 \section{Claim Hierarchy}
 Not all claims are equal. We distinguish:
@@ -1206,7 +1206,7 @@ python scripts/compare_baseline.py results/
 \end{todobox}
 
 \section{Motivation: Structure vs. Texture}
-Many compression systems implicitly separate an input into (i) smooth, slowly varying components and (ii) fine-grained residual structure. In QuantoniumOS, the H3 cascade makes this explicit:
+Many compression systems implicitly separate an input into (i) smooth, slowly varying components and (ii) fine-grained residual structure. In quantoniumos, the H3 cascade makes this explicit:
 \begin{itemize}
     \item \textbf{Structure}: edges, low-frequency gradients, and coherent large-scale features.
     \item \textbf{Texture}: quasi-periodic microstructure, fine oscillations, and locally stationary residuals.
@@ -1298,7 +1298,7 @@ Experimentally, plot PSNR vs. BPP for multiple test images and compare H3 agains
 \end{todobox}
 
 \section{Status and Scope}
-QuantoniumOS crypto modules are \textbf{experimental and research-only}. They are included to explore whether resonance-driven mixing functions and phase-lattice constructions can be useful primitives in a future post-quantum setting. This text does \textbf{not} claim production security.
+quantoniumos crypto modules are \textbf{experimental and research-only}. They are included to explore whether resonance-driven mixing functions and phase-lattice constructions can be useful primitives in a future post-quantum setting. This text does \textbf{not} claim production security.
 
 \section{SIS (Short Integer Solution) in One Page}
 The SIS problem is a lattice-style hardness assumption. In a simplified form: given a random matrix $A\in\mathbb{Z}_q^{m\times n}$, find a short nonzero vector $x\in\mathbb{Z}^n$ such that
@@ -1308,7 +1308,7 @@ Ax \equiv 0 \pmod q,\qquad \|x\| \text{ is small}.
 Hardness is believed to hold for suitable parameter choices and is related to worst-case lattice problems.
 
 \section{RFT-Flavored Intuition (Not a Proof)}
-QuantoniumOS explores the idea that quasi-periodic phases can act like a structured mixing layer. Informally:
+quantoniumos explores the idea that quasi-periodic phases can act like a structured mixing layer. Informally:
 \begin{itemize}
     \item RFT bases provide deterministic but low-coherence projections.
     \item Repeated rounds of phase mixing can emulate diffusion across coordinates.
@@ -1331,7 +1331,7 @@ The repository includes an experimental Feistel-style cipher:
 from algorithms.rft.crypto.enhanced_rft_crypto_v2 import EnhancedRFTCryptoV2
 
 cipher = EnhancedRFTCryptoV2(key=b'sixteen_byte_key')
-plaintext = b'Hello, QuantoniumOS!'
+plaintext = b'Hello, quantoniumos!'
 ciphertext = cipher.encrypt(plaintext)
 decrypted = cipher.decrypt(ciphertext)
 assert decrypted == plaintext
@@ -1605,7 +1605,7 @@ The repository includes fetch scripts in \texttt{data/} to download these datase
 \appendix
 \chapter{API Quick Reference}
 
-This appendix provides a comprehensive reference for the main QuantoniumOS APIs.
+This appendix provides a comprehensive reference for the main quantoniumos APIs.
 
 \section{Core RFT Module}
 \begin{lstlisting}[language=Python, caption={RFT Core API}]

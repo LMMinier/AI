@@ -562,7 +562,7 @@ class CryptanalysisRunner:
     
     def _generate_markdown_report(self, report: Dict):
         """Generate human-readable markdown report."""
-        markdown_content = f"""# QuantoniumOS Cryptanalysis Report
+        markdown_content = f"""# quantoniumos Cryptanalysis Report
 
 ## Executive Summary
 

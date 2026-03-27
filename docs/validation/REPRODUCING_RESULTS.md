@@ -1,4 +1,4 @@
-# QuantoniumOS – Reproducible Results Guide
+# quantoniumos – Reproducible Results Guide
 
 This document tells you **exactly** how to go from a fresh clone of
 `github.com/mandcony/quantoniumos` to the same benchmark tables and logs

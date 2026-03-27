@@ -1,8 +1,8 @@
 // =============================================================================
 // RFTPU v2.3 SIMPLE: High-Utilization via Batch Processing
 // =============================================================================
-// COPYRIGHT (C) 2025 QuantoniumOS Contributors
-// SPDX-License-Identifier: LicenseRef-QuantoniumOS-NC
+// COPYRIGHT (C) 2025 quantoniumos Contributors
+// SPDX-License-Identifier: LicenseRef-quantoniumos-NC
 //
 // NON-COMMERCIAL USE ONLY - See LICENSE-CLAIMS-NC.md
 // This file implements algorithms subject to US Patent Application 19/169,399

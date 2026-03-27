@@ -53,7 +53,7 @@ wherein symbolic amplitude and phase-state transformations propagate coherently 
 
 ---
 
-<!-- SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC -->
+<!-- SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC -->
 
 ## 🎯 **CANONICAL RFT DEFINITION**
 

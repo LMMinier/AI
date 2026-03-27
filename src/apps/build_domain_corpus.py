@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
-"""Build a multi-domain local text corpus from the QuantoniumOS repo.
+"""Build a multi-domain local text corpus from the quantoniumos repo.
 
 Goal
 - Create a *local* training dataset you can use to fine-tune your local LLM (LoRA)

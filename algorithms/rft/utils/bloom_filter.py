@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # MIGRATED FROM: algorithms/rft/core/bloom_filter.py
 """
-Bloom Filter — QuantoniumOS RFT utils
+Bloom Filter — quantoniumos RFT utils
 
 Bloom filter for quick resonance frequency membership checking.
 """

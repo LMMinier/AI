@@ -1,4 +1,4 @@
-# QuantoniumOS Medical Applications Guide
+# quantoniumos Medical Applications Guide
 
 > ## ⚠️  RESEARCH USE ONLY — NOT FOR CLINICAL OR DIAGNOSTIC USE  ⚠️
 >
@@ -39,7 +39,7 @@
 
 ## Overview
 
-QuantoniumOS provides a novel signal processing framework based on the **Resonant Fourier Transform (RFT)**. This module contains **experimental simulations** exploring potential applications in:
+quantoniumos provides a novel signal processing framework based on the **Resonant Fourier Transform (RFT)**. This module contains **experimental simulations** exploring potential applications in:
 
 - **Medical Imaging (Simulated)**: Synthetic Shepp-Logan phantom reconstruction (No real MRI hardware support).
 - **Biosignals (Benchmarks)**: Comparison of RFT vs Wavelets on MIT-BIH/Sleep-EDF datasets.

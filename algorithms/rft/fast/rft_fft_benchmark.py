@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 """
 rft_fft_benchmark.py
 =====================

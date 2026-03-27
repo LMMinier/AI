@@ -1,10 +1,10 @@
-; SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+; SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 ; Copyright (C) 2025 Luis M. Minier / quantoniumos
 ; Listed in CLAIMS_PRACTICING_FILES.txt — LICENSE-CLAIMS-NC.md applies.
 
 ; feistel_asm.asm
 ; Assembly optimized routines for 48-round Feistel cipher
-; Target: 9.2 MB/s throughput as specified in QuantoniumOS paper
+; Target: 9.2 MB/s throughput as specified in quantoniumos paper
 ;
 ; Optimizations:
 ; - SIMD S-box substitution with AVX2
@@ -420,5 +420,5 @@ feistel_encrypt_block_asm:
 ; 5. Register allocation minimizes memory accesses
 ; 6. Cache-friendly access patterns for large datasets
 ;
-; Target performance: 9.2 MB/s as specified in QuantoniumOS paper
+; Target performance: 9.2 MB/s as specified in quantoniumos paper
 ;------------------------------------------------------------------------------

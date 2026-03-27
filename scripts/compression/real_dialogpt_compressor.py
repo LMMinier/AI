@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -11,7 +11,7 @@
 Downloads and compresses REAL DialogGPT-small from HuggingFace using RFT-based streaming compression.
 Uses the RFT-sparsification method that successfully compressed CodeGen-350M (304M→16K coefficients).
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: September 24, 2025
 """
 

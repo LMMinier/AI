@@ -1,4 +1,4 @@
-# QuantoniumOS Cryptographic Implementation
+# quantoniumos Cryptographic Implementation
 
 > **⚠️ ACADEMIC & SECURITY WARNING**  
 > This documentation describes **experimental, novel cryptographic constructions** (RFT-SIS, Enhanced RFT Cipher). These algorithms are **NOT** standard NIST-approved primitives (like AES or SHA-3) and have **NOT** undergone external cryptanalysis or peer review.  
@@ -9,7 +9,7 @@
 
 ## Overview
 
-The QuantoniumOS cryptographic system implements a custom 48-round Feistel cipher with authenticated encryption. The system combines standard cryptographic primitives (for plumbing) with novel RFT-inspired components (for core logic).
+The quantoniumos cryptographic system implements a custom 48-round Feistel cipher with authenticated encryption. The system combines standard cryptographic primitives (for plumbing) with novel RFT-inspired components (for core logic).
 
 ---
 
@@ -239,7 +239,7 @@ except AuthenticationError:
 1. **Core Functionality**: 48-round Feistel encryption/decryption
 2. **Authentication**: HMAC-based integrity verification  
 3. **Key Management**: HKDF-based key derivation
-4. **Integration**: Works with QuantoniumOS applications
+4. **Integration**: Works with quantoniumos applications
 
 ### 📋 **Future Enhancements**
 

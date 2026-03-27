@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 ################################################################################
-# QuantoniumOS Complete Bootstrap Script
+# quantoniumos Complete Bootstrap Script
 # ========================================
 # 
-# This script performs a complete setup of the QuantoniumOS environment:
+# This script performs a complete setup of the quantoniumos environment:
 # - System dependencies (compilers, tools, libraries)
 # - Python environment setup
 # - Native module compilation (C++/Assembly RFT kernels)
@@ -66,7 +66,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         --help)
-            echo "QuantoniumOS Bootstrap Script"
+            echo "quantoniumos Bootstrap Script"
             echo ""
             echo "Usage: $0 [OPTIONS]"
             echo ""
@@ -342,7 +342,7 @@ verify_installation() {
     log_info "Testing core imports..."
     python3 -c "import numpy; print(f'NumPy {numpy.__version__}')" || log_error "NumPy import failed"
     python3 -c "import scipy; print(f'SciPy {scipy.__version__}')" || log_error "SciPy import failed"
-    python3 -c "import algorithms; print('QuantoniumOS algorithms loaded')" || log_error "Algorithms import failed"
+    python3 -c "import algorithms; print('quantoniumos algorithms loaded')" || log_error "Algorithms import failed"
     
     # Test native module
     log_info "Testing native RFT module..."
@@ -404,7 +404,7 @@ generate_summary() {
     section_header "Installation Summary"
     
     cat << EOF | tee -a "$LOG_FILE"
-${GREEN}✓ QuantoniumOS Bootstrap Complete${NC}
+${GREEN}✓ quantoniumos Bootstrap Complete${NC}
 
 Installation Details:
   • Mode:           $MODE
@@ -442,7 +442,7 @@ main() {
     cat << "EOF"
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║              QuantoniumOS Bootstrap Installer                 ║
+║              quantoniumos Bootstrap Installer                 ║
 ║           Physics-Inspired Symbolic Computing OS              ║
 ║                                                               ║
 ║  Complete environment setup for development and deployment    ║
@@ -452,7 +452,7 @@ main() {
 EOF
     
     # Initialize log
-    echo "QuantoniumOS Bootstrap Log - $(date)" > "$LOG_FILE"
+    echo "quantoniumos Bootstrap Log - $(date)" > "$LOG_FILE"
     
     # Run installation steps
     print_system_info
@@ -465,7 +465,7 @@ EOF
     run_quick_validation
     generate_summary
     
-    log_success "QuantoniumOS is ready to use!"
+    log_success "quantoniumos is ready to use!"
     
     if [ "$SKIP_VENV" = false ]; then
         echo ""

@@ -5,7 +5,7 @@
 CLASS D - Cryptography & Experimental Security
 ===============================================
 
-Compares QuantoniumOS RFT-SIS + Feistel against:
+Compares quantoniumos RFT-SIS + Feistel against:
 - OpenSSL (AES-256-GCM, SHA-256, HKDF)
 - libsodium (ChaCha20-Poly1305, BLAKE2b)
 - liboqs (Kyber, Dilithium, SPHINCS+)
@@ -355,7 +355,7 @@ def run_class_d_benchmark():
     """Run full Class D benchmark suite"""
     print("=" * 75)
     print("  CLASS D: CRYPTOGRAPHY & POST-QUANTUM BENCHMARK")
-    print("  QuantoniumOS RFT-SIS + Feistel vs Industry Standards")
+    print("  quantoniumos RFT-SIS + Feistel vs Industry Standards")
     print("=" * 75)
     print()
     

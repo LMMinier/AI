@@ -199,7 +199,7 @@ licenses prior to export, re-export, or transfer of covered technology.
 The following are trademarks of Luis M. Minier and are NOT licensed under
 any open-source or research license in this repository:
 
-- **QuantoniumOS**
+- **quantoniumos**
 - **RFTPU**
 - **Φ-RFT**
 - **RFTMW**

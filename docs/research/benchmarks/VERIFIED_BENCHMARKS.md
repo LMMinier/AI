@@ -1,6 +1,6 @@
 # Verified Benchmarks & Results
 
-This document contains only **verified, reproducible benchmarks** from actual test runs on QuantoniumOS.
+This document contains only **verified, reproducible benchmarks** from actual test runs on quantoniumos.
 
 **Last Updated**: December 15, 2025
 
@@ -448,7 +448,7 @@ python tests/benchmarks/nist_randomness_tests.py
 
 **Status**: ⚠️ **IMPLEMENTATION READY** - Full NIST SP 800-22 test suite implemented
 
-**Note**: Tests designed to work with QuantoniumOS PRNG. Results depend on actual PRNG implementation quality. Bias correction methods included for failing tests.
+**Note**: Tests designed to work with quantoniumos PRNG. Results depend on actual PRNG implementation quality. Bias correction methods included for failing tests.
 
 ---
 
@@ -500,7 +500,7 @@ python tests/validation/test_bell_violations.py
 ```
 Test Scenarios:
   1. QuTiP Reference: CHSH = 2.828427
-  2. QuantoniumOS Bell State: CHSH = 2.828427
+  2. quantoniumos Bell State: CHSH = 2.828427
   3. Entanglement Level 0.95: CHSH = 2.687 (>2.7 target)
   4. Entanglement Level 0.99: CHSH = 2.808 (maximum)
   5. With Decoherence (p=0.01): CHSH = 2.800 (robust)
@@ -626,7 +626,7 @@ These comparisons are against **uncompressed** representations, not state-of-the
 
 ### Storage Efficiency
 
-| Model | Uncompressed | QuantoniumOS | Ratio | Status |
+| Model | Uncompressed | quantoniumos | Ratio | Status |
 |-------|--------------|--------------|-------|--------|
 | tiny-gpt2 | 9.2 MB | 0.42 MB | 21.9:1 | ✅ Verified |
 
@@ -701,7 +701,7 @@ Performance regressions >10% trigger warnings in CI/CD pipeline.
 
 ## Conclusion
 
-These benchmarks represent the **verified, reproducible** capabilities of QuantoniumOS as of October 2025:
+These benchmarks represent the **verified, reproducible** capabilities of quantoniumos as of October 2025:
 
 ✅ **Verified**:
 - RFT unitarity and mathematical properties

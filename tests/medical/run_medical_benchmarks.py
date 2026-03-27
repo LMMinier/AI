@@ -373,7 +373,7 @@ def generate_report(all_results: Dict[str, List], output_path: str = None):
     """Generate markdown report from benchmark results."""
     
     lines = [
-        "# QuantoniumOS Medical Benchmark Report",
+        "# quantoniumos Medical Benchmark Report",
         f"\n**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         "\n---\n",
     ]

@@ -1,8 +1,8 @@
-# QuantoniumOS Engineer Manual
+# quantoniumos Engineer Manual
 
 **Version:** 2.1.0 (Unified Architecture — March 2026 Sync)
 **Status:** Release Candidate — Validated Core, Experimental Crypto
-**Author:** Luis M. Minier (QuantoniumOS)
+**Author:** Luis M. Minier (quantoniumos)
 **Patent Disclosure:** USPTO #19/169,399 — Research/Non-Commercial License
 **DOI Reference:** TechRxiv / Zenodo (pending)
 **Last Synced:** March 27, 2026
@@ -506,7 +506,7 @@ All code in this repository is provided under a **Research & Non-Commercial Lice
 
 ### 11.3 Commercial Licensing
 For commercial use, deployment, or integration:
-- Contact: QuantoniumOS licensing team
+- Contact: quantoniumos licensing team
 - Requirements: Separate commercial license agreement
 - Scope: Negotiable based on use case (SaaS, embedded, cloud, enterprise)
 
@@ -574,4 +574,4 @@ python scripts/irrevocable_truths.py
 - **Hybrid Codec**: Compression pipeline combining RFT spectral features + classical stages.
 - **Pinned Memory**: Aligned buffers enabling efficient zero-copy handoffs.
 
-> **Licensing Note:** This manual covers technology protected by USPTO Patent Application #19/169,399. All code and documentation in this repository is provided for **Research & Non-Commercial Evaluation Only**. Any commercial use, deployment, or derivative product requires a separate license from QuantoniumOS.
+> **Licensing Note:** This manual covers technology protected by USPTO Patent Application #19/169,399. All code and documentation in this repository is provided for **Research & Non-Commercial Evaluation Only**. Any commercial use, deployment, or derivative product requires a separate license from quantoniumos.

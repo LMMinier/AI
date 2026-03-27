@@ -1,5 +1,5 @@
 # ===============================================
-# QuantoniumOS Unified Engines - Makefile
+# quantoniumos Unified Engines - Makefile
 # Build and Test Automation
 # ===============================================
 
@@ -41,7 +41,7 @@ all: sim_unified
 
 help:
 	@echo "==============================================="
-	@echo "QuantoniumOS Unified Engines Build System"
+	@echo "quantoniumos Unified Engines Build System"
 	@echo "==============================================="
 	@echo "Targets:"
 	@echo "  sim       - Run Icarus Verilog simulation"

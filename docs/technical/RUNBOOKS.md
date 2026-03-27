@@ -1,8 +1,8 @@
-# QuantoniumOS Operations Runbooks
+# quantoniumos Operations Runbooks
 
 ## Executive Summary
 
-This document outlines **hypothetical operational procedures** that would be required if QuantoniumOS were ever promoted to production use. As of the latest update the platform remains a research prototype; the runbooks serve as planning notes for future hardening and must not be interpreted as evidence of current production readiness.
+This document outlines **hypothetical operational procedures** that would be required if quantoniumos were ever promoted to production use. As of the latest update the platform remains a research prototype; the runbooks serve as planning notes for future hardening and must not be interpreted as evidence of current production readiness.
 
 ---
 
@@ -28,7 +28,7 @@ This document outlines **hypothetical operational procedures** that would be req
 #!/bin/bash
 # Pre-boot validation script
 
-echo "🔍 QuantoniumOS Pre-Boot Validation"
+echo "🔍 quantoniumos Pre-Boot Validation"
 echo "=================================="
 
 # Check Python version
@@ -84,7 +84,7 @@ echo "✅ Pre-boot validation completed"
 #### **Standard Boot Sequence**
 ```bash
 #!/bin/bash
-# Standard QuantoniumOS boot procedure
+# Standard quantoniumos boot procedure
 
 cd /workspaces/quantoniumos
 
@@ -103,7 +103,7 @@ python3 quantonium_boot.py --mode desktop
 # Option 4: Validation Mode
 # python3 quantonium_boot.py --validate
 
-echo "✅ QuantoniumOS boot completed"
+echo "✅ quantoniumos boot completed"
 ```
 
 #### **Boot Validation Checklist**
@@ -129,13 +129,13 @@ else:
 
 ```bash
 #!/bin/bash
-# Graceful QuantoniumOS shutdown
+# Graceful quantoniumos shutdown
 
-echo "🛑 QuantoniumOS Graceful Shutdown"
+echo "🛑 quantoniumos Graceful Shutdown"
 echo "==============================="
 
 # 1. Stop running applications
-echo "Stopping QuantoniumOS applications..."
+echo "Stopping quantoniumos applications..."
 pkill -f "symbolic_simulator.py"
 pkill -f "launch_q_"
 pkill -f "quantonium_desktop.py"
@@ -160,7 +160,7 @@ gc.collect()
 print('✅ Memory cleanup completed')
 "
 
-echo "✅ QuantoniumOS shutdown completed"
+echo "✅ quantoniumos shutdown completed"
 ```
 
 ---
@@ -205,7 +205,7 @@ echo "✅ Production deployment completed"
 
 #### **Docker Deployment**
 ```dockerfile
-# Dockerfile for QuantoniumOS
+# Dockerfile for quantoniumos
 FROM ubuntu:24.04
 
 # Install system dependencies
@@ -254,9 +254,9 @@ docker run -d --name quantoniumos quantoniumos:latest
 #### **Standard Update Process**
 ```bash
 #!/bin/bash
-# QuantoniumOS update procedure
+# quantoniumos update procedure
 
-echo "🔄 QuantoniumOS Update Process"
+echo "🔄 quantoniumos Update Process"
 echo "============================"
 
 # 1. Backup current installation
@@ -301,7 +301,7 @@ echo "✅ Update completed successfully"
 #!/bin/bash
 # Quick system health check (30 seconds)
 
-echo "🏥 QuantoniumOS Quick Health Check"
+echo "🏥 quantoniumos Quick Health Check"
 echo "================================"
 
 # Engine status check
@@ -335,7 +335,7 @@ print(f'Health check completed in {time.time() - start_time:.2f}s')
 #!/bin/bash
 # Complete validation suite (5-10 minutes)
 
-echo "🔬 QuantoniumOS Full Validation Suite"
+echo "🔬 quantoniumos Full Validation Suite"
 echo "===================================="
 
 validation_results=()
@@ -484,9 +484,9 @@ def collect_system_metrics():
     return metrics
 
 def monitor_quantonium_performance():
-    """Monitor QuantoniumOS specific performance"""
+    """Monitor quantoniumos specific performance"""
     
-    print("📊 QuantoniumOS Performance Monitor")
+    print("📊 quantoniumos Performance Monitor")
     print("==================================")
     
     while True:
@@ -572,13 +572,13 @@ def check_crypto_engine():
 #!/bin/bash
 # System crash recovery procedure
 
-echo "🚨 QuantoniumOS Incident Response - System Crash"
+echo "🚨 quantoniumos Incident Response - System Crash"
 echo "=============================================="
 
 # 1. Assess system state
 echo "Assessing system state..."
 if pgrep -f quantonium > /dev/null; then
-    echo "⚠️  Some QuantoniumOS processes still running"
+    echo "⚠️  Some quantoniumos processes still running"
     echo "Attempting graceful shutdown..."
     pkill -TERM -f quantonium
     sleep 10
@@ -682,7 +682,7 @@ if __name__ == "__main__":
 #!/bin/bash
 # Security incident response
 
-echo "🔒 QuantoniumOS Security Incident Response"
+echo "🔒 quantoniumos Security Incident Response"
 echo "========================================="
 
 # 1. Immediate containment
@@ -745,7 +745,7 @@ echo "📊 Evidence preserved in: $incident_dir"
 #!/bin/bash
 # Daily maintenance script
 
-echo "🔧 QuantoniumOS Daily Maintenance"
+echo "🔧 quantoniumos Daily Maintenance"
 echo "==============================="
 
 # 1. Health check
@@ -780,7 +780,7 @@ echo "✅ Daily maintenance completed"
 #!/bin/bash
 # Weekly maintenance script
 
-echo "🔧 QuantoniumOS Weekly Maintenance"
+echo "🔧 quantoniumos Weekly Maintenance"
 echo "================================"
 
 # 1. Full validation suite
@@ -819,7 +819,7 @@ echo "✅ Weekly maintenance completed"
 #!/bin/bash
 # Monthly maintenance script
 
-echo "🔧 QuantoniumOS Monthly Maintenance"
+echo "🔧 quantoniumos Monthly Maintenance"
 echo "=================================="
 
 # 1. Security audit
@@ -877,7 +877,7 @@ echo "✅ Monthly maintenance completed"
 backup_date=$(date +%Y%m%d_%H%M%S)
 backup_dir="/opt/quantoniumos/backups/config_$backup_date"
 
-echo "💾 QuantoniumOS Configuration Backup"
+echo "💾 quantoniumos Configuration Backup"
 echo "==================================="
 
 mkdir -p $backup_dir
@@ -913,7 +913,7 @@ echo "✅ Configuration backup completed: ${backup_dir}.tar.gz"
 backup_date=$(date +%Y%m%d_%H%M%S)
 backup_dir="/opt/quantoniumos/backups/full_$backup_date"
 
-echo "💾 QuantoniumOS Full System Backup"
+echo "💾 quantoniumos Full System Backup"
 echo "================================="
 
 mkdir -p $backup_dir
@@ -950,7 +950,7 @@ fi
 backup_file="$1"
 recovery_dir="/opt/quantoniumos/recovery_$(date +%Y%m%d_%H%M%S)"
 
-echo "🔄 QuantoniumOS Configuration Recovery"
+echo "🔄 quantoniumos Configuration Recovery"
 echo "===================================="
 
 # Extract backup
@@ -1114,7 +1114,7 @@ python3 validation/tests/final_comprehensive_validation.py
 support_dir="/opt/quantoniumos/support_$(date +%Y%m%d_%H%M%S)"
 mkdir -p $support_dir
 
-echo "📋 Collecting QuantoniumOS Support Information"
+echo "📋 Collecting quantoniumos Support Information"
 echo "=============================================="
 
 # System information
@@ -1122,7 +1122,7 @@ uname -a > $support_dir/system_info.txt
 python3 --version > $support_dir/python_version.txt
 pip3 list > $support_dir/pip_packages.txt
 
-# QuantoniumOS status
+# quantoniumos status
 python3 -c "
 import json
 try:
@@ -1181,7 +1181,7 @@ echo "📧 Please send this file to technical support"
 
 ## 🎯 Conclusion
 
-These runbooks capture forward-looking guidance that would be needed to operate QuantoniumOS if it ever graduates from research to production. Until independent audits and hardening are complete they should be treated as exploratory planning notes.
+These runbooks capture forward-looking guidance that would be needed to operate quantoniumos if it ever graduates from research to production. Until independent audits and hardening are complete they should be treated as exploratory planning notes.
 
 🚧 **Current status:** Research prototype without production support guarantees 
 ✅ **Use now for:** Reproducible experiments and design documentation 

@@ -1,5 +1,5 @@
 /*
- * QuantoniumOS Unified Assembly Orchestrator
+ * quantoniumos Unified Assembly Orchestrator
  * 
  * This is the 4th component that unifies all quantum operations:
  * 1. ASSEMBLY/optimized_rft.py     -> High-performance RFT
@@ -10,7 +10,7 @@
  * Patent-aligned architecture for bottleneck-free quantum processing
  */
 
-/* SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+/* SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
  * Copyright (C) 2025 Luis M. Minier / quantoniumos
  * Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
  * (research/education only). Commercial rights require a separate license.

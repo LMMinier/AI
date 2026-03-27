@@ -41,7 +41,7 @@
     RFTPU ACCELERATOR — 64-TILE MESH ARCHITECTURE
   </text>
   <text x="600" y="90" font-family="Consolas, monospace" font-size="14" fill="#7d8590" text-anchor="middle">
-    Resonant Fourier Transform Processing Unit • USPTO Application #19/169,399 • QuantoniumOS
+    Resonant Fourier Transform Processing Unit • USPTO Application #19/169,399 • quantoniumos
   </text>
   
   <!-- NoC Mesh horizontal lines -->
@@ -306,6 +306,6 @@
     8×8 WORMHOLE NoC MESH • 64 Φ-RFT PROCESSING TILES • 256-BIT SIS DIGEST PIPELINE
   </text>
   <text x="600" y="980" font-family="Consolas, monospace" font-size="10" fill="#4a5568" text-anchor="middle">
-    © 2025 Luis M. Minier / QuantoniumOS • USPTO Application #19/169,399
+    © 2025 Luis M. Minier / quantoniumos • USPTO Application #19/169,399
   </text>
 </svg>

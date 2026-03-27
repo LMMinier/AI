@@ -1,6 +1,6 @@
 # Competitor Benchmarks
 
-**Compare QuantoniumOS stack against industry-standard tools.**
+**Compare quantoniumos stack against industry-standard tools.**
 
 This benchmark suite compares:
 1. **Transform layer**: Φ-RFT vs FFT/DCT/Wavelets

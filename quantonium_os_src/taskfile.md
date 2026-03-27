@@ -451,7 +451,7 @@ The root-level benchmarks/ directory was confirmed in the repo map. This is the 
 Continuing Task 6 — here is the complete benchmarks/ audit:
 ________________________________________
 benchmarks/ — Full Inventory (31 Files)
-This is the primary benchmark directory for QuantoniumOS — it is well-populated with real, substantive files unlike the thin stubs seen elsewhere.
+This is the primary benchmark directory for quantoniumos — it is well-populated with real, substantive files unlike the thin stubs seen elsewhere.
 Structural Overview
 benchmarks/ contains 31 files at root level, no subdirectories. It has a clear class-based taxonomy (A–F) for benchmark categories plus a suite of specialized RFT/codec/KV-cache benchmarks, and a master runner. This is the most organized standalone directory audited so far.
 ________________________________________
@@ -501,7 +501,7 @@ rftmw_memory_scaling.py
 rftmw_error_sweep.py
 3.3KB	Error rate sweep across MW configs	✅ Valid but small
 kv_cache_real_model_benchmark.py
-6.5KB	KV cache benchmark	⚠️ KV cache is an LLM/attention mechanism concept — its presence here implies QuantoniumOS has an LLM-adjacent application layer. No source file for a KV cache was seen in Tasks 1–3. This benchmark may have no corresponding source to benchmark against
+6.5KB	KV cache benchmark	⚠️ KV cache is an LLM/attention mechanism concept — its presence here implies quantoniumos has an LLM-adjacent application layer. No source file for a KV cache was seen in Tasks 1–3. This benchmark may have no corresponding source to benchmark against
 kv_cache_seq_axis_real_model_benchmark.py
 22.2KB	KV cache sequential axis	⚠️ Second KV cache benchmark (22.2KB — very substantial). Two large KV cache benchmarks with no visible KV cache source module is a coverage orphan in reverse — benchmark without source
 ________________________________________
@@ -791,7 +791,7 @@ USER_GUIDE.md
 DOCKER_PAPERS.md
 2.9KB	Docker setup for paper generation	✅ Specific and useful — pairs with scripts/build_ieee_paper.py
 LOCAL_LLM_CHAT.md
-2KB	Local LLM chat setup	⚠️ LLM chat guide in a quantum computing repo — this confirms QuantoniumOS has an LLM integration layer (consistent with the KV cache benchmarks flagged in Task 6). No source module for this was seen in Tasks 1–3. Either the LLM layer is entirely in an unscanned subdir, or this is premature documentation
+2KB	Local LLM chat setup	⚠️ LLM chat guide in a quantum computing repo — this confirms quantoniumos has an LLM integration layer (consistent with the KV cache benchmarks flagged in Task 6). No source module for this was seen in Tasks 1–3. Either the LLM layer is entirely in an unscanned subdir, or this is premature documentation
 ________________________________________
 docs/research/ — 11 Files + 1 Subdir 🔴 Fifth Benchmark Location Confirmed
 This is the second-most problematic docs/ subdir after docs/algorithms/rft/ — it mixes research papers, strategy docs, and theorem docs with a nested benchmarks/ subdir.
@@ -809,7 +809,7 @@ theoretical_justifications.md
 GOLDEN_NEURAL_NETWORK_STRATEGY.md
 4.1KB	Golden ratio NN strategy	⚠️ Strategy doc in docs/research/ — belongs in docs/project/ or experiments/
 FINAL_AI_MODEL_INVENTORY.md
-3.8KB	AI model inventory	⚠️ "FINAL" naming + AI model inventory — this confirms a broader AI/ML layer in QuantoniumOS (consistent with scripts/ai/, KV cache benchmarks, LOCAL_LLM_CHAT.md). Should be in docs/project/ not docs/research/
+3.8KB	AI model inventory	⚠️ "FINAL" naming + AI model inventory — this confirms a broader AI/ML layer in quantoniumos (consistent with scripts/ai/, KV cache benchmarks, LOCAL_LLM_CHAT.md). Should be in docs/project/ not docs/research/
 HYBRID_CODEC.md
 3.4KB	Hybrid codec documentation	⚠️ Overlaps with docs/HYBRID_FFT_RFT_ALGORITHM.md at docs/ root — two hybrid codec docs at different levels
 RFT_SCOPE_AND_LIMITATIONS.md

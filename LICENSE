@@ -221,7 +221,7 @@ END OF TERMS AND CONDITIONS
 Copyright Notice
 ======================================================================
 
-QuantoniumOS — Hybrid Computational Framework for Quantum & Resonance Simulation
+quantoniumos — Hybrid Computational Framework for Quantum & Resonance Simulation
 ("Quantum" refers to mathematical structure, not quantum computing.)
 Copyright (C) 2025 Luis M. Minier / quantoniumos
 
@@ -239,7 +239,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
-QuantoniumOS Additional Terms (AGPLv3 §7)
+quantoniumos Additional Terms (AGPLv3 §7)
 ======================================================================
 
 The following additional terms apply to this repository and all derivative works, to the extent permitted by AGPLv3 §7. They do NOT add any non-commercial restriction to AGPL-covered code.
@@ -265,10 +265,10 @@ As an additional permission under AGPLv3 §7, mere linking to, dynamically loadi
 
 5) Attribution (AGPL §7(b))
 You must preserve this notice in a user-visible “About”/“Legal” screen and README or CLI `--version` output (reasonable placement):
-“Includes QuantoniumOS components © 2025 Luis M. Minier — https://github.com/mandcony/quantoniumos”
+“Includes quantoniumos components © 2025 Luis M. Minier — https://github.com/mandcony/quantoniumos”
 
 6) Trademarks
-“QuantoniumOS”, “RFT”, and associated logos are trademarks of **Luis M. Minier**. No trademark rights are granted. Nominative fair use is permitted to describe compatibility.
+“quantoniumos”, “RFT”, and associated logos are trademarks of **Luis M. Minier**. No trademark rights are granted. Nominative fair use is permitted to describe compatibility.
 
 7) No Additional Warranties
 These terms do not add any warranty, support, or service obligations beyond AGPLv3.
@@ -290,4 +290,4 @@ This repository uses a dual-zone licensing model:
 No commercial patent license is granted by this repository for RFT claims-practicing
 implementations. For commercial rights, contact: luisminier79@gmail.com.
 
-Trademarks: “QuantoniumOS”, “RFT”, and associated logos are trademarks of Luis M. Minier.
+Trademarks: “quantoniumos”, “RFT”, and associated logos are trademarks of Luis M. Minier.

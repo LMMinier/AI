@@ -17,7 +17,7 @@ from pathlib import Path
 
 def main():
     print("=" * 70)
-    print("QuantoniumOS Test Wiring Verification")
+    print("quantoniumos Test Wiring Verification")
     print("=" * 70)
     print()
     

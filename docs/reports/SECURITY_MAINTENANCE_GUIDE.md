@@ -1,4 +1,4 @@
-# 🔒 QuantoniumOS Security Maintenance Guide
+# 🔒 quantoniumos Security Maintenance Guide
 
 ## 🎯 **SECURITY MAINTENANCE PROTOCOLS**
 
@@ -86,7 +86,7 @@ htop  # Watch CPU/Memory in real-time
 
 # Emergency stop (if needed):
 Ctrl+C  # Stop current operation
-pkill -f quantonium  # Stop all QuantoniumOS processes
+pkill -f quantonium  # Stop all quantoniumos processes
 ```
 
 ---

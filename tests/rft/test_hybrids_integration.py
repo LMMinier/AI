@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 """
 Integration tests for RFT Hybrids to ensure they are embedded in the CI suite.
 Wraps functionality from benchmarks/test_all_hybrids.py into standard pytest.

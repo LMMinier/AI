@@ -132,5 +132,5 @@ Medical researchers and academic institutions are encouraged to:
 
 ---
 
-*Developed by Luis M. Minier / QuantoniumOS Project*  
+*Developed by Luis M. Minier / quantoniumos Project*  
 *For medical research collaboration: See [SECURITY.md](SECURITY.md)*

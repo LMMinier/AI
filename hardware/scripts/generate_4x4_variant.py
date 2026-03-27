@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 Generate 4x4 RFTPU variant for physical design
@@ -97,7 +97,7 @@ def generate_4x4_variant():
         modified_content = re.sub(pattern, replacement, modified_content)
     
     # Add header
-    header = """// SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+    header = """// SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 // Copyright (C) 2025 Luis M. Minier / quantoniumos
 // 
 // RFTPU 4x4 Variant for Physical Design

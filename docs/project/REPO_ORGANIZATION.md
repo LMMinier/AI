@@ -1,4 +1,4 @@
-# QuantoniumOS – Repository Organization
+# quantoniumos – Repository Organization
 
 Purpose: define a single, stable map for the repo without moving directories.  
 This file explains what each top-level component is for, and where to go next.
@@ -10,7 +10,7 @@ This file explains what each top-level component is for, and where to go next.
 | Category | Paths | What Lives Here |
 | --- | --- | --- |
 | Core compute (RFT + crypto + native) | `algorithms/`, `quantoniumos/`, `src/` | Canonical RFT kernels, variants, crypto, native engines, package shim |
-| Applications (OS, DAW, mobile, UI) | `quantonium_os_src/`, `quantonium-mobile/`, `ui/` | Desktop "QuantoniumOS" apps, mobile app, shared UI assets |
+| Applications (OS, DAW, mobile, UI) | `quantonium_os_src/`, `quantonium-mobile/`, `ui/` | Desktop "quantoniumos" apps, mobile app, shared UI assets |
 | Research & benchmarks | `benchmarks/`, `experiments/`, `examples/`, `data/`, `figures/` | Formal benchmark suite, experiments, demos, result JSONs, plots |
 | Hardware | `hardware/` | RTL/TL-Verilog/FPGA, testbenches, waveforms, synthesis artifacts |
 | Docs & papers | `docs/`, `papers/`, root `*.md`, `CITATION.cff` | Architecture docs, validation reports, LaTeX, paper assets, citation info |
@@ -88,7 +88,7 @@ Role:
 
 ## 3. Applications (Desktop OS, Mobile, UI)
 
-### 3.1 Desktop "QuantoniumOS" Environment
+### 3.1 Desktop "quantoniumos" Environment
 
 Root: `quantonium_os_src/`
 
@@ -108,7 +108,7 @@ Root: `quantonium-mobile/`
 
 Role:
 
-- React Native / Expo style mobile client for QuantoniumOS concepts.
+- React Native / Expo style mobile client for quantoniumos concepts.
 - Keep all mobile-only logic isolated here to avoid polluting core compute or desktop OS trees.
 
 ### 3.3 Shared UI Assets

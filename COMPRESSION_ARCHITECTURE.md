@@ -1,4 +1,4 @@
-# QuantoniumOS — Compression Architecture
+# quantoniumos — Compression Architecture
 
 > Canonical reference for the unified RFT compression pipeline.
 > Generated 2026-03-26 as part of the compression reorganisation commit.

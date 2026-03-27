@@ -1,4 +1,4 @@
-# QuantoniumOS Cryptanalysis Report
+# quantoniumos Cryptanalysis Report
 
 ## Executive Summary
 

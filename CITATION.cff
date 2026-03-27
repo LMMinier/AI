@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 title: "Resonant Fourier Transform (RFT) Research Library"
-# NOTE: The repository is hosted under the legacy name 'quantoniumos'.
-# This is NOT a quantum project and NOT an operating system.
-# It is a classical signal-processing library.
+# NOTE: The canonical project name is 'quantoniumos' (one word).
+# The final two letters 'os' are part of the name and not an acronym.
+# This repository is a classical signal-processing research codebase.
 message: >
   If you use this software, please cite it as below.
 authors:
   - family-names: Minier
-    given-names: Luis M.
+    given-names: "Luis M. (Maicol)"
 version: 2.0.0
 date-released: 2026-01-31
 repository-code: https://github.com/LMMinier/quantoniumos
@@ -34,7 +34,7 @@ preferred-citation:
   title: "Resonant Fourier Transform (RFT): Classical Signal-Processing Library with Provable Spectral Concentration for Golden-Ratio Quasi-Periodic Signals"
   authors:
     - family-names: Minier
-      given-names: Luis M.
+      given-names: "Luis M. (Maicol)"
   doi: 10.5281/zenodo.17712905
   url: https://zenodo.org/records/17712906
   version: 2.0.0

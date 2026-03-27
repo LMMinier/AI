@@ -1,6 +1,6 @@
 \m5_TLV_version 1d: tl-x.org
 \m5
-// SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+// SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 // Copyright (C) 2025 Luis M. Minier / quantoniumos
 // Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
 // (research/education only). Commercial rights require a separate license.
@@ -11,7 +11,7 @@
 // STATUS: SIMULATION-ONLY CONCEPT — no silicon, no deployed FPGA bitstream.
 //
 // This TL-Verilog file provides a synthesizable architectural blueprint of the
-// 64-tile RFTPU accelerator (Layer 1 of the QuantoniumOS 6-layer stack).
+// 64-tile RFTPU accelerator (Layer 1 of the quantoniumos 6-layer stack).
 //
 // Each tile wraps the Φ-RFT + SIS-hash digest flow, supports kernel variant
 // selection (16 modes), exposes the tile registers described in the spec, and

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -15,7 +15,7 @@ scrypt key derivation, idle auto-lock, and an optional RFT-based keystream
 mixer.
 
 Layer:   5 — Application Suite (quantonium_os_src/apps/)
-License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+License: LicenseRef-quantoniumos-Claims-NC (research/education only)
 Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
 
 Features
@@ -64,7 +64,7 @@ except Exception:
     _HAS_RFT = False
 
 APP_NAME   = "Q-Vault"
-VAULT_DIR  = os.path.join(os.path.expanduser("~"), "QuantoniumOS", "QVault")
+VAULT_DIR  = os.path.join(os.path.expanduser("~"), "quantoniumos", "QVault")
 INDEX_PATH = os.path.join(VAULT_DIR, "index.json")
 
 # ---------- Model ----------

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -8,7 +8,7 @@
 """
 Real HuggingFace Model Compressor
 ================================
-Converts downloaded HuggingFace models to QuantoniumOS compressed format using RFT.
+Converts downloaded HuggingFace models to quantoniumos compressed format using RFT.
 This replaces stub database entries with actual compressed models.
 """
 
@@ -21,7 +21,7 @@ from pathlib import Path
 from datetime import datetime
 import numpy as np
 
-# Add QuantoniumOS paths (relative to this file's location)
+# Add quantoniumos paths (relative to this file's location)
 _this_dir = Path(__file__).resolve().parent
 _project_root = _this_dir.parent.parent
 sys.path.insert(0, str(_project_root / "src"))
@@ -30,7 +30,7 @@ sys.path.insert(0, str(_project_root))
 try:
     from src.core.canonical_true_rft import CanonicalTrueRFT
     RFT_AVAILABLE = True
-    print("✅ Using QuantoniumOS RFT engine")
+    print("✅ Using quantoniumos RFT engine")
 except ImportError:
     print("⚠️ RFT engine not available, using simulation mode")
     RFT_AVAILABLE = False

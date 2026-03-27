@@ -5,7 +5,7 @@
 Compression Benchmark: RFTMW+ANS/Vertex vs zlib/zstd/brotli
 ===========================================================
 
-Compares QuantoniumOS compression pipeline against industry-standard codecs.
+Compares quantoniumos compression pipeline against industry-standard codecs.
 
 Metrics:
 - Bits per symbol (R)

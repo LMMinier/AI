@@ -2,10 +2,10 @@
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 ﻿#!/usr/bin/env python3
 """
-Resonance Fourier Transform (RFT) Validation Suite ΓÇö QuantoniumOS (Unified UI)
+Resonance Fourier Transform (RFT) Validation Suite ΓÇö quantoniumos (Unified UI)
 ==============================================================================
 Rigorous testing to show RFT is not DFT/FFT/DCT/DST/etc.
-- QuantoniumOS visual language: cards, accent underline tabs
+- quantoniumos visual language: cards, accent underline tabs
 - Dark/Light toggle, status chip, Run-All
 - Visual representations of transforms and their differences
 """
@@ -55,7 +55,7 @@ except Exception as e:
 from quantonium_os_src.engine.RFTMW import MiddlewareTransformEngine
 
 # --- Brand palette ------------------------------------------------------------
-ACCENT       = "#0ea5e9"   # QuantoniumOS cyan
+ACCENT       = "#0ea5e9"   # quantoniumos cyan
 DARK_BG      = "#0b1220"
 DARK_CARD    = "#0f1722"
 DARK_STROKE  = "#1f2a36"
@@ -139,7 +139,7 @@ class RFTPlotCanvas(FigureCanvas if MATPLOTLIB_AVAILABLE else QWidget):
 class RFTValidationSuite(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Resonance Fourier Transform Validation Suite ΓÇö QuantoniumOS")
+        self.setWindowTitle("Resonance Fourier Transform Validation Suite ΓÇö quantoniumos")
         self.resize(1400, 900)
         self._theme = "light"  # Start in light mode
 

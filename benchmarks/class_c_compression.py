@@ -5,7 +5,7 @@
 CLASS C - Compression vs Industrial Codecs
 ===========================================
 
-Compares QuantoniumOS RFTMW against:
+Compares quantoniumos RFTMW against:
 - zstd (Facebook, fastest general purpose)
 - brotli (Google, best for text)
 - lzma/xz (best ratio)
@@ -329,7 +329,7 @@ def run_class_c_benchmark():
     """Run full Class C benchmark suite"""
     print("=" * 75)
     print("  CLASS C: COMPRESSION BENCHMARK")
-    print("  QuantoniumOS RFTMW vs Industrial Codecs")
+    print("  quantoniumos RFTMW vs Industrial Codecs")
     print("=" * 75)
     print()
     

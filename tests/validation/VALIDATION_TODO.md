@@ -1,4 +1,4 @@
-# QuantoniumOS Validation TODO
+# quantoniumos Validation TODO
 
 ## Build & Benchmark
 - [x] Compile native UnitaryRFT kernel (`cd src/assembly && make all`) and rerun `validation/run_all_validations.py` to confirm Python fallback is gone.

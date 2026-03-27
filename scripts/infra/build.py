@@ -96,7 +96,7 @@ def build_windows():
 
     # This part is speculative as we haven't confirmed a .sln file.
     # If a .sln file were added, this would be the logic.
-    solution_file = MAKEFILE_DIR / "QuantoniumOS_kernels.sln" # Hypothetical name
+    solution_file = MAKEFILE_DIR / "quantoniumos_kernels.sln" # Hypothetical name
     if not solution_file.exists():
         print(f"Error: Visual Studio Solution file not found at {solution_file}")
         print("The Makefile build failed and no .sln file is available for fallback.")

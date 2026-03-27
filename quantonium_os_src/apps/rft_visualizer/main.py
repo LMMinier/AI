@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -14,7 +14,7 @@ PyQt5 application that renders real-time 2D wave patterns derived from
 distributions versus DFT.
 
 Layer:   5 — Application Suite (quantonium_os_src/apps/)
-License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+License: LicenseRef-quantoniumos-Claims-NC (research/education only)
 Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
 
 Features

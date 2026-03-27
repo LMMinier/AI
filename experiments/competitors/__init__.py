@@ -4,7 +4,7 @@
 Competitor Benchmarks
 =====================
 
-Benchmarks comparing QuantoniumOS stack against industry-standard tools:
+Benchmarks comparing quantoniumos stack against industry-standard tools:
 - Transform layer: RFT vs FFT/DCT/Wavelets
 - Compression layer: RFTMW+ANS vs zlib/zstd/brotli
 - Crypto layer: RFT cipher vs AES-GCM/ChaCha20

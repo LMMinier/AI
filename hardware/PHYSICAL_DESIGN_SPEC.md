@@ -1,4 +1,4 @@
-# QuantoniumOS RPU Physical Design Specification
+# quantoniumos RPU Physical Design Specification
 
 **Derived from RTL Analysis** — December 2025  
 **Target**: ASIC tape-out ready specification (TSMC N7 reference)

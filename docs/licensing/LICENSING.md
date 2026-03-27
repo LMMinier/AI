@@ -1,4 +1,4 @@
-# QuantoniumOS Licensing Overview
+# quantoniumos Licensing Overview
 
 _Last updated: 2025-11-22_
 

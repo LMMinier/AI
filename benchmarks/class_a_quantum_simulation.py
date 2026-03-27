@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 CLASS A - Quantum Symbolic Simulation vs Classical Simulators
 =============================================================
 
-Compares QuantoniumOS Quantum Symbolic Compression against:
+Compares quantoniumos Quantum Symbolic Compression against:
 - Qiskit (IBM) statevector simulator
 - Cirq (Google) simulator
 
 HONEST FRAMING:
 - Qiskit/Cirq: Full amplitude simulation, exact up to ~30 qubits
-- QuantoniumOS: Symbolic compression, O(n) scaling, different object
+- quantoniumos: Symbolic compression, O(n) scaling, different object
 
 We show the regime where QSC keeps scaling while classical blows up.
 
@@ -63,7 +63,7 @@ try:
 except ImportError:
     pass
 
-# Try to import QuantoniumOS QSC
+# Try to import quantoniumos QSC
 try:
     sys.path.insert(0, 'src/rftmw_native/build')
     import rftmw_native as rft
@@ -149,7 +149,7 @@ def benchmark_cirq_ghz(n_qubits):
         return {'error': str(e)}
 
 def benchmark_qsc(n_qubits):
-    """Compress n-qubit symbolic state with QuantoniumOS"""
+    """Compress n-qubit symbolic state with quantoniumos"""
     if not QSC_AVAILABLE:
         return None
     
@@ -179,7 +179,7 @@ def run_class_a_benchmark():
     """Run full Class A benchmark suite"""
     print("=" * 75)
     print("  CLASS A: QUANTUM SIMULATION BENCHMARK")
-    print("  QuantoniumOS vs Classical Simulators (Qiskit, Cirq)")
+    print("  quantoniumos vs Classical Simulators (Qiskit, Cirq)")
     print("=" * 75)
     print()
     
@@ -187,7 +187,7 @@ def run_class_a_benchmark():
     print("  Available simulators:")
     print(f"    Qiskit (IBM):      {'✓' if QISKIT_AVAILABLE else '✗ (pip install qiskit qiskit-aer)'}")
     print(f"    Cirq (Google):     {'✓' if CIRQ_AVAILABLE else '✗ (pip install cirq)'}")
-    print(f"    QuantoniumOS QSC:  {'✓' if QSC_AVAILABLE else '✗'}")
+    print(f"    quantoniumos QSC:  {'✓' if QSC_AVAILABLE else '✗'}")
     print()
     
     # Classical simulators: test up to memory limit
@@ -261,7 +261,7 @@ def run_class_a_benchmark():
     if CIRQ_AVAILABLE:
         print("  │  Cirq (Google)          │ ~30         │ O(2^n)    │ 2^n × 16 bytes │")
     if QSC_AVAILABLE:
-        print("  │  QuantoniumOS QSC       │ 10,000,000+ │ O(n)      │ 64 complex     │")
+        print("  │  quantoniumos QSC       │ 10,000,000+ │ O(n)      │ 64 complex     │")
     print("  └─────────────────────────────────────────────────────────────────────┘")
     print()
     print("  HONEST FRAMING:")
@@ -355,7 +355,7 @@ def run_grover_benchmark():
     print()
     print("━" * 75)
     print("  GROVER'S SEARCH BENCHMARK")
-    print("  Comparing Qiskit vs QuantoniumOS Geometric Search")
+    print("  Comparing Qiskit vs quantoniumos Geometric Search")
     print("━" * 75)
     print()
     
@@ -413,7 +413,7 @@ def run_grover_benchmark():
                 # But constructing the operator is hard.
                 
                 # Let's just simulate one step of Grover iteration manually on the statevector
-                # to be fair with QuantoniumOS which does matrix-vector multiplication.
+                # to be fair with quantoniumos which does matrix-vector multiplication.
                 
                 # Diffusion: H^n (2|0><0| - I) H^n
                 # Apply H^n
@@ -452,7 +452,7 @@ def run_grover_benchmark():
         else:
             qiskit_time = -1.0
 
-        # --- QuantoniumOS ---
+        # --- quantoniumos ---
         quantonium_time = 0.0
         try:
             containers = [GeometricContainer(id=f"c_{i}") for i in range(N)]
@@ -463,10 +463,10 @@ def run_grover_benchmark():
             # To compare apples to apples with the "one step" Qiskit above,
             # we should ideally run one step.
             # But qs.search runs the full loop.
-            # Let's run the full loop for QuantoniumOS and divide by iterations?
+            # Let's run the full loop for quantoniumos and divide by iterations?
             # Or just benchmark the full search.
             
-            # Let's benchmark the full search for QuantoniumOS
+            # Let's benchmark the full search for quantoniumos
             # and for Qiskit, we should also do full search if we want fair comparison.
             # But Qiskit circuit depth grows.
             

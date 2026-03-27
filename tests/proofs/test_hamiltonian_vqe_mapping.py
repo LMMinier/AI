@@ -1,7 +1,7 @@
 """
 Test 3: Hamiltonian Mapping & VQE Ground-State Energy
 ======================================================
-Protocol  : Map molecular Hamiltonians (H2, H2O) onto the QuantoniumOS
+Protocol  : Map molecular Hamiltonians (H2, H2O) onto the quantoniumos
             topological waveform embedding (Claim 3 geometric coordinate
             transformations). Run VQE on the ORIGINAL Hamiltonian and
             verify ground-state convergence. Measure boundary error
@@ -10,7 +10,7 @@ Verification:
     - Ground-state energy within chemical accuracy: |Delta_E| < 1.6e-3 Ha
     - Boundary coupling reduction >= 42% from phi-embedding (Claim 3)
     - Fewer singular values needed for 99% spectral coverage (efficiency)
-Claim     : QuantoniumOS Claim 3 (Geometric Waveform Hashing / Topological
+Claim     : quantoniumos Claim 3 (Geometric Waveform Hashing / Topological
             Embedding), Application 19/169,399.
 
 FIX LOG (v5):

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 Geometric Waveform Hashing Pipeline
-Implements the structure-preserving hash pipeline described in the QuantoniumOS paper
+Implements the structure-preserving hash pipeline described in the quantoniumos paper
 
 Pipeline: x → Ψ(x) → Projection Mapping → Embedding → Digest
 """
@@ -247,7 +247,7 @@ def validate_geometric_hashing() -> dict:
     hasher = GeometricWaveformHash(size=64, embedding_dim=16)
     
     # Test basic functionality
-    test_message = b"QuantoniumOS Geometric Hash Test Vector"
+    test_message = b"quantoniumos Geometric Hash Test Vector"
     hash_result = hasher.hash(test_message)
     hex_result = hasher.hex_digest(test_message)
     
@@ -294,7 +294,7 @@ if __name__ == "__main__":
     hasher = GeometricWaveformHash()
     
     test_messages = [
-        "Hello QuantoniumOS",
+        "Hello quantoniumos",
         "Research Paper 2025", 
         "RFT Geometric Hashing Pipeline"
     ]

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-DIY Side-Channel Analysis for QuantoniumOS
+DIY Side-Channel Analysis for quantoniumos
 ==========================================
 
 Implementation vulnerability assessment including timing attacks,
@@ -28,7 +28,7 @@ class SideChannelAnalyzer:
         self.cipher = None
         
     def load_cipher(self):
-        """Load QuantoniumOS cipher for analysis."""
+        """Load quantoniumos cipher for analysis."""
         try:
             import sys
             sys.path.insert(0, str(Path(__file__).parent.parent.parent))

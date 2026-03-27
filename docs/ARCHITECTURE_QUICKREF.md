@@ -295,6 +295,6 @@ ys = rft.forward_transform_batch(xs)  # Parallelized
 
 ---
 
-**QuantoniumOS: Fast by default, faster when needed.**
+**quantoniumos: Fast by default, faster when needed.**
 
 ASM → C → C++ → Python: Choose your performance tier.

@@ -1,6 +1,6 @@
-# QuantoniumOS Technical Summary (Validated September 2025)
+# quantoniumos Technical Summary (Validated September 2025)
 
-This document captures the current, evidence-based status of QuantoniumOS. Claims from earlier revisions that are not backed by a fresh test run are removed or explicitly marked as *unverified*.
+This document captures the current, evidence-based status of quantoniumos. Claims from earlier revisions that are not backed by a fresh test run are removed or explicitly marked as *unverified*.
 
 ## Verified components
 
@@ -101,4 +101,4 @@ When new validations are completed, include:
 3. Raw metrics or artefact paths.
 4. Updates to both this summary and the top-level README.
 
-Keeping these records current ensures that statements about QuantoniumOS remain tied to reproducible evidence.
+Keeping these records current ensures that statements about quantoniumos remain tied to reproducible evidence.

@@ -1,6 +1,6 @@
-# QuantoniumOS Paper Validation via Docker
+# quantoniumos Paper Validation via Docker
 
-Reproduce all claims from the QuantoniumOS research papers in an isolated environment.
+Reproduce all claims from the quantoniumos research papers in an isolated environment.
 
 ## Quick Start
 
@@ -50,7 +50,7 @@ docker run -it --rm quantoniumos-papers /bin/bash
 
 ```
 ========================================
-QuantoniumOS Paper Validation Suite
+quantoniumos Paper Validation Suite
 ========================================
 
 [1/5] Irrevocable Truths (7 Variants)

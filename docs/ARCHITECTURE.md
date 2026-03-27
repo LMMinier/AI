@@ -19,7 +19,7 @@
 
 ## Overview
 
-QuantoniumOS implements a **four-layer architecture** where each layer provides progressively higher-level abstractions while maintaining performance:
+quantoniumos implements a **four-layer architecture** where each layer provides progressively higher-level abstractions while maintaining performance:
 
 ```
 User Application (Python)
@@ -561,7 +561,7 @@ cmake .. \
 
 ## Summary
 
-QuantoniumOS achieves **10-40× speedups** through a carefully designed multi-layer architecture:
+quantoniumos achieves **10-40× speedups** through a carefully designed multi-layer architecture:
 
 1. **Python Layer:** Always available, research-friendly
 2. **C++ Engine:** Production performance with modern C++

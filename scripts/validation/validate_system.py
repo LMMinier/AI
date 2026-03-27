@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
-"""QuantoniumOS Full System Validation - UnitaryRFT Integration Test"""
+"""quantoniumos Full System Validation - UnitaryRFT Integration Test"""
 
 import numpy as np
 import sys
@@ -11,7 +11,7 @@ from algorithms.rft.variants.manifest import iter_variants
 
 def main():
     parser = argparse.ArgumentParser(
-        description='QuantoniumOS Full System Validation - UnitaryRFT Integration Test'
+        description='quantoniumos Full System Validation - UnitaryRFT Integration Test'
     )
     parser.add_argument('-q', '--quiet', action='store_true',
                         help='Reduce output verbosity')

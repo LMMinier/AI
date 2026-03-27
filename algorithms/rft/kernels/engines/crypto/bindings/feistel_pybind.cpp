@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+/* SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
  * Copyright (C) 2025 Luis M. Minier / quantoniumos
  * Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
  * (research/education only). Commercial rights require a separate license.
@@ -243,7 +243,7 @@ PYBIND11_MODULE(feistel_crypto, m) {
     m.def("enhanced_rft_decrypt", &enhanced_rft_decrypt,
           "High-level decryption function");
     m.def("validate_paper_metrics", &validate_paper_metrics,
-          "Get expected metrics from QuantoniumOS paper");
+          "Get expected metrics from quantoniumos paper");
     
     // Constants
     m.attr("BLOCK_SIZE") = FEISTEL_BLOCK_SIZE;

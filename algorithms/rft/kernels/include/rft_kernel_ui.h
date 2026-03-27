@@ -4,11 +4,11 @@
  * This header provides UI-specific extensions and convenience functions
  * for the RFT kernel, making it easier to integrate with desktop applications.
  * 
- * Author: QuantoniumOS Team
+ * Author: quantoniumos Team
  * License: See LICENSE.md
  */
 
-/* SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+/* SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
  * Copyright (C) 2025 Luis M. Minier / quantoniumos
  * Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
  * (research/education only). Commercial rights require a separate license.

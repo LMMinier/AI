@@ -22,7 +22,7 @@ where:
     - rank(K_M) = M exactly
     - ||E_M||_2 = λ_{M+1}(K_φ)
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: February 2026
 """
 

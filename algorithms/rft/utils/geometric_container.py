@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # MIGRATED FROM: algorithms/rft/core/geometric_container.py
 # IMPORT UPDATE: .symbolic_wave_computer and .oscillator now resolve
 #                within algorithms/rft/utils/ (same directory)
 """
-Geometric Container — QuantoniumOS RFT utils
+Geometric Container — quantoniumos RFT utils
 
 Geometric containers for resonant frequency encoding using RFT.
 """

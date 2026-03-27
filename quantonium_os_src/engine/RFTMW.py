@@ -5,7 +5,7 @@
 # by LICENSE-SPX-PROPRIETARY.md. Commercial use requires a separate
 # written patent license from Luis M. Minier.
 """
-QuantoniumOS Middleware Transform Engine
+quantoniumos Middleware Transform Engine
 Oscillating Wave Computation Layer - Binary→Wave→Compute
 
 This middleware bridges classical binary (0/1) hardware with quantum-inspired
@@ -511,10 +511,10 @@ def get_available_transforms() -> list:
 
 if __name__ == "__main__":
     print("=" * 70)
-    print("QuantoniumOS Middleware Transform Engine")
+    print("quantoniumos Middleware Transform Engine")
     print("Binary (01) → Oscillating Waves → Computation → Binary (01)")
     print("=" * 70)
-    test_data = b"QuantoniumOS: Wave Computing"
+    test_data = b"quantoniumos: Wave Computing"
     print(f"\n📥 Input: {test_data.decode()}")
     print(f"   Binary size: {len(test_data)} bytes = {len(test_data) * 8} bits")
     print(f"\n🔄 Available Transform Variants: {len(VARIANTS)}")

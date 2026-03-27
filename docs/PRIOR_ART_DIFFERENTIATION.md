@@ -1,4 +1,4 @@
-# Prior Art Differentiation — Φ-RFT / QuantoniumOS
+# Prior Art Differentiation — Φ-RFT / quantoniumos
 
 > **Purpose:** Document precisely how the Φ-RFT / RFTMW-Hybrid invention differs from all known prior art. Use this file to respond to USPTO §102 (anticipation) and §103 (obviousness) rejections.
 >

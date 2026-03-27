@@ -368,7 +368,7 @@ def format_axes(ax, detailed: bool = False) -> None:
     
     ax.view_init(elev=28, azim=-52)
     
-    title = "QuantoniumOS RPU: 64-tile Φ-RFT Accelerator"
+    title = "quantoniumos RPU: 64-tile Φ-RFT Accelerator"
     subtitle = f"TSMC N7FF • {DIE_SIZE}×{DIE_SIZE} mm die • 950 MHz"
     if detailed:
         subtitle += " (detailed view)"

@@ -144,7 +144,7 @@ i.e., fixed RFT behaves closer to an "approximate KLT" for this process than FFT
 
 ---
 
-## 6. Empirical Findings from QuantoniumOS Benchmarks
+## 6. Empirical Findings from quantoniumos Benchmarks
 
 This section is **explicitly empirical** and must be kept in sync with the latest benchmark runs.
 

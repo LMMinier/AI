@@ -15,7 +15,7 @@ This is standard linear algebra (Weyl's inequality). The tests confirm:
 TO FULLY CLOSE THEOREM 8, one would need to prove that the sinc·Bessel kernel
 from Lemma 8.1 has eigenvalues matching the model. That is NOT done here.
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: February 2026
 """
 

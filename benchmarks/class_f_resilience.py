@@ -5,7 +5,7 @@
 CLASS F: RESILIENCE & PHYSICS BENCHMARK
 =======================================
 
-Tests the "Hard Physics" claims of QuantoniumOS:
+Tests the "Hard Physics" claims of quantoniumos:
 1. Denoising Superiority: Can RFT clean Golden Ratio signals better than FFT?
 2. Statistical Randomness: Does RFT-SIS pass basic NIST tests?
 3. Quantum Stress: Where does the symbolic engine break?

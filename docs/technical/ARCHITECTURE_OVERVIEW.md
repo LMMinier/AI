@@ -1,10 +1,10 @@
-# QuantoniumOS Architecture Overview
+# quantoniumos Architecture Overview
 
 **Updated:** March 2026 | **Patent:** USPTO #19/169,399 | **License:** Research/Non-Commercial
 
 ## Executive Summary
 
-QuantoniumOS is a **full-stack computational system** — from desktop environment to hardware RTL — built around the **Resonant Fourier Transform (RFT)**, a unitary transform basis that uses golden-ratio (φ) frequency spacing instead of integer harmonics.
+quantoniumos is a **full-stack computational system** — from desktop environment to hardware RTL — built around the **Resonant Fourier Transform (RFT)**, a unitary transform basis that uses golden-ratio (φ) frequency spacing instead of integer harmonics.
 
 This is **classical signal processing**. No qubits, no quantum gates, no exponential speedup. The RFT provably outperforms FFT/DFT on **golden quasi-periodic signals** and provably loses on everything else.
 
@@ -17,7 +17,7 @@ This is **classical signal processing**. No qubits, no quantum gates, no exponen
 
 ## The Core Thesis: Frequency as Infrastructure
 
-Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. QuantoniumOS uses the φ-basis as the **infrastructure itself**. The single unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} simultaneously serves four roles:
+Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. quantoniumos uses the φ-basis as the **infrastructure itself**. The single unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} simultaneously serves four roles:
 
 ```
                         ┌──────────────────────────────────┐
@@ -52,7 +52,7 @@ A fourth role — **ROUTE** — selects from 27 φ-derived variant bases per sig
 ## System Architecture
 
 ```
-Layer 6  QuantoniumOS Desktop         PyQt5 desktop environment + golden spiral launcher
+Layer 6  quantoniumos Desktop         PyQt5 desktop environment + golden spiral launcher
          quantonium_os_src/frontend/   [Proprietary — Claim 4]
 
 Layer 5  Application Suite            7 integrated apps (crypto, vault, notes, validator,

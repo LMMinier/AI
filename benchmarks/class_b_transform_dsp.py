@@ -5,7 +5,7 @@
 CLASS B - Transform & DSP vs FFT Ecosystem
 ==========================================
 
-Compares QuantoniumOS Φ-RFT against:
+Compares quantoniumos Φ-RFT against:
 - NumPy FFT (standard)
 - FFTW (via pyfftw if available)
 - SciPy FFT
@@ -193,7 +193,7 @@ def benchmark_mkl_fft(signal, iterations=100):
 
 
 def benchmark_rft_native(signal, iterations=100):
-    """Benchmark QuantoniumOS Φ-RFT"""
+    """Benchmark quantoniumos Φ-RFT"""
     if not RFT_NATIVE_AVAILABLE:
         return None
     
@@ -247,7 +247,7 @@ def run_class_b_benchmark():
     """Run full Class B benchmark suite"""
     print("=" * 75)
     print("  CLASS B: TRANSFORM & DSP BENCHMARK")
-    print("  QuantoniumOS Φ-RFT vs FFT Ecosystem")
+    print("  quantoniumos Φ-RFT vs FFT Ecosystem")
     print("=" * 75)
     print()
     

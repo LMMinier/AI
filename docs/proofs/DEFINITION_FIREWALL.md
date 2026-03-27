@@ -2,7 +2,7 @@
 
 **Version 1.0 — February 2026**
 
-This document establishes the **immutable canonical definition** of the Resonant Fourier Transform (RFT) for the QuantoniumOS repository. Any deviation from this definition requires explicit labeling.
+This document establishes the **immutable canonical definition** of the Resonant Fourier Transform (RFT) for the quantoniumos repository. Any deviation from this definition requires explicit labeling.
 
 ---
 

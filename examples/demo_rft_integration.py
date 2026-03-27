@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-RFT Integration Demo - QuantoniumOS
+RFT Integration Demo - quantoniumos
 ===================================
 
 Demonstrates the full pipeline:
@@ -24,7 +24,7 @@ from algorithms.rft.quantum import QuantumSearch
 
 def main():
     print("=" * 60)
-    print("QuantoniumOS - RFT Integration Demo")
+    print("quantoniumos - RFT Integration Demo")
     print("=" * 60)
 
     # 1. Setup Data and Containers

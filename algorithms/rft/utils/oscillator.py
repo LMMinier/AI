@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 # MIGRATED FROM: algorithms/rft/core/oscillator.py
 """
-RFT Oscillator — QuantoniumOS RFT utils
+RFT Oscillator — quantoniumos RFT utils
 
 Oscillator based on Golden Ratio frequencies. Used by GeometricContainer.
 """

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-DIY Cryptanalysis Suite for QuantoniumOS
+DIY Cryptanalysis Suite for quantoniumos
 =======================================
 
 Comprehensive cryptanalysis implementation using open-source tools.
@@ -23,7 +23,7 @@ import time
 from collections import defaultdict, Counter
 
 class CryptanalysisFramework:
-    """Comprehensive cryptanalysis framework for QuantoniumOS cipher."""
+    """Comprehensive cryptanalysis framework for quantoniumos cipher."""
     
     def __init__(self):
         self.results = {
@@ -36,17 +36,17 @@ class CryptanalysisFramework:
         self.cipher = None
         
     def load_cipher(self):
-        """Load QuantoniumOS cipher implementation."""
+        """Load quantoniumos cipher implementation."""
         try:
-            # Import QuantoniumOS cipher
+            # Import quantoniumos cipher
             import sys
             sys.path.insert(0, str(Path(__file__).parent.parent.parent))
             from algorithms.rft.crypto.enhanced_cipher import RFTCipher
             self.cipher = RFTCipher()
-            print("✅ QuantoniumOS cipher loaded successfully")
+            print("✅ quantoniumos cipher loaded successfully")
             return True
         except ImportError:
-            print("⚠️ WARNING: QuantoniumOS cipher not found, using test cipher")
+            print("⚠️ WARNING: quantoniumos cipher not found, using test cipher")
             self.cipher = TestCipher()  # Fallback for demonstration
             return False
 

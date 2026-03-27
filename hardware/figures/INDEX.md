@@ -1,4 +1,4 @@
-# QuantoniumOS Hardware Figures - Quick Index
+# quantoniumos Hardware Figures - Quick Index
 
 **Generated:** November 20, 2025  
 **Total Figures:** 8 (16 files: PNG + PDF)
@@ -122,7 +122,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Copyright (C) 2025 Luis M. Minier / quantoniumos
 ```
 
-All figures are part of the QuantoniumOS project and licensed under LICENSE-CLAIMS-NC.md for research and educational use only.
+All figures are part of the quantoniumos project and licensed under LICENSE-CLAIMS-NC.md for research and educational use only.
 
 ---
 

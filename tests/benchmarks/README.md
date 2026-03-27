@@ -1,6 +1,6 @@
 # Performance Benchmark Suite
 
-Comprehensive performance benchmarks for QuantoniumOS algorithms and systems.
+Comprehensive performance benchmarks for quantoniumos algorithms and systems.
 
 ## Benchmark Categories
 

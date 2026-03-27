@@ -1,4 +1,4 @@
-# QuantoniumOS Mathematical Claims Inventory
+# quantoniumos Mathematical Claims Inventory
 
 **Generated:** February 8, 2026 (Updated: Theorem 8 upgraded to CONSTRUCTIVE + DIOPHANTINE proof)
 **Purpose:** Comprehensive inventory of ALL mathematical proofs, theorems, lemmas, conjectures, and claims

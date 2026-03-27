@@ -1,6 +1,6 @@
-# QuantoniumOS API Documentation
+# quantoniumos API Documentation
 
-Comprehensive API documentation for all QuantoniumOS components.
+Comprehensive API documentation for all quantoniumos components.
 
 ## API Categories
 

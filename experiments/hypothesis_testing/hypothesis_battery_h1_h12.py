@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-QuantoniumOS Hypothesis Battery: H1-H12 Full Test Suite
+quantoniumos Hypothesis Battery: H1-H12 Full Test Suite
 ========================================================
 Tests all 12 hypotheses from the research framework.
 
@@ -848,7 +848,7 @@ def test_h12_geometric_hash_collisions(num_samples: int = 1000) -> HypothesisRes
         return np.frombuffer(h, dtype=np.uint8).astype(np.float64) / 255
     
     # Generate similar inputs (small perturbations)
-    base_data = b"QuantoniumOS PHI-RFT Test Data"
+    base_data = b"quantoniumos PHI-RFT Test Data"
     
     rft_hashes = []
     sha_hashes = []

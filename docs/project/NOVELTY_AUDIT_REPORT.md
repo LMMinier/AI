@@ -1,4 +1,4 @@
-# QuantoniumOS Novelty Audit Report
+# quantoniumos Novelty Audit Report
 
 **Date:** December 14, 2025  
 **Auditor:** Systematic codebase analysis  
@@ -394,7 +394,7 @@ A signal-adaptive routing system that:
 
 This is not a claim of superiority. This is a claim of **new construction + new tradeoff**.
 
-### What QuantoniumOS Actually Provides
+### What quantoniumos Actually Provides
 
 1. **A new point in transform design space** — fixed, deterministic, interpretable, outside LCT
 2. **A unified framework** for exploring transform variants (engineering value)

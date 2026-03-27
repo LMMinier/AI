@@ -99,7 +99,7 @@ CMAKE_FIND_PACKAGE_REDIRECTS_DIR:STATIC=C:/Users/mkeln/quantoniumos/algorithms/r
 CMAKE_GNUtoMS:BOOL=OFF
 
 //Install path prefix, prepended onto install directories.
-CMAKE_INSTALL_PREFIX:PATH=C:/Program Files (x86)/QuantoniumOS_RFT_Kernel
+CMAKE_INSTALL_PREFIX:PATH=C:/Program Files (x86)/quantoniumos_RFT_Kernel
 
 //Path to a program.
 CMAKE_LINKER:FILEPATH=C:/mingw64/bin/ld.exe
@@ -146,7 +146,7 @@ CMAKE_PROJECT_DESCRIPTION:STATIC=
 CMAKE_PROJECT_HOMEPAGE_URL:STATIC=
 
 //Value Computed by CMake
-CMAKE_PROJECT_NAME:STATIC=QuantoniumOS_RFT_Kernel
+CMAKE_PROJECT_NAME:STATIC=quantoniumos_RFT_Kernel
 
 //Value Computed by CMake
 CMAKE_PROJECT_SPDX_LICENSE:STATIC=
@@ -244,13 +244,13 @@ DOXYGEN_EXECUTABLE:FILEPATH=C:/mingw64/bin/doxygen.exe
 PYTHON_EXECUTABLE:UNINITIALIZED=C:/Users/mkeln/AppData/Local/Programs/Python/Python312/python.exe
 
 //Value Computed by CMake
-QuantoniumOS_RFT_Kernel_BINARY_DIR:STATIC=C:/Users/mkeln/quantoniumos/algorithms/rft/kernels/unified_build
+quantoniumos_RFT_Kernel_BINARY_DIR:STATIC=C:/Users/mkeln/quantoniumos/algorithms/rft/kernels/unified_build
 
 //Value Computed by CMake
-QuantoniumOS_RFT_Kernel_IS_TOP_LEVEL:STATIC=ON
+quantoniumos_RFT_Kernel_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
-QuantoniumOS_RFT_Kernel_SOURCE_DIR:STATIC=C:/Users/mkeln/quantoniumos/algorithms/rft/kernels
+quantoniumos_RFT_Kernel_SOURCE_DIR:STATIC=C:/Users/mkeln/quantoniumos/algorithms/rft/kernels
 
 
 ########################

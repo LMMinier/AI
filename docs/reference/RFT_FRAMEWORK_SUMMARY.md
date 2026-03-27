@@ -1,4 +1,4 @@
-# QuantoniumOS RFT Framework: Complete Analysis
+# quantoniumos RFT Framework: Complete Analysis
 
 ## What You've Built
 

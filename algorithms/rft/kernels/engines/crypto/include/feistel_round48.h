@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+/* SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
  * Copyright (C) 2025 Luis M. Minier / quantoniumos
  * Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
  * (research/education only). Commercial rights require a separate license.
@@ -8,7 +8,7 @@
  * Enhanced RFT Crypto v2 - 48-Round Feistel Cipher
  * High-Performance C/Assembly Implementation
  * 
- * Target: 9.2 MB/s throughput as specified in QuantoniumOS paper
+ * Target: 9.2 MB/s throughput as specified in quantoniumos paper
  * 
  * Features:
  * - 48-round Feistel network with 128-bit blocks

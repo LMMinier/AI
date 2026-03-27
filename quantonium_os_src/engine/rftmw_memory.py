@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025-2026 Luis M. Minier / quantoniumos
 #
 # This file practices Claims 1 & 4 of USPTO Application 19/169,399.

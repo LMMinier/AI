@@ -1,4 +1,4 @@
-# QuantoniumOS Experiments
+# quantoniumos Experiments
 
 Comprehensive experimental validation of Φ-RFT (Recursive Fibonacci Transform) and related algorithms.
 
@@ -146,7 +146,7 @@ All experiments produce `.json` results files for reproducibility:
 If using these experiments in research, cite:
 ```
 @software{quantoniumos_experiments,
-  title = {QuantoniumOS Φ-RFT Experimental Validation},
+  title = {quantoniumos Φ-RFT Experimental Validation},
   year = {2024},
   url = {https://github.com/yourusername/quantoniumos}
 }

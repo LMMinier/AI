@@ -1,4 +1,4 @@
-# QuantoniumOS Middleware Transform Architecture
+# quantoniumos Middleware Transform Architecture
 
 > **RESEARCH DISCLAIMER:** This documentation describes experimental research software.
 > Cryptographic claims are NOT certified. "Quantum-inspired" refers to mathematical
@@ -6,7 +6,7 @@
 
 ## Overview
 
-QuantoniumOS operates on a **middleware transform architecture** that bridges classical binary hardware (0/1) with quantum-inspired wave-space computation. This implements your vision of oscillating waves computing in a transformed space.
+quantoniumos operates on a **middleware transform architecture** that bridges classical binary hardware (0/1) with quantum-inspired wave-space computation. This implements your vision of oscillating waves computing in a transformed space.
 
 ## Architecture: Binary → Waves → Compute → Binary
 
@@ -141,7 +141,7 @@ from quantonium_os_src.engine.RFTMW import MiddlewareTransformEngine
 engine = MiddlewareTransformEngine()
 
 # Input: Binary data from hardware
-binary_input = b"QuantoniumOS"
+binary_input = b"quantoniumos"
 
 # Compute in wave-space
 result = engine.compute_in_wavespace(
@@ -182,7 +182,7 @@ RFT⁻¹(RFT(x)) = x  # Perfect reconstruction
 ```
 
 ### 5. **Patent-Protected Innovation**
-The golden-ratio phase modulation and middleware architecture are covered by the QuantoniumOS patents.
+The golden-ratio phase modulation and middleware architecture are covered by the quantoniumos patents.
 
 ## Performance Characteristics
 
@@ -210,7 +210,7 @@ This will demonstrate:
 - Performance for different priorities
 - Wave frequency analysis
 
-## Integration with QuantoniumOS
+## Integration with quantoniumos
 
 The middleware is integrated into the desktop environment:
 - Status bar shows: `7 wave transforms`

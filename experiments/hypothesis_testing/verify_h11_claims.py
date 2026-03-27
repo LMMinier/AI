@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 Verify H11 Claims - Round-trip, Fairness, and Reconstruction Error
@@ -319,7 +319,7 @@ class DataProcessor:
 '''.strip(),
 
     'json_data': '''{
-    "name": "QuantoniumOS",
+    "name": "quantoniumos",
     "version": "2.0.0",
     "config": {
         "block_size": 256,

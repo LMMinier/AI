@@ -1,8 +1,8 @@
-// SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+// SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 // Copyright (C) 2025-2026 Luis M. Minier / quantoniumos
 // Patent Application: USPTO #19/169,399
 //
-// SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+// SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 // Copyright (C) 2025-2026 Luis M. Minier / quantoniumos
 // Patent Application: USPTO #19/169,399
 //

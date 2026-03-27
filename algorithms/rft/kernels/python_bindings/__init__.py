@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-QuantoniumOS Assembly Bindings - Robust Import System
+quantoniumos Assembly Bindings - Robust Import System
 ======================================================
 
 This module provides robust loading of C/Assembly libraries with fallback handling
@@ -86,7 +86,7 @@ def _find_library_paths() -> List[str]:
         os.path.join(script_dir, '..', '..', '..', '..', 'Release'),
         os.path.join(script_dir, '..', '..', '..', '..', 'Debug'),
 
-    # QuantoniumOS common Windows build output locations
+    # quantoniumos common Windows build output locations
     os.path.join(script_dir, '..', '..', '..', '..', 'src', 'assembly', 'compiled'),
     os.path.join(script_dir, '..', '..', '..', '..', 'system', 'assembly', 'assembly', 'compiled'),
 
@@ -99,10 +99,10 @@ def _find_library_paths() -> List[str]:
         '/lib64',
 
         # Windows-specific paths
-        'C:\\Program Files\\QuantoniumOS\\lib',
-        'C:\\Program Files (x86)\\QuantoniumOS\\lib',
-        os.path.join(os.environ.get('PROGRAMFILES', 'C:\\Program Files'), 'QuantoniumOS', 'lib'),
-        os.path.join(os.environ.get('PROGRAMFILES(X86)', 'C:\\Program Files (x86)'), 'QuantoniumOS', 'lib'),
+        'C:\\Program Files\\quantoniumos\\lib',
+        'C:\\Program Files (x86)\\quantoniumos\\lib',
+        os.path.join(os.environ.get('PROGRAMFILES', 'C:\\Program Files'), 'quantoniumos', 'lib'),
+        os.path.join(os.environ.get('PROGRAMFILES(X86)', 'C:\\Program Files (x86)'), 'quantoniumos', 'lib'),
 
         # Current and script directory
         '.',

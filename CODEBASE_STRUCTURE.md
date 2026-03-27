@@ -1,4 +1,4 @@
-# QuantoniumOS — Codebase Structure
+# quantoniumos — Codebase Structure
 
 This document is the authoritative map of what lives where and why.
 Generated March 2026 after full audit. Updated March 27, 2026.

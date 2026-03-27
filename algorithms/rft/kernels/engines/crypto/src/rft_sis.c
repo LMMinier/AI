@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+/* SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
  * Copyright (C) 2025 Luis M. Minier / quantoniumos
  * Listed in CLAIMS_PRACTICING_FILES.txt — licensed under LICENSE-CLAIMS-NC.md
  */
@@ -166,7 +166,7 @@ rft_sis_error_t rft_sis_init(rft_sis_ctx_t* ctx, const uint8_t* seed, rft_varian
     ctx->variant = variant;  // Store variant for RFT phase generation
     
     // Use default seed if none provided
-    const uint8_t default_seed[] = "RFT-SIS-v1.0-QuantoniumOS-2025";
+    const uint8_t default_seed[] = "RFT-SIS-v1.0-quantoniumos-2025";
     if (!seed) {
         seed = default_seed;
     }

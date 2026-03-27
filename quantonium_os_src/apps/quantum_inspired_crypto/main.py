@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 # This file is listed in CLAIMS_PRACTICING_FILES.txt and is licensed
 # under LICENSE-CLAIMS-NC.md (research/education only). Commercial
@@ -10,11 +10,11 @@
 Quantum-Inspired Crypto — AES + RFT 48-Round Feistel Cipher (Layer 5, Claim 4)
 ================================================================================
 
-PyQt5 application demonstrating the QuantoniumOS cryptographic subsystem
+PyQt5 application demonstrating the quantoniumos cryptographic subsystem
 (Claim 2) plus an education-grade QKD protocol simulator.
 
 Layer:   5 — Application Suite (quantonium_os_src/apps/)
-License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+License: LicenseRef-quantoniumos-Claims-NC (research/education only)
 Patent:  USPTO 19/169,399, Claims 2 & 4
 
 IMPORTANT SCOPE NOTE
@@ -97,7 +97,7 @@ class Card(QFrame):
 class QuantumCrypto(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("QuantoniumOS · Quantum Crypto")
+        self.setWindowTitle("quantoniumos · Quantum Crypto")
         self.resize(1280, 820)
         self._light = True
         self.current_key_bits = None
@@ -477,7 +477,7 @@ class QuantumCrypto(QMainWindow):
                 master_key = hashlib.sha256(key_bytes + b"RFT_MASTER_KEY").digest()
                 
                 # Encrypt using AEAD mode
-                ct = self.rft_crypto.encrypt_aead(msg, master_key, b"QuantoniumOS_QKD")
+                ct = self.rft_crypto.encrypt_aead(msg, master_key, b"quantoniumos_QKD")
                 self.encrypted_data = ct
                 
                 out = []
@@ -530,7 +530,7 @@ class QuantumCrypto(QMainWindow):
                 master_key = hashlib.sha256(key_bytes + b"RFT_MASTER_KEY").digest()
                 
                 # Decrypt using AEAD mode
-                pt = self.rft_crypto.decrypt_aead(self.encrypted_data, master_key, b"QuantoniumOS_QKD")
+                pt = self.rft_crypto.decrypt_aead(self.encrypted_data, master_key, b"quantoniumos_QKD")
                 
                 try:
                     txt = pt.decode("utf-8")
@@ -580,7 +580,7 @@ class QuantumCrypto(QMainWindow):
     def _analyze_security(self):
         # Enhanced analysis with RFT crypto metrics
         txt = []
-        txt.append("QuantoniumOS Cryptographic Security Analysis")
+        txt.append("quantoniumos Cryptographic Security Analysis")
         txt.append("="*56)
         
         if self.crypto_mode == "enhanced" and self.rft_crypto:
@@ -681,7 +681,7 @@ class QuantumCrypto(QMainWindow):
 def main():
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     app = QApplication(sys.argv)
-    app.setApplicationName("QuantoniumOS · Quantum Crypto")
+    app.setApplicationName("quantoniumos · Quantum Crypto")
     app.setFont(QFont("Segoe UI", 10))
     w = QuantumCrypto()
     w.show()

@@ -1,4 +1,4 @@
-# QuantoniumOS WebFPGA Synthesis Report
+# quantoniumos WebFPGA Synthesis Report
 
 **Date:** December 4, 2025  
 **Target:** WebFPGA (Lattice iCE40UP5K)  
@@ -28,7 +28,7 @@
 
 ## Integrated Engines
 
-This synthesis integrates the complete QuantoniumOS signal processing stack:
+This synthesis integrates the complete quantoniumos signal processing stack:
 
 ### Φ-RFT Transform Variants (Modes 0-12)
 
@@ -172,7 +172,7 @@ Bitstream loaded in browser. Ready to flash!
 
 ## Software Integration
 
-The hardware integrates with the QuantoniumOS software stack:
+The hardware integrates with the quantoniumos software stack:
 
 | Component | File | Description |
 |-----------|------|-------------|
@@ -200,7 +200,7 @@ match, score = search.search(target_amplitude=1.618, target_phase=0.0)
 
 ## Patent & Licensing
 
-- **SPDX License:** `LicenseRef-QuantoniumOS-Claims-NC`
+- **SPDX License:** `LicenseRef-quantoniumos-Claims-NC`
 - **Copyright:** © 2025 Luis M. Minier / quantoniumos
 - **Patent Application:** USPTO #19/169,399
 - **Claims File:** Listed in `CLAIMS_PRACTICING_FILES.txt`

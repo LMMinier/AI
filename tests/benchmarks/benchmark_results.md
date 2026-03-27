@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This report presents competitive benchmarks between QuantoniumOS RFT and standard FFT implementations.
+This report presents competitive benchmarks between quantoniumos RFT and standard FFT implementations.
 
 ## Speed Performance
 

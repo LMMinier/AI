@@ -1,4 +1,4 @@
-# QuantoniumOS Medical Benchmark Report
+# quantoniumos Medical Benchmark Report
 
 **Generated:** 2025-12-08 05:00:14
 

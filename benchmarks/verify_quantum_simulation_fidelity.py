@@ -134,7 +134,7 @@ def test_entanglement_fidelity():
 
 def main():
     print("=" * 60)
-    print("QuantoniumOS - Quantum Fidelity Verification")
+    print("quantoniumos - Quantum Fidelity Verification")
     print("=" * 60)
     
     test_superposition_fidelity()

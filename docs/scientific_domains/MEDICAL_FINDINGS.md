@@ -4,7 +4,7 @@
 **Primary Tool:** `DCT` (for ECG), `RFT-Golden` (for MRI Research)
 
 ## Executive Summary
-QuantoniumOS provides a rigorous benchmarking suite for medical signal processing.
+quantoniumos provides a rigorous benchmarking suite for medical signal processing.
 **Key Finding:** For standard ECG compression, **DCT (Discrete Cosine Transform) remains the gold standard.** RFT variants do not offer a statistically significant advantage for routine cardiac monitoring.
 
 ## 1. ECG Analysis (Heart Signals)

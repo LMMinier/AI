@@ -1,4 +1,4 @@
-# Contributing to QuantoniumOS
+# Contributing to quantoniumos
 
 We welcome contributions! This guide outlines the process for contributing to the project to ensure a smooth and effective workflow.
 

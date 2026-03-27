@@ -19,7 +19,7 @@ def create_sw_hw_comparison():
     fig = plt.figure(figsize=(16, 10))
     gs = fig.add_gridspec(2, 2, hspace=0.3, wspace=0.3)
     
-    fig.suptitle('QuantoniumOS: Software vs Hardware Implementation\n' +
+    fig.suptitle('quantoniumos: Software vs Hardware Implementation\n' +
                  'Actual Test Results - Python Reference vs Verilog Simulation',
                  fontsize=16, fontweight='bold')
     
@@ -155,7 +155,7 @@ def create_implementation_timeline():
     ax.set_xlim(-0.5, 7.5)
     ax.set_ylim(-0.8, 1)
     ax.axis('off')
-    ax.set_title('QuantoniumOS Implementation Timeline\nSoftware to Hardware Journey',
+    ax.set_title('quantoniumos Implementation Timeline\nSoftware to Hardware Journey',
                 fontsize=16, fontweight='bold', pad=20)
     
     output_dir = Path(__file__).parent / 'figures'

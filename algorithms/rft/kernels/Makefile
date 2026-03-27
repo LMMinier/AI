@@ -1,4 +1,4 @@
-# Makefile for QuantoniumOS RFT Kernel
+# Makefile for quantoniumos RFT Kernel
 # Builds the Resonance Field Theory kernel implementation
 
 CC = gcc
@@ -94,7 +94,7 @@ docs:
 
 # Show build info
 info:
-	@echo "QuantoniumOS RFT Kernel Build System"
+	@echo "quantoniumos RFT Kernel Build System"
 	@echo "===================================="
 	@echo "CC: $(CC)"
 	@echo "AS: $(AS)"

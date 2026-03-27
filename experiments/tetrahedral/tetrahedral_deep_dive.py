@@ -16,7 +16,7 @@ This suite:
 3. Measures practical metrics (actual compression, actual CS recovery)
 4. Validates statistical significance
 
-Author: QuantoniumOS Team
+Author: quantoniumos Team
 Date: 2024
 """
 

@@ -2,7 +2,7 @@
 
 > **Status**: DRAFT - Requires peer review  
 > **Date**: February 2026  
-> **Authors**: QuantoniumOS Team
+> **Authors**: quantoniumos Team
 
 ---
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-Enhanced Bell Violation Test for QuantoniumOS
+Enhanced Bell Violation Test for quantoniumos
 ============================================
 
 Comprehensive test to achieve strong CHSH inequality violations (>2.7) 
@@ -204,8 +204,8 @@ def test_qutip_bell_reference():
 
 
 def test_quantonium_bell_violation():
-    """Test QuantoniumOS Bell violation performance."""
-    print("\n=== QuantoniumOS Bell Violation Test ===")
+    """Test quantoniumos Bell violation performance."""
+    print("\n=== quantoniumos Bell Violation Test ===")
     
     # Create optimized engine with perfect Bell state
     engine = create_optimal_bell_engine(n_vertices=2)
@@ -305,7 +305,7 @@ def comprehensive_bell_test() -> dict:
     # Test 1: QuTiP reference
     qutip_chsh = test_qutip_bell_reference()
     
-    # Test 2: QuantoniumOS performance  
+    # Test 2: quantoniumos performance  
     quantonium_chsh = test_quantonium_bell_violation()
     
     # Test 3: Entanglement level benchmark
@@ -323,7 +323,7 @@ def comprehensive_bell_test() -> dict:
     best_level = max(level_results.keys(), key=lambda k: level_results[k]['chsh'])
     
     print(f"QuTiP Reference CHSH:    {qutip_chsh:.6f}")
-    print(f"QuantoniumOS Best CHSH:  {best_chsh:.6f} (at level {best_level:.2f})")
+    print(f"quantoniumos Best CHSH:  {best_chsh:.6f} (at level {best_level:.2f})")
     print(f"Performance Ratio:       {best_chsh/qutip_chsh:.3f}" if qutip_chsh > 0 else "N/A")
     
     # Target achievement

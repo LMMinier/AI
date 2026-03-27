@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.12)
-project(QuantoniumOS_RFT_Kernel LANGUAGES C ASM_NASM)
+project(quantoniumos_RFT_Kernel LANGUAGES C ASM_NASM)
 
 # Set C standard
 set(CMAKE_C_STANDARD 99)
@@ -105,7 +105,7 @@ if(DOXYGEN_FOUND)
 endif()
 
 # Print build information
-message(STATUS "QuantoniumOS RFT Kernel Configuration:")
+message(STATUS "quantoniumos RFT Kernel Configuration:")
 message(STATUS "  Build type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "  C Compiler: ${CMAKE_C_COMPILER}")
 message(STATUS "  Install prefix: ${CMAKE_INSTALL_PREFIX}")

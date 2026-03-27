@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# QuantoniumOS Environment Verification Script
+# quantoniumos Environment Verification Script
 # ==============================================================================
 # This script checks the system for the required Python environment and
 # dependencies. It verifies:
@@ -13,7 +13,7 @@
 # ==============================================================================
 
 echo "=========================================="
-echo "QuantoniumOS Setup Verification"
+echo "quantoniumos Setup Verification"
 echo "=========================================="
 echo ""
 

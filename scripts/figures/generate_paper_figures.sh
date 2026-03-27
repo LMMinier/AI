@@ -5,7 +5,7 @@
 set -e
 
 echo "=============================================="
-echo " QuantoniumOS: Full Validation Pipeline"
+echo " quantoniumos: Full Validation Pipeline"
 echo "=============================================="
 
 # Create output directories

@@ -3,7 +3,7 @@
 > **Status:** ✅ Verified by `experiments/hypothesis_testing/hypothesis_battery_h1_h12.py`
 > **Date:** December 16, 2025
 
-This document records the formal scientific verification of the QuantoniumOS hypotheses. We explicitly list **REJECTED** hypotheses to maintain scientific integrity.
+This document records the formal scientific verification of the quantoniumos hypotheses. We explicitly list **REJECTED** hypotheses to maintain scientific integrity.
 
 ## Summary Table
 

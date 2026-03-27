@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-QuantoniumOS-Claims-NC
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 # MIGRATED FROM: algorithms/rft/core/absolute_novelty.py
 # RENAMED TO:    dft_distance_certificate.py

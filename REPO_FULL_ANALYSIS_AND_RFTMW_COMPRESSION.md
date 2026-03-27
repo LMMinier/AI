@@ -1,4 +1,4 @@
-# QuantoniumOS Repo Analysis + RFT/RFTMW Compression Feasibility
+# quantoniumos Repo Analysis + RFT/RFTMW Compression Feasibility
 
 Generated: 2026-02-23
 

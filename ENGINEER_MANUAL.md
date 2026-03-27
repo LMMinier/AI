@@ -1,8 +1,8 @@
-# QuantoniumOS Engineer Manual
+# quantoniumos Engineer Manual
 
 **Version:** 2.1.0 (Unified Architecture — March 2026 Sync)  
 **Status:** Release Candidate — Validated Core, Experimental Crypto  
-**Author:** Luis M. Minier (QuantoniumOS)  
+**Author:** Luis M. Minier (quantoniumos)  
 **Patent Disclosure:** USPTO #19/169,399 — Research/Non-Commercial License  
 **DOI Reference:** TechRxiv / Zenodo (pending)  
 **Last Synced:** March 27, 2026 (reflects PRs #24 and #25)
@@ -95,7 +95,7 @@ RFT (Resonant Fourier Transform) is a family of transforms using irrational phas
 
 ### The Core Thesis: Frequency as Infrastructure
 
-Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. QuantoniumOS uses the φ-basis as the **infrastructure itself**. The single unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} simultaneously serves three roles that conventional architectures split across separate subsystems:
+Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. quantoniumos uses the φ-basis as the **infrastructure itself**. The single unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} simultaneously serves three roles that conventional architectures split across separate subsystems:
 
 | Role | What the φ-basis does | Theorems | Where it lives |
 | :--- | :--- | :--- | :--- |
@@ -579,7 +579,7 @@ All code is provided under a **Research & Non-Commercial License** (see `LICENSE
 
 ### 11.3 Commercial Licensing
 For commercial use, deployment, or integration:
-- Contact: QuantoniumOS licensing team
+- Contact: quantoniumos licensing team
 - Requirements: Separate commercial license agreement
 - Scope: Negotiable based on use case (SaaS, embedded, cloud, enterprise)
 
@@ -681,4 +681,4 @@ bash reproduce_results.sh        # Reproduce all published results
 
 ---
 
-> **Licensing Note:** This manual covers technology protected by USPTO Patent Application #19/169,399. All code and documentation in this repository is provided for **Research & Non-Commercial Evaluation Only**. Any commercial use, deployment, or derivative product requires a separate license from QuantoniumOS.
+> **Licensing Note:** This manual covers technology protected by USPTO Patent Application #19/169,399. All code and documentation in this repository is provided for **Research & Non-Commercial Evaluation Only**. Any commercial use, deployment, or derivative product requires a separate license from quantoniumos.

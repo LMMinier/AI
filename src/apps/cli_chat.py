@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
-CLI Chat Interface for QuantoniumOS
+CLI Chat Interface for quantoniumos
 Uses the configured local LLM (Llama 3) via ai_model_wrapper.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ if project_root not in sys.path:
 from src.apps.ai_model_wrapper import format_prompt_auto, generate_response, get_configured_model_id
 
 def main():
-    print("QuantoniumOS CLI Chat")
+    print("quantoniumos CLI Chat")
     print("---------------------")
     print(f"Model: {get_configured_model_id()}")
     print("Type 'exit' or 'quit' to stop.\n")
@@ -33,7 +33,7 @@ def main():
         full_prompt = format_prompt_auto(
             user_text,
             history=None,
-            system_prompt="You are a helpful assistant running locally on QuantoniumOS.",
+            system_prompt="You are a helpful assistant running locally on quantoniumos.",
         )
         response = generate_response(full_prompt, max_tokens=200)
         print(response.strip())
@@ -60,7 +60,7 @@ def main():
             full_prompt = format_prompt_auto(
                 user_input,
                 history=history,
-                system_prompt="You are a helpful assistant running locally on QuantoniumOS."
+                system_prompt="You are a helpful assistant running locally on quantoniumos."
             )
             
             response = generate_response(full_prompt, max_tokens=200)

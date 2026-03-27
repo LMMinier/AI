@@ -157,5 +157,5 @@ no novel algorithm IP.
 
 ---
 
-*Generated: March 24, 2026 — Luis M. Minier / QuantoniumOS*
+*Generated: March 24, 2026 — Luis M. Minier / quantoniumos*
 *Patent Pending: USPTO 19/169,399*
