@@ -7,12 +7,32 @@
 # -*- coding: utf-8 -*-
 
 """
-Q-Vault ΓÇö Quantum Secure Storage (revamped)
+Q-Vault — AES-Encrypted Key-Value Store (Layer 5, Claim 4)
+===========================================================
+
+PyQt5 application implementing an AES-encrypted JSON key-value vault with
+scrypt key derivation, idle auto-lock, and an optional RFT-based keystream
+mixer.
+
+Layer:   5 — Application Suite (quantonium_os_src/apps/)
+License: LicenseRef-QuantoniumOS-Claims-NC (research/education only)
+Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
+
+Features
+--------
 - Minimal, focused, keyboard-friendly UI
-- Master password ΓåÆ scrypt KDF
-- AES-256-GCM when available; safe fallback otherwise
-- Optional RFT-based keystream mixer (if unitary_rft present)
-- Autosave, search, light/dark, lock/unlock, idle autolock
+- Master password → scrypt KDF → AES-256-GCM encryption
+- AES-256-GCM when cryptography package is available; safe XOR fallback
+  otherwise
+- Optional RFT-based keystream mixer (requires unitary_rft present)
+- Autosave with debounce, incremental search, light/dark theme toggle
+- Lock/unlock button and idle auto-lock timer
+
+SECURITY NOTE
+-------------
+This is a **research prototype**.  The RFT keystream mixer is experimental
+and has not undergone professional cryptographic audit.  For production secret
+storage use a reviewed vault (e.g. pass, Bitwarden, OS keychain).
 """
 
 import os, sys, json, time, uuid, hmac, hashlib, base64, secrets, re
@@ -103,7 +123,7 @@ def rft_mask(key: bytes, nonce: bytes, length: int) -> bytes:
     # seed vector from key+nonce
     seed = hashlib.sha256(key + nonce).digest()
     vec = np.frombuffer((seed * ((length // 32) + 1))[:length], dtype=np.uint8).astype(np.float64)
-    # map bytes ΓåÆ [0,1)
+    # map bytes → [0,1)
     norm = vec / 255.0
     # size must match engine; pad to power-of-two >= length
     n = 1
@@ -217,7 +237,7 @@ class QVault(QMainWindow):
         head = QWidget(); head.setFixedHeight(56)
         hlyt = QVBoxLayout(head); hlyt.setContentsMargins(20,8,20,8); hlyt.setSpacing(0)
         t = QLabel("Q-Vault"); t.setObjectName("Title")
-        s = QLabel("Quantum-grade storage ΓÇó AES-GCM + optional RFT mixer"); s.setObjectName("SubTitle")
+        s = QLabel("Quantum-grade storage · AES-GCM + optional RFT mixer"); s.setObjectName("SubTitle")
         hlyt.addWidget(t); hlyt.addWidget(s)
         root.addWidget(head)
 
@@ -360,7 +380,7 @@ class QVault(QMainWindow):
         mode = "AES-GCM" if _HAS_AESGCM else "Fallback"
         rft  = "RFT ON" if self._use_rft and _HAS_RFT else "RFT OFF"
         lock = "LOCKED" if self.master_key is None else "UNLOCKED"
-        return f"{lock} ΓÇó {mode} ΓÇó {rft}"
+        return f"{lock} · {mode} · {rft}"
 
     # --- List / Search ---
     def _populate_list(self, keep: bool=False):
@@ -439,7 +459,7 @@ class QVault(QMainWindow):
         self.titleEdit.setText(v.title); self.editor.setPlainText(plain)
         self.titleEdit.blockSignals(False); self.editor.blockSignals(False)
         self._dirty = False; self._update_count()
-        self.statusBar().showMessage(self._status_text() + f" ΓÇó Opened: {v.title}")
+        self.statusBar().showMessage(self._status_text() + f" · Opened: {v.title}")
         self.idle.start()
 
     def _on_change(self):
@@ -459,7 +479,7 @@ class QVault(QMainWindow):
         os.replace(tmp, p)
         self.current.updated = time.time(); save_index(self.items)
         self._dirty = False
-        self.statusBar().showMessage(self._status_text() + " ΓÇó Saved")
+        self.statusBar().showMessage(self._status_text() + " · Saved")
 
     def save_dialog(self):
         """Export current item as encrypted .qvault file."""
@@ -505,7 +525,7 @@ class QVault(QMainWindow):
         if not txt: return
         cb: QClipboard = QApplication.clipboard()
         cb.setText(txt, mode=QClipboard.Clipboard)
-        self.statusBar().showMessage("Copied ΓÇó will clear in 12s")
+        self.statusBar().showMessage("Copied · will clear in 12s")
         QTimer.singleShot(12000, lambda: cb.clear(mode=QClipboard.Clipboard))
 
     # --- RFT toggle ---

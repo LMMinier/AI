@@ -2,7 +2,32 @@
 # SPDX-License-Identifier: LicenseRef-SPX-Proprietary
 # Copyright (C) 2025 Luis M. Minier / QuantoniumOS
 # See LICENSE-SPX-PROPRIETARY.md for terms.
-"""System Monitor - Performance Monitoring Dashboard"""
+"""
+System Monitor — QuantoniumOS Performance Dashboard (Layer 5, Claim 4)
+======================================================================
+
+PyQt5 application providing real-time CPU/memory/disk monitoring alongside
+a Vertex Resonance Graph that visualises φ-modulated signal amplitudes as a
+live animation.
+
+Layer:   5 — Application Suite (quantonium_os_src/apps/)
+License: LicenseRef-SPX-Proprietary (research/education only)
+Patent:  USPTO 19/169,399, Claim 4 — Hybrid Mode Integration
+
+Components
+----------
+VertexGraphWidget
+    Fallback renderer when matplotlib is absent.  Draws the resonance
+    amplitude curve using Qt's QPainter directly.
+
+MainWindow
+    Main dashboard window.  Polls system metrics via psutil every 2 s and
+    updates CPU/memory/disk progress bars plus a per-process table filtered
+    to python/quantonium processes.  The Vertex Resonance panel shows a
+    time-varying golden-ratio (φ) modulated sinusoid as a streaming signal
+    proxy, implemented with matplotlib when available or VertexGraphWidget
+    otherwise.
+"""
 
 from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QPushButton, QLabel, QProgressBar, QGroupBox, QTableWidget, QTableWidgetItem)
@@ -81,8 +106,13 @@ class VertexGraphWidget(QWidget):
 
 
 class MainWindow(QMainWindow):
-    """System Monitor Application"""
-    
+    """Main system-monitor window.
+
+    Lays out CPU, memory, and disk progress bars, an RFT-process table, and
+    the Vertex Resonance Graph panel.  A QTimer fires every 2 000 ms to
+    refresh all metrics via :meth:`update_stats`.
+    """
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("System Monitor - QuantoniumOS")
@@ -172,6 +202,7 @@ class MainWindow(QMainWindow):
         self.update_stats()
     
     def set_dark_theme(self):
+        """Apply the QuantoniumOS dark stylesheet to all child widgets."""
         self.setStyleSheet("""
             QMainWindow, QWidget { background-color: #1a1a1a; color: #ffffff; }
             QGroupBox { border: 2px solid #00aaff; border-radius: 5px; margin-top: 10px; padding-top: 10px; color: #00aaff; font-weight: bold; }
@@ -184,6 +215,13 @@ class MainWindow(QMainWindow):
         """)
     
     def update_stats(self):
+        """Refresh all system metrics and update the UI widgets.
+
+        Reads CPU percent, virtual memory, and root-disk usage via psutil,
+        updates the three progress bars and labels, then populates the process
+        table with up to five python/quantonium processes sorted by CPU usage.
+        Always calls :meth:`_update_vertex_graph` when matplotlib is available.
+        """
         try:
             cpu_percent = psutil.cpu_percent(interval=0.1)
             self.cpu_bar.setValue(int(cpu_percent))
@@ -221,6 +259,12 @@ class MainWindow(QMainWindow):
                 self._update_vertex_graph()
 
     def _update_vertex_graph(self):
+        """Redraw the Vertex Resonance Graph for the current time step.
+
+        Generates a 32-vertex amplitude array using a φ-modulated sinusoid
+        ``|sin(ω·(1+0.2·sin(t))) · cos(ω·φ + t)|`` and plots it with a cyan
+        fill.  Called from :meth:`update_stats` each refresh cycle.
+        """
         try:
             vertex_count = 32
             t = time.time()
