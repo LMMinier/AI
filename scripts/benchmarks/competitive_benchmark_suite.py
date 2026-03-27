@@ -29,8 +29,8 @@ sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src', 'core'))
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'tests', 'benchmarks'))
 
 try:
-    from canonical_true_rft import CanonicalTrueRFT
-    from geometric_waveform_hash import GeometricWaveformHash
+    from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
+    from algorithms.rft.quantum_inspired.geometric_waveform_hash import GeometricWaveformHash
     RFT_AVAILABLE = True
 except ImportError:
     RFT_AVAILABLE = False

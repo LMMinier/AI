@@ -156,6 +156,7 @@ Rule:
 * Only ONE "fast CI" on push/PR.
 * Only ONE "security scan" on PR + weekly cron.
 * Everything else: scheduled or manual.
+ quick bullet in Part B: "If editing dependabot.yml, group version updates together to trigger fewer PRs (and therefore fewer CI runs)."
 
 ---
 
@@ -202,3 +203,4 @@ For each PR:
    * one fast CI
    * one security pipeline
    * slow validations scheduled/manual
+ 

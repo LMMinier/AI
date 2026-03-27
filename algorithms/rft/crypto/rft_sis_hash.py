@@ -73,9 +73,8 @@ class RFTSISHash:
         """Build N×N RFT basis matrix."""
         N = self.sis_n
         self._rft_matrix = np.zeros((N, N), dtype=np.complex128)
-        t = np.arange(N) / N
         for k in range(N):
-            self._rft_matrix[k, :] = rft_basis_function(k, t)
+            self._rft_matrix[k, :] = rft_basis_function(k, N)
 
     def _build_hybrid_sis_matrix(self) -> np.ndarray:
         """

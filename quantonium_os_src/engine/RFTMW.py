@@ -121,12 +121,17 @@ class MiddlewareTransformEngine:
     
     def binary_to_waveform(self, binary_data: bytes) -> np.ndarray:
         """
-        Convert binary data (0/1) into oscillating waveform.
+        Convert binary data into oscillating waveform.
+
+        Maps each byte to a single float64 sample in [−1, 1], matching the
+        native C++/ASM engine behaviour (direct amplitude mapping, no bit
+        expansion).  The signal is zero-padded to the next power of two
+        before the forward RFT.
         """
-        bits = np.unpackbits(np.frombuffer(binary_data, dtype=np.uint8))
-        signal = 2.0 * bits.astype(np.float64) - 1.0
+        signal = np.frombuffer(binary_data, dtype=np.uint8).astype(np.float64)
+        signal = signal / 127.5 - 1.0          # [0,255] → [−1,1]
         n = len(signal)
-        next_pow2 = 2 ** int(np.ceil(np.log2(n)))
+        next_pow2 = 2 ** int(np.ceil(np.log2(max(n, 1))))
         if next_pow2 > n:
             signal = np.pad(signal, (0, next_pow2 - n), mode='constant')
         if self.selected_variant == "original":
@@ -135,10 +140,13 @@ class MiddlewareTransformEngine:
             variant_matrix = self.variants[self.selected_variant].generator(len(signal))
             waveform = variant_matrix @ signal
         return waveform
-    
+
     def waveform_to_binary(self, waveform: np.ndarray, original_size: int) -> bytes:
         """
         Convert oscillating waveform back to binary data.
+
+        Inverse of binary_to_waveform: recovers byte-level amplitudes from
+        the wave-space representation.
         """
         if self.selected_variant == "original":
             signal = rft_inverse(waveform).real
@@ -147,12 +155,8 @@ class MiddlewareTransformEngine:
             signal = np.conj(variant_matrix).T @ waveform
             signal = signal.real
         signal = signal[:original_size]
-        bits = (signal > 0).astype(np.uint8)
-        padding = (8 - len(bits) % 8) % 8
-        if padding:
-            bits = np.pad(bits, (0, padding), mode='constant')
-        binary_data = np.packbits(bits).tobytes()
-        return binary_data
+        signal = np.clip(np.round((signal + 1.0) * 127.5), 0, 255)
+        return signal.astype(np.uint8).tobytes()
     
     def compute_in_wavespace(
         self, 

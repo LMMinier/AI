@@ -55,8 +55,11 @@ from algorithms.rft.core.resonant_fourier_transform import (
     rft_forward_frame,
     rft_inverse_frame,
     BinaryRFT,
-    RFTSISHash,
 )
+
+# Import the full-featured RFT-SIS hash from crypto module (patent Claim 2),
+# not the stub in core/resonant_fourier_transform.py
+from algorithms.rft.crypto.rft_sis_hash import RFTSISHash
 
 
 def rft_forward_canonical(x: np.ndarray) -> np.ndarray:

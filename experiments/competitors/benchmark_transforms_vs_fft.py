@@ -37,13 +37,10 @@ _HERE = Path(__file__).resolve().parent
 _PROJECT_ROOT = _HERE.parents[1]
 sys.path.insert(0, str(_PROJECT_ROOT))
 
-# Use optimized RFT with fused diagonals for better performance
-from algorithms.rft.core.rft_optimized import (
-    rft_forward_optimized as rft_forward,
-    rft_inverse_optimized as rft_inverse,
-)
-# Also import original for comparison
+# Import RFT core transforms
 from algorithms.rft.core.resonant_fourier_transform import (
+    rft_forward_square as rft_forward,
+    rft_inverse_square as rft_inverse,
     rft_forward_square as rft_forward_orig,
     rft_inverse_square as rft_inverse_orig,
 )

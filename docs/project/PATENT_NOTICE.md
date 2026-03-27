@@ -1,6 +1,6 @@
 # PATENT NOTICE - QuantoniumOS
 
-**Version 2.0 — February 2026**
+**Version 2.1 — March 2026**
 
 ---
 
@@ -20,10 +20,10 @@
 
 | Claim | Title | Description | Primary Implementation |
 |-------|-------|-------------|------------------------|
-| **1** | Symbolic Resonance Fourier Transform Engine | Golden-ratio frequency grid (φ-grid) with Gram-normalized unitary basis | `canonical_true_rft.py`, `resonant_fourier_transform.py` |
-| **2** | Resonance-Based Cryptographic Subsystem | RFT-SIS hash function, Feistel cipher with RFT mixing | `rft_sis_hash_v31.py`, `enhanced_cipher.py` |
-| **3** | Geometric Structures for Cryptographic Waveform Hashing | Topological waveform embedding and geometric hash functions | `geometric_waveform_hash.py` |
-| **4** | Hybrid Mode Integration | DCT-RFT cascade codecs with zero-coherence routing | `h3_arft_cascade.py`, hybrid codecs |
+| **1** | Symbolic Resonance Fourier Transform Engine | Symbolic transformation engine for quantum amplitude decomposition with phase-space coherence, topological embedding, and symbolic gate propagation | `canonical_true_rft.py`, `resonant_fourier_transform.py`, `quantum_gates.py` |
+| **2** | Resonance-Based Cryptographic Subsystem | Cryptographic system with symbolic waveform generation, topological hashing, dynamic entropy mapping, and recursive modulation — resistant to classical and quantum decryption | `rft_sis_hash_v31.py`, `enhanced_cipher.py` |
+| **3** | Geometric Structures for RFT-Based Cryptographic Waveform Hashing | RFT-based geometric feature extraction with polar-to-Cartesian golden ratio scaling, exponential transforms, topological winding numbers, and manifold-based hash generation | `geometric_waveform_hash.py` |
+| **4** | Hybrid Mode Integration | Unified framework comprising Claims 1-3, wherein symbolic transformations propagate coherently across encryption and storage layers as a modular, phase-aware architecture for symbolic simulation, secure communication, and nonbinary data management | `RFTMW.py`, `rftmw_memory.py`, `rft_compress.py`, `quantonium_os_src/engine/` |
 
 **Full Specifications:** [docs/patent/USPTO_ALGORITHM_SPECIFICATIONS.md](../patent/USPTO_ALGORITHM_SPECIFICATIONS.md)
 
@@ -31,34 +31,42 @@
 
 ## What This Patent Covers
 
-### Claim 1: Resonance Fourier Transform (RFT)
+### Claim 1: Symbolic Resonance Fourier Transform Engine
 
-The patented method includes:
-- **φ-Grid Construction:** Frequency grid based on golden ratio: $f_k = \text{frac}((k+1)\phi)$
-- **Gram Normalization:** Unitary basis via $\widetilde{\Phi} = \Phi(\Phi^H\Phi)^{-1/2}$
-- **Golden Spectral Properties:** Theorems 1-9 as documented in THEOREMS_RFT_IRONCLAD.md
-- **Hardware Implementation:** RFTPU architecture for silicon implementation
+A symbolic transformation engine for quantum amplitude decomposition, comprising:
+- **Symbolic Representation Module:** Expresses quantum state amplitudes as algebraic forms
+- **Phase-Space Coherence Retention:** Maintains structural dependencies between symbolic amplitudes and phase interactions
+- **Topological Embedding Layer:** Maps symbolic amplitudes into structured manifolds preserving winding numbers, node linkage, and transformation invariants
+- **Symbolic Gate Propagation:** Supports quantum logic operations including Hadamard and Pauli-X gates without collapsing symbolic entanglement structures
 
-### Claim 2: RFT-Based Cryptography
+### Claim 2: Resonance-Based Cryptographic Subsystem
 
-The patented method includes:
-- **RFT-SIS Hash:** Short Integer Solution lattice hash using RFT basis
-- **Feistel-48 Cipher:** 48-round Feistel network with RFT mixing function
-- **φ-Phase Signatures:** Golden-ratio phase-based digital signatures
+A cryptographic system comprising:
+- **Symbolic Waveform Generation:** Constructs amplitude-phase modulated signatures
+- **Topological Hashing Module:** Extracts waveform features into Bloom-like filters representing cryptographic identities
+- **Dynamic Entropy Mapping Engine:** Continuous modulation of key material based on symbolic resonance states
+- **Recursive Modulation Controller:** Modifies waveform structure in real time
 
-### Claim 3: Geometric Waveform Hashing
+The system is resistant to classical and quantum decryption algorithms due to its operation in a symbolic phase-space.
 
-The patented method includes:
-- **Topological Embedding:** Waveform-to-manifold mapping
-- **Geometric Hash Functions:** Hash functions based on geometric invariants
-- **Collision Resistance:** Geometric structure for collision resistance
+### Claim 3: Geometric Structures for RFT-Based Cryptographic Waveform Hashing
 
-### Claim 4: Hybrid Transform Codecs
+A data storage and cryptographic architecture comprising RFT-based geometric feature extraction applied to waveform data, wherein geometric coordinate transformations map waveform features through manifold mappings to generate topological invariants for cryptographic waveform hashing. The geometric structures include:
+- **Polar-to-Cartesian Coordinate Systems:** Golden ratio scaling applied to harmonic relationships
+- **Complex Geometric Coordinate Generation:** Via exponential transforms
+- **Topological Winding Number Computation:** And Euler characteristic approximation for cryptographic signatures
+- **Manifold-Based Hash Generation:** Preserves geometric relationships in the cryptographic output space
 
-The patented method includes:
-- **Zero-Coherence Routing:** Automatic DCT/RFT basis selection
-- **Cascade Architecture:** Multi-stage transform decomposition
-- **Adaptive Quantization:** Signal-dependent coefficient quantization
+The architecture integrates symbolic amplitude values with phase-path relationship encoding and resonance envelope representation for secure symbolic data storage, retrieval, and encryption.
+
+### Claim 4: Hybrid Mode Integration
+
+A unified computational framework comprising the symbolic transformation engine of Claim 1, the cryptographic subsystem of Claim 2, and the geometric structures of Claim 3, wherein:
+- **Coherent Propagation:** Symbolic amplitude and phase-state transformations propagate coherently across encryption and storage layers
+- **Synchronized Orchestration:** Dynamic resource allocation and topological integrity maintained through synchronized orchestration
+- **Modular Phase-Aware Architecture:** Suitable for symbolic simulation, secure communication, and nonbinary data management
+
+This is the operating framework — the "OS" — that integrates and runs Claims 1-3 as a unified system.
 
 ---
 
@@ -207,5 +215,5 @@ This notice is provided for informational purposes. It does not constitute legal
 
 ---
 
-**Last Updated:** February 3, 2026  
-**Version:** 2.0
+**Last Updated:** March 26, 2026
+**Version:** 2.1

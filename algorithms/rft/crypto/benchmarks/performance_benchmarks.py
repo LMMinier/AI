@@ -29,9 +29,9 @@ import statistics
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'core'))
 
 try:
-    from enhanced_rft_crypto_v2 import EnhancedRFTCryptoV2
-    from geometric_waveform_hash import GeometricWaveformHash
-    from canonical_true_rft import CanonicalTrueRFT
+    from algorithms.rft.crypto.enhanced_cipher import EnhancedRFTCryptoV2
+    from algorithms.rft.quantum_inspired.geometric_waveform_hash import GeometricWaveformHash
+    from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
     print("✓ Successfully imported performance test modules")
 except ImportError as e:
     print(f"✗ Failed to import modules: {e}")

@@ -16,7 +16,7 @@
   [AX6_DIAG_NORMAL] Unitary U diagonalizes A iff U†AU = Λ diagonal, which requires A to be normal (A†A = AA†)
   [AX7_MAASSEN_UFFINK] For unitary U: H(|x|²) + H(|U†x|²) ≥ -2 log μ(U), where μ(U) = max_{j,k} |U_{jk}|
 
-─── THEOREM VERIFICATION RESULTS ────────────────────────────
+─── THEOREM VERIFICATION RESULTS ────────────────────────────e 
 
   [THM1] Φ Full Rank  [CONSTRUCTIVE] [✓ VERIFIED]
     Statement: ∀N≥1: rank(Φ_N) = N, where Φ[n,k] = exp(i2π·n·frac((k+1)φ))/√N

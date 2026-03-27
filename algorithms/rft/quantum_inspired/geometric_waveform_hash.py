@@ -14,16 +14,18 @@ from typing import Union, Optional
 import sys
 import os
 
+import numpy as np
+
 # Add core path for RFT integration
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'core'))
 
 try:
-    from canonical_true_rft import CanonicalTrueRFT
-    import numpy as np
+    from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
 except ImportError:
-    # Fallback for environments without numpy
-    CanonicalTrueRFT = None
-    np = None
+    try:
+        from canonical_true_rft import CanonicalTrueRFT
+    except ImportError:
+        CanonicalTrueRFT = None
 
 
 class GeometricWaveformHash:
@@ -159,7 +161,7 @@ class GeometricWaveformHash:
             return self.hash_classical_fallback(data)
         
         # Step 2: Apply RFT transform
-        rft_coeffs = self.rft.forward_transform(signal)
+        rft_coeffs = self.rft.forward(signal)
         
         # Step 3: Projection mapping
         embedding_point = self._projection_mapping(rft_coeffs)

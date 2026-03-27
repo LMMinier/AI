@@ -35,7 +35,8 @@ import time
 
 # Import our RFT
 import sys
-sys.path.insert(0, '/workspaces/quantoniumos')
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from algorithms.rft.fast.lowrank_rft import LowRankRFT, build_resonance_kernel
 
 PHI = (1 + np.sqrt(5)) / 2

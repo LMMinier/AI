@@ -4,6 +4,10 @@
 # QuantoniumOS quick validation container
 FROM python:3.11-slim AS builder
 
+# Security patch: Purge phantom kernel files and update system packages
+RUN apt-get update && apt-get upgrade -y tar nasm && apt-get remove --purge -y '^linux-image-.*' '^linux-headers-.*' && apt-get autoremove -y && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

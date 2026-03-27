@@ -38,9 +38,9 @@ try:
     from performance_benchmarks import PerformanceBenchmarker
     
     # Import core crypto modules
-    from enhanced_rft_crypto_v2 import EnhancedRFTCryptoV2
-    from geometric_waveform_hash import GeometricWaveformHash
-    from canonical_true_rft import CanonicalTrueRFT
+    from algorithms.rft.crypto.enhanced_cipher import EnhancedRFTCryptoV2
+    from algorithms.rft.quantum_inspired.geometric_waveform_hash import GeometricWaveformHash
+    from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
     
     print("✓ All validation modules imported successfully")
 except ImportError as e:

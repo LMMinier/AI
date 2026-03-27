@@ -115,7 +115,7 @@ def rft_snr(sig, target_hz, win_hz=3.0, n_pts=40):
 
 # ── Main benchmark ───────────────────────────────────────────────────────────────────
 def run_real_benchmark(data_dir: str):
-    from cwru_real_loader import load_cwru_dataset
+    from .cwru_real_loader import load_cwru_dataset
 
     print('=' * 70)
     print('CWRU REAL DATA BENCHMARK — RFT vs FFT vs STFT')

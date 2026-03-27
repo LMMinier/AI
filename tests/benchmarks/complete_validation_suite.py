@@ -354,6 +354,8 @@ def main():
     print("- PHASE_1_VALIDATION_SUMMARY.md (comprehensive report)")
     print("- Multiple benchmark and analysis reports")
     
-        print(f"\n🎯 ACHIEVEMENT: Complete DIY professional cryptanalysis")
-        print("✅ Professional-grade validation with full implementation")if __name__ == "__main__":
+    print(f"\n🎯 ACHIEVEMENT: Complete DIY professional cryptanalysis")
+    print("✅ Professional-grade validation with full implementation")
+
+if __name__ == "__main__":
     main()
