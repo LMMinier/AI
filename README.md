@@ -1,27 +1,133 @@
-# Resonant Fourier Transform (RFT) — Research Framework
+# QuantoniumOS — Hybrid Computational Framework
 
 [![RFT Framework DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17712905.svg)](https://doi.org/10.5281/zenodo.17712905)
 [![Coherence Paper DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17726611.svg)](https://doi.org/10.5281/zenodo.17726611)
 [![RFT-Wavelet Medical Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17885350.svg)](https://doi.org/10.5281/zenodo.17885350)
 [![TechRxiv DOI](https://img.shields.io/badge/DOI-10.36227%2Ftechrxiv.175384307.75693850%2Fv1-8A2BE2.svg)](https://doi.org/10.36227/techrxiv.175384307.75693850/v1)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![License: Mixed](https://img.shields.io/badge/License-Claims--NC%20%2B%20AGPL-blue.svg)](LICENSE-CLAIMS-NC.md)
 [![Patent Pending](https://img.shields.io/badge/Patent-Pending-orange.svg)](docs/project/PATENT_NOTICE.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
 [![Theorem E](https://img.shields.io/badge/Theorem%20E-Formally%20Proven%20%E2%80%94%20RIP%20%CE%B4%E2%82%88%3D0.1603-brightgreen.svg)](#theorem-e-formal-proof)
+
+**USPTO Patent Application 19/169,399** — *Hybrid Computational Framework for Quantum and Resonance Simulation*
 
 ---
 
 ## What This Is
 
-A novel **unitary transform basis** — the Resonant Fourier Transform (RFT) — that uses golden-ratio ($\phi$) frequency spacing instead of integer harmonics. Analogous to how wavelets outperform FFT on piecewise-smooth signals, the RFT provably outperforms FFT/DFT on **golden quasi-periodic signals** — and provably loses on everything else.
+QuantoniumOS is a **full-stack computational system** — from desktop environment to hardware RTL — built around the **Resonant Fourier Transform (RFT)**, a novel unitary transform basis that uses golden-ratio ($\phi$) frequency spacing instead of integer harmonics.
 
-This is **classical signal processing**. No qubits, no quantum gates, no exponential speedup.
-
-> **Note:** quantoniumos is a complete computational system — desktop environment, application suites, middleware engine, algorithm library, and hardware RTL — built around the RFT. The engine layer directly practices [USPTO Patent 19/169,399](docs/project/PATENT_NOTICE.md).
+This is **classical signal processing**. No qubits, no quantum gates, no exponential speedup. The RFT provably outperforms FFT/DFT on **golden quasi-periodic signals** — and provably loses on everything else.
 
 ---
 
-## The Core Novelty
+## System Architecture
+
+```
+Layer 6  QuantoniumOS Desktop         PyQt5 desktop environment + golden spiral launcher
+         quantonium_os_src/frontend/   [Proprietary — Claim 4]
+
+Layer 5  Application Suite            7 integrated apps (crypto, vault, notes, validator,
+         quantonium_os_src/apps/       visualizer, simulator, monitor)  [Proprietary — Claim 4]
+
+Layer 4  RFTMW Middleware Engine      Binary<->Wave<->Compute<->Binary pipeline, compression,
+         quantonium_os_src/engine/     inference, memory management  [Claims-NC Proprietary]
+
+Layer 3  Algorithm Library            Canonical RFT, 27 variants, crypto subsystem,
+         algorithms/rft/               geometric hashing, quantum-inspired modules  [Claims-NC Proprietary]
+
+Layer 2  Native Kernels (C++/ASM)     AVX2/AES-NI accelerated transforms, Jacobi eigensolver,
+         src/rftmw_native/             Bluestein FFT, 13 variant kernels  [Claims-NC Proprietary]
+
+Layer 1  Hardware RTL (RFTPU)         TL-Verilog/SystemVerilog FPGA design
+         hardware/                     (simulation only — no silicon)  [Claims-NC where RFT-practicing]
+```
+
+Each layer practices one or more claims of **USPTO Patent 19/169,399**:
+
+| Claim | Title | Primary Layers |
+|-------|-------|----------------|
+| **Claim 1** | Symbolic Resonance Fourier Transform Engine | Layers 2-4 |
+| **Claim 2** | Resonance-Based Cryptographic Subsystem | Layer 3 (`algorithms/rft/crypto/`) |
+| **Claim 3** | Geometric Waveform Hashing | Layer 3 (`algorithms/rft/quantum_inspired/`) |
+| **Claim 4** | Hybrid Mode Integration (Unified Framework) | **Layers 4-6** (`quantonium_os_src/`) |
+
+---
+
+## Proprietary Components (Claim 4)
+
+The `quantonium_os_src/` directory implements the **unified framework** of Claim 4. All components are licensed under **LicenseRef-QuantoniumOS-Claims-NC** (research/education only; commercial use requires patent license). The same non-commercial claims license governs the RFT stack itself: canonical transforms, variants, native kernels, and RFT-practicing hardware paths.
+
+### Desktop Environment
+
+| Component | Description |
+|-----------|-------------|
+| **Golden Spiral Launcher** | PyQt5 desktop with animated $\phi$-spiral intro, orbital app grid |
+| **App Framework** | Unified launch system for all QuantoniumOS applications |
+
+### Application Suite
+
+| App | Description |
+|-----|-------------|
+| **Symbolic Simulator** | Classical matrix transform workbench — apply RFT/DFT to user vectors |
+| **Quantum-Inspired Crypto** | AES + RFT 48-round Feistel cipher with AEAD mode |
+| **Q-Vault** | AES-encrypted JSON key-value store |
+| **Q-Notes** | Integrated text editor |
+| **RFT Validator** | Bijection, reversibility, and entropy verification tool |
+| **RFT Visualizer** | Matplotlib-based coefficient distribution plots (RFT vs DFT) |
+| **System Monitor** | CPU/memory/disk monitoring dashboard |
+
+### RFTMW Middleware Engine
+
+The core of Claim 4 — the `MiddlewareTransformEngine` in [`quantonium_os_src/engine/RFTMW.py`](quantonium_os_src/engine/RFTMW.py):
+
+| Component | File | Description |
+|-----------|------|-------------|
+| **RFTMW Engine** | `RFTMW.py` | Binary-to-waveform-to-compute-to-binary pipeline, 27-variant dispatch, quantum gate engine |
+| **RFT Compress** | `rft_compress.py` | Unified compression: backend selection, signal routing, rate-distortion, codec + entropy coding |
+| **RFTMW Inference** | `rftmw_inference.py` | RFT-based inference pipeline |
+| **RFTMW Memory** | `rftmw_memory.py` | Memory management for transform operations |
+
+### RFTMW Routing Model
+
+The framework claim is not that one basis wins everywhere. The defensible claim is that the middleware chooses from a family of related transforms:
+
+```text
+golden ratio phi
+    |
+    +-- canonical RFT
+    |      frac((k+1) * phi) -> Phi -> Gram/Lowdin normalization -> unitary basis
+    |
+    +-- operator variants
+    |      choose autocorrelation R[k]
+    |      -> build Toeplitz resonance operator K
+    |      -> eigendecompose K
+    |      -> use eigenvectors as the unitary basis
+    |
+    +-- hybrid/classical companions
+           DCT, manifold shrinkage, split cascades
+           exposed through the same dispatch layer
+```
+
+For the current variant shootout in [`tests/variant_shootout.py`](tests/variant_shootout.py), the best-performing transforms were:
+
+| Signal class | Winning transform | Meaning |
+|-------------|-------------------|---------|
+| ECG (real) | `op_rft_fibonacci` | Operator basis built from Fibonacci autocorrelation tones |
+| Bearing vibration (real) | `op_rft_fibonacci` | Same operator family, better matched to fault harmonics than the canonical phi-grid |
+| Fibonacci quasicrystal | `noise_shrink_manifold` | Manifold-shrinkage basis handles step-like binary structure better |
+| Quasi-periodic synthetic families | `dct` | Cosine basis wins on these smooth tonal mixtures |
+
+The specific `op_rft_fibonacci` derivation is implemented in [`algorithms/rft/variants/operator_variants.py`](algorithms/rft/variants/operator_variants.py): it builds
+`R[k] = mean_i cos(2*pi*F_i*k/N)` over the first Fibonacci numbers, forms a decayed Toeplitz operator, and uses the sorted eigenvectors as the basis.
+
+Important boundary: the repository currently contains the pieces for routing, but not a single benchmark-trained oracle that always reproduces the shootout winners at runtime. The implemented engine in [`quantonium_os_src/engine/RFTMW.py`](quantonium_os_src/engine/RFTMW.py) uses profile-based selection, and [`algorithms/rft/routing.py`](algorithms/rft/routing.py) provides a separate signal-analysis helper. The Claim 4 value is the framework architecture that can route among related bases, not a proof that one hard-coded router is already globally optimal.
+
+For commercial licensing: **luisminier79@gmail.com** | [PATENT_NOTICE.md](docs/project/PATENT_NOTICE.md)
+
+---
+
+## The Core Algorithm: Resonant Fourier Transform (RFT)
 
 ### Canonical RFT Definition
 
@@ -365,7 +471,7 @@ Implementation: [algorithms/rft/](algorithms/rft/) | Variant reference: [algorit
 
 ---
 
-## Compression Pipeline
+## Compression Pipeline (Engine Layer — Claim 4)
 
 The unified compression pipeline (`quantonium_os_src/engine/rft_compress.py`) sequences four decisions into a single `compress()` / `decompress()` API:
 
@@ -563,7 +669,7 @@ python theorem_e_proof_test.py
 
 ---
 
-## RFT-SIS Cryptographic Hash (57 tests)
+## RFT-SIS Cryptographic Hash — Claim 2 (57 tests)
 
 **Location:** [`algorithms/rft/crypto/`](algorithms/rft/crypto/)
 **Tests:** [`tests/crypto/`](tests/crypto/) (57 tests)
@@ -601,7 +707,7 @@ pytest tests/crypto/test_avalanche.py -v               # Bit-flip sensitivity
 
 ---
 
-## Quantum-Inspired Classical Algorithms
+## Quantum-Inspired Classical Algorithms — Claim 3
 
 **Location:** [`algorithms/rft/quantum_inspired/`](algorithms/rft/quantum_inspired/)
 
@@ -628,11 +734,24 @@ pytest tests/proofs/test_schrodinger_wavepacket_tdse.py -v # Schrodinger wavepac
 
 ---
 
-## RFT Variant System (27 variants)
+## RFT Variant System — 27 Variants (Layer 3)
 
 **Location:** [`algorithms/rft/variants/`](algorithms/rft/variants/)
 
 The canonical RFT generalizes to a family of $\phi$-derived frequency grids, each targeting different signal classes. All variants are registered in [`registry.py`](algorithms/rft/variants/registry.py) and dispatched by the [`UnifiedTransformScheduler`](algorithms/rft/unified_transform_scheduler.py).
+
+### Derivation Chain
+
+The variant family should be read as an extension of the original RFT construction, not as unrelated transforms:
+
+| Step | Canonical RFT | Operator variants |
+|------|---------------|-------------------|
+| 1 | Choose irrational phi-grid frequencies `frac((k+1) * phi)` | Choose a structured autocorrelation `R[k]` |
+| 2 | Build exponential frame `Phi` | Build Toeplitz resonance operator `K = Toeplitz(R * decay)` |
+| 3 | Enforce unitarity with Gram/Lowdin normalization | Extract the orthonormal eigenbasis of `K` |
+| 4 | Apply `U^H @ x` forward, `U @ c` inverse | Apply `U^H @ x` forward, `U @ c` inverse |
+
+That is how the shootout winner `op_rft_fibonacci` is derived from the original idea: it replaces the direct phi-grid construction with a Fibonacci-tuned resonance operator, while keeping the same unitary-transform pattern.
 
 ### Variant Categories
 
@@ -680,7 +799,7 @@ python benchmarks/test_all_hybrids.py                  # All hybrid codec compar
 
 ---
 
-## C++ / SIMD Native Engine
+## C++ / SIMD Native Kernels (Layer 2)
 
 **Location:** [`src/rftmw_native/`](src/rftmw_native/)
 **Compiled binary:** `rftmw_native.cp312-win_amd64.pyd`
@@ -707,7 +826,7 @@ python benchmarks/rftmw_memory_scaling.py               # Memory scaling benchma
 
 ---
 
-## Hardware RTL (RFTPU)
+## Hardware RTL — RFTPU (Layer 1)
 
 **Location:** [`hardware/`](hardware/)
 **Status:** Simulation-only concept. **No silicon, no deployed FPGA bitstream.**
@@ -792,21 +911,23 @@ pytest tests/test_compression_pipeline.py -v  # Pipeline verification
 
 ## Licensing
 
-| License | Applies To | Commercial | Research |
-|---------|------------|------------|----------|
-| **AGPL-3.0** | Non-claiming files | With AGPL compliance | Free |
-| **Research-Only (NC)** | Patent-practicing files ([list](docs/project/CLAIMS_PRACTICING_FILES.txt)) | Requires license | Free |
+| License | Applies To | Scope | Commercial | Research |
+|---------|------------|-------|------------|----------|
+| **LicenseRef-QuantoniumOS-Claims-NC** | `quantonium_os_src/`, `algorithms/rft/`, `src/rftmw_native/`, and RFT-practicing `hardware/` paths | Claims 1-4 and all RFT implementations/variants | Requires patent license | Free |
+| **AGPL-3.0** | Tests, examples, benchmarks, and non-claiming support files not listed as covered | Research sandbox / non-claiming support | With AGPL compliance | Free |
 
 **USPTO Application:** 19/169,399 — *Hybrid Computational Framework for Quantum and Resonance Simulation*
+
+Anything implementing RFT itself is treated as **claims-practicing and non-commercial** in this repository: `quantonium_os_src/`, `algorithms/rft/`, `src/rftmw_native/`, and the RFT-practicing hardware paths. AGPL is reserved for research sandbox material such as tests, examples, benchmarks, and other non-claiming support files.
 
 For commercial licensing: **luisminier79@gmail.com** | [PATENT\_NOTICE.md](docs/project/PATENT_NOTICE.md)
 
 ## Author
 
 **Luis M. Minier** — independent, self-funded researcher. No university/corporate affiliation.
-Built with AI coding assistants (Copilot, Gemini, GPT-4) under human architectural direction.
+Built with AI coding assistants (Copilot, Gemini, Claude, GPT-4) under human architectural direction.
 
 ## Contributing
 
 PRs welcome for: fast kernels, numerical analysis, formal proofs, compression benchmarks, docs/tests.
-Respect the license split (AGPL vs research-only). See [CONTRIBUTING.md](CONTRIBUTING.md).
+Respect the license split — RFT implementations and variants are Claims-NC/proprietary. See [CONTRIBUTING.md](CONTRIBUTING.md).
