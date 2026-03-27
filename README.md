@@ -13,7 +13,7 @@
 
 **Project identity**
 - Name: **quantoniumos** (one word; the final two letters `os` are part of the name, not an acronym)
-- Author: **Luis M. Minier (Maicol)** — independent, self-funded researcher
+- Author: **Luis M. Minier ** — independent, self-funded researcher
 - Repository: **https://github.com/LMMinier/quantoniumos**
 - Priority date: **January 26, 2025**
 - License split: **AGPL-3.0** (non-claiming files) / **Research-Only NC** (patent-practicing files)
