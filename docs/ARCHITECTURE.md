@@ -43,16 +43,24 @@ User Application (Python)
 
 ### Design Philosophy
 
-1. **Layered Fallback:** Each layer can operate independently
+1. **Frequency as Infrastructure:** The φ-basis is not just a tool — it is the infrastructure. The same unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} simultaneously serves as:
+   - **Storage** — positional encoding via φ-grid geometry (47–80% KV-cache leakage reduction vs RoPE)
+   - **Computation** — the Binary→Wave→Compute→Binary pipeline in the RFTMW engine
+   - **Composition** — lattice cryptography built from φ-structured matrices
+   - **Routing** — 27 variant bases selected per signal class by the middleware
+
+   These are four consequences of the same mathematical object, not separate features.
+
+2. **Layered Fallback:** Each layer can operate independently
    - No ASM? Falls back to C
    - No C++ engine? Falls back to Python+Numba
    - No Numba? Falls back to pure NumPy
 
-2. **Zero-Copy Data Transfer:** NumPy arrays map directly to C/C++ memory
+3. **Zero-Copy Data Transfer:** NumPy arrays map directly to C/C++ memory
    - No serialization overhead
    - Direct pointer passing via Python buffer protocol
 
-3. **Compilation Optional:** Pure Python mode always available
+4. **Compilation Optional:** Pure Python mode always available
    - Researchers can use it without any compilation
    - Production deployments can compile for 10-40× speedup
 

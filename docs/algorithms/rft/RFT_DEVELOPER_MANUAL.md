@@ -1,10 +1,11 @@
 # QuantoniumOS Engineer Manual
 
-**Version:** 2.0.0 (Unified Architecture)  
-**Status:** Release Candidate - Validated Core, Experimental Crypto  
-**Author:** Luis M. Minier (QuantoniumOS)  
-**Patent Disclosure:** USPTO #19/169,399 - Research/Non-Commercial License  
+**Version:** 2.1.0 (Unified Architecture — March 2026 Sync)
+**Status:** Release Candidate — Validated Core, Experimental Crypto
+**Author:** Luis M. Minier (QuantoniumOS)
+**Patent Disclosure:** USPTO #19/169,399 — Research/Non-Commercial License
 **DOI Reference:** TechRxiv / Zenodo (pending)
+**Last Synced:** March 27, 2026
 
 ---
 
@@ -32,7 +33,7 @@
 
 ### 0.1 Clone & Environment
 ```bash
-git clone https://github.com/mandcony/quantoniumos.git
+git clone https://github.com/LMMinier/quantoniumos.git
 cd quantoniumos
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
@@ -76,7 +77,22 @@ Use the full validation command before and after architectural changes.
 
 ## 1. Executive Layer
 
-RFT (Resonance Field Transform) is a family of transforms using irrational phase progressions (e.g. Golden Ratio related) and braided/topological variants. The goal is to explore trade-offs in sparsity, mixing, and structural diversity while retaining FFT-class complexity for practical sizes.
+RFT (Resonant Fourier Transform) is a family of transforms using irrational phase progressions (Golden Ratio φ) and braided/topological variants. The goal is to explore trade-offs in sparsity, mixing, and structural diversity while retaining FFT-class complexity for practical sizes.
+
+> **Naming note:** The canonical name is **Resonant Fourier Transform**, not "Resonance Field Transform". Corrected in March 2026.
+
+### The Core Thesis: Frequency as Infrastructure
+
+The φ-basis is not just a signal processing tool — it is the computational infrastructure. The single unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} serves four simultaneous roles:
+
+| Role | What it does | Key theorem | Primary code |
+| :--- | :--- | :--- | :--- |
+| **STORE** | Positional encoding via φ-grid geometry; 47–80% KV-cache leakage reduction vs RoPE | Theorem 8 + Three-Distance Theorem | `benchmarks/kv_cache_boundary_error.py` |
+| **COMPUTE** | Binary→Wave→Compute→Binary pipeline; unitary gate operations on classical hardware | Theorem 2 (unitarity) + Theorem 4 (convolution) | `quantonium_os_src/engine/RFTMW.py` |
+| **COMPOSE** | Lattice cryptography from φ-structured matrices; geometric waveform hashing | Theorem 6 (irrationality) + SIS hardness | `algorithms/rft/crypto/` |
+| **ROUTE** | 27 variant bases selected per signal class; no single basis wins everywhere | Theorem 7 (variant niches) | `algorithms/rft/variants/registry.py` |
+
+These are four consequences of the same mathematical object. Every section below documents one of these roles.
 
 ### The Paradigm Shift
 | Feature | Classical (FFT/DCT) | Quantonium (RFT) |
@@ -89,16 +105,20 @@ RFT (Resonance Field Transform) is a family of transforms using irrational phase
 **Mission:** To unify **Compression** (Sparsity), **Cryptography** (Chaos), and **Simulation** (Unitarity) into a single, mathematically invariant framework.
 
 ### Where This Lives (Traceability)
+
+> **Note:** Throughout this manual, "Φ-RFT" refers to the **canonical** Gram-normalized $\text{frac}((k{+}1)\phi)$ basis unless explicitly labeled "legacy" or "variant".
+
 | Concept | Code | Validation |
 | :-- | :-- | :-- |
 | Φ-RFT Core | `algorithms/rft/core/closed_form_rft.py` | `tests/rft/test_rft_vs_fft.py` |
-
-> **Note:** Throughout this manual, "Φ-RFT" refers to the **canonical** Gram-normalized $\text{frac}((k{+}1)\phi)$ basis unless explicitly labeled "legacy" or "variant".
 | Canonical Unitary | `algorithms/rft/core/canonical_true_rft.py` | `scripts/irrevocable_truths.py` |
 | Hybrid Codec | `algorithms/rft/compression/rft_hybrid_codec.py` | `scripts/verify_rate_distortion.py` |
 | RFT-SIS Lattice | `algorithms/rft/crypto/rft_sis/rft_sis_hash_v31.py` | `algorithms/rft/crypto/rft_sis/rft_sis_v31_validation_suite.py` |
 | Topological Mode | `algorithms/rft/kernels/include/rft_kernel.h` | `scripts/verify_soft_vs_hard_braiding.py` |
 | Unified Orchestrator | `algorithms/rft/kernels/unified/kernel/unified_orchestrator.c` | `scripts/verify_performance_and_crypto.py` |
+| Encoding Geometry (STORE) | `benchmarks/kv_cache_boundary_error.py` | `tests/proofs/test_rft_positional_leakage_canonical.py` |
+| Perplexity / KV-Cache (ROUTE) | `algorithms/rft/routing.py` | `tests/proofs/test_perplexity_kvcache.py` |
+| Variant Shootout (ROUTE) | `tests/variant_shootout.py` | Empirical — 27 variants vs DFT on 6 signal classes |
 
 
 ---

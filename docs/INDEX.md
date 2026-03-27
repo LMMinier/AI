@@ -1,15 +1,23 @@
 # RFT Research Framework — Documentation Index
 
-**Updated:** February 2026
-**Purpose:** Navigate the project documentation, starting from the core novelty.
+**Updated:** March 2026
+**Purpose:** Navigate the project documentation, starting from the core thesis.
 
 ---
 
-## Core Science (Read First)
+## Start Here
 
 | Doc | Purpose |
 |-----|---------|
-| **[THEOREMS_RFT_IRONCLAD.md](THEOREMS_RFT_IRONCLAD.md)** | Formal proofs — Theorems 1–11 (unitarity, non-equivalence to DFT, golden spectral concentration) |
+| **[../README.md](../README.md)** | Project overview — includes "Frequency as Infrastructure" unified thesis (STORE / COMPUTE / COMPOSE / ROUTE) |
+| **[../ENGINEER_MANUAL.md](../ENGINEER_MANUAL.md)** | Full engineering manual v2.1.0 — Executive Layer, Architecture, Theorems, Performance |
+| **[technical/ARCHITECTURE_OVERVIEW.md](technical/ARCHITECTURE_OVERVIEW.md)** | Architecture overview with unified design philosophy |
+
+## Core Science
+
+| Doc | Purpose |
+|-----|---------|
+| **[THEOREMS_RFT_IRONCLAD.md](THEOREMS_RFT_IRONCLAD.md)** | Formal proofs — Theorems 1–15 + Theorem E (unitarity, non-equivalence to DFT, golden spectral concentration, RIP) |
 | **[MATHEMATICAL_CLAIMS_INVENTORY.md](MATHEMATICAL_CLAIMS_INVENTORY.md)** | Complete claims inventory with proof status for every theorem, lemma, and conjecture |
 | **[NON_CLAIMS.md](NON_CLAIMS.md)** | What RFT does NOT claim — required reading |
 | **[LIMITATIONS_AND_REVIEWER_CONCERNS.md](LIMITATIONS_AND_REVIEWER_CONCERNS.md)** | Pre-answered reviewer questions |

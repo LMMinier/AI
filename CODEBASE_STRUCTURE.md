@@ -1,7 +1,22 @@
 # QuantoniumOS — Codebase Structure
 
 This document is the authoritative map of what lives where and why.
-Generated March 2026 after full audit.
+Generated March 2026 after full audit. Updated March 27, 2026.
+
+---
+
+## Design Principle: Frequency as Infrastructure
+
+The φ-basis is the infrastructure, not just a tool. The same unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} serves four roles simultaneously:
+
+| Role | What it does | Primary code locations |
+|------|-------------|----------------------|
+| **STORE** | Positional encoding via φ-grid geometry (KV-cache boundaries) | `benchmarks/`, `tests/proofs/test_rft_positional_leakage_canonical.py` |
+| **COMPUTE** | Binary→Wave→Compute→Binary pipeline, quantum gate simulation | `quantonium_os_src/engine/RFTMW.py`, `algorithms/rft/quantum_inspired/` |
+| **COMPOSE** | Lattice cryptography, geometric waveform hashing | `algorithms/rft/crypto/`, `algorithms/rft/quantum_inspired/geometric_waveform_hash.py` |
+| **ROUTE** | 27 variant bases selected per signal class | `algorithms/rft/routing.py`, `algorithms/rft/variants/registry.py` |
+
+Every directory below implements one or more of these roles.
 
 ---
 

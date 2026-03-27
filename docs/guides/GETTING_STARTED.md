@@ -41,6 +41,21 @@ print(f'  Status: {"EXCELLENT" if error < 1e-12 else "GOOD"}')
 
 ---
 
+## What QuantoniumOS Actually Does
+
+QuantoniumOS uses a single mathematical object — the φ-basis unitary matrix — as computational **infrastructure**, not just a signal processing tool. The same matrix simultaneously:
+
+1. **Stores state** — encodes positional information in KV-caches via φ-grid geometry (47–80% less cross-window confusion than RoPE)
+2. **Computes logic** — runs a Binary→Wave→Compute→Binary pipeline where the unitary matrix acts as the computational gate
+3. **Composes structure** — builds lattice-based cryptographic constructions from φ-structured frequency matrices
+4. **Routes adaptively** — selects from 27 φ-derived variant bases depending on signal class (no single basis wins everywhere)
+
+This is **classical signal processing** — no quantum hardware, no exponential speedup. The RFT provably outperforms FFT/DFT on golden quasi-periodic signals and provably loses on everything else.
+
+For the full "Frequency as Infrastructure" explanation, see the [README](../../README.md#how-it-works-frequency-as-infrastructure).
+
+---
+
 ## Understanding the Architecture
 
 QuantoniumOS uses a **multi-layer stack** where each layer provides different performance:

@@ -89,19 +89,44 @@ See `Dockerfile` and `Dockerfile.papers` in the repo root for full environment s
 
 ## 1. Executive Layer
 
-RFT (Resonant Fourier Transform) is a family of transforms using irrational phase progressions (e.g., Golden Ratio) and braided/topological variants. The goal is to explore trade-offs in sparsity, mixing, and structural diversity while retaining FFT-class complexity for practical sizes.
+RFT (Resonant Fourier Transform) is a family of transforms using irrational phase progressions (Golden Ratio φ) and braided/topological variants. The goal is to explore trade-offs in sparsity, mixing, and structural diversity while retaining FFT-class complexity for practical sizes.
 
 > **Naming note (PR #25):** The canonical name is **Resonant Fourier Transform**, not "Resonance Field Theory" or "Resonance Field Transform". All docstrings in `unitary_rft.py` and related modules were corrected in March 2026 to reflect this.
+
+### The Core Thesis: Frequency as Infrastructure
+
+Most systems use frequency transforms as a **tool** — analyze a signal, extract features, move on. QuantoniumOS uses the φ-basis as the **infrastructure itself**. The single unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} simultaneously serves three roles that conventional architectures split across separate subsystems:
+
+| Role | What the φ-basis does | Theorems | Where it lives |
+| :--- | :--- | :--- | :--- |
+| **STORE** | Encodes positional state via φ-grid geometry (Three-Distance Theorem optimality minimizes cross-window confusion in KV-caches) | Theorem 8, Three-Distance Theorem | `benchmarks/kv_cache_boundary_error.py`, `tests/proofs/test_rft_positional_leakage_canonical.py` |
+| **COMPUTE** | Acts as a unitary gate in the Binary→Wave→Compute→Binary pipeline; twisted convolution (Theorem 4) enables algebraic operations directly in the frequency domain | Theorem 2 (unitarity), Theorem 4 (convolution) | `quantonium_os_src/engine/RFTMW.py`, `algorithms/rft/quantum_inspired/quantum_gates.py` |
+| **COMPOSE** | Builds cryptographic lattice structures from φ-structured matrices; security derives from SIS hardness of the frequency lattice | Theorem 6 (irrationality), SIS lattice hardness | `algorithms/rft/crypto/rft_sis_hash.py`, `algorithms/rft/quantum_inspired/geometric_waveform_hash.py` |
+| **ROUTE** | Middleware selects from 27 φ-derived variant bases per signal class; no single basis wins everywhere | Theorem 7 (variant niches) | `algorithms/rft/routing.py`, `algorithms/rft/variants/registry.py` |
+
+These are **not separate features** — they are four consequences of the same mathematical object. Every section of this manual documents one of these roles in detail.
 
 ### The Paradigm Shift
 | Feature | Classical (FFT/DCT) | Quantonium (RFT) |
 | :--- | :--- | :--- |
-| **Basis** | Integer Harmonics (k) | Irrational Resonances (phi^{-k}) |
+| **Basis** | Integer Harmonics (k) | Irrational Resonances (frac((k+1)φ)) |
 | **Topology** | Flat Circle (S^1) | Toroidal Braid (T^2) |
 | **Complexity** | O(N log N) | O(N log N) (Closed Form) |
-| **Application** | Linear Filtering | Compression, Crypto, & Quantum Sim |
+| **Inversion** | Trivial (DFT is self-inverse up to conjugate) | Löwdin polar orthogonalization → exact unitary |
+| **Application** | Linear Filtering | Storage (positional encoding), Computation (gate pipeline), Composition (lattice crypto), Routing (variant selection) |
 
-**Mission:** To unify **Compression** (Sparsity), **Cryptography** (Chaos), and **Simulation** (Unitarity) into a single, mathematically invariant framework.
+**Mission:** To unify **Storage** (Positional Encoding), **Computation** (Unitary Gate Pipeline), **Composition** (Lattice Cryptography), and **Routing** (Signal-Adaptive Basis Selection) into a single, mathematically invariant framework built on the φ-basis.
+
+### Verified Performance (March 2026)
+| Domain | Result | Proof |
+| :--- | :--- | :--- |
+| KV-cache positional leakage | 47–80% reduction vs RoPE (11/11 configs) | `tests/proofs/test_rft_positional_leakage_canonical.py` |
+| Spectral concentration | K₀.₉₉(RFT)=33.57 vs K₀.₉₉(DFT)=49.28 at N=128 | `tests/proofs/test_theorem_e_rip_proof.py` |
+| RIP constant | δ₈=0.1603 < 0.2929 (Candès-Tao threshold) | `tests/proofs/test_theorem_e_rip_proof.py` |
+| Compression | 7.8–10.8x ratio, 46–47 dB PSNR | `tests/test_compression_pipeline.py` |
+| Crypto avalanche | 51.3% (RFT-SIS hash, target 50%) | `tests/crypto/test_rft_sis_hash.py` |
+| Depth-gated routing | Parity with DCT (+0.08% margin) on GPT-2 perplexity | `tests/proofs/test_perplexity_kvcache.py` |
+| **Honest negative** | DCT beats STRT on Gaussian weight matrices | `tests/proofs/test_model_weights_fidelity.py` |
 
 ### Where This Lives (Traceability)
 | Concept | Code | Validation |
@@ -530,6 +555,8 @@ docker build -f Dockerfile.papers -t quantoniumos-papers .
 
 ## 10. Meta-Layer Philosophy
 
+The φ-basis is infrastructure, not just a tool. The core thesis — **Frequency as Infrastructure** — means the same unitary matrix serves as storage (positional encoding), computation (gate pipeline), composition (lattice crypto), and routing (variant selection). These four roles are consequences of the same mathematical object, not separate features bolted together.
+
 RFT is treated as a lens to examine structure/sparsity/mixing trade-offs — not a universal replacement for FFT/DCT. Long-term directions: richer irrational sequences, ASIC exploration, tighter formal security analyses, interoperability with established PQC tooling, and selective integration into compression workflows.
 
 The project maintains honest negative results (e.g., T7 above) alongside positive ones. `NON_CLAIMS.md` documents the explicit boundaries of what the framework does and does not claim.
@@ -632,7 +659,13 @@ bash reproduce_results.sh        # Reproduce all published results
 
 ## 15. Glossary
 - **RFT**: Resonant Fourier Transform family (corrected from "Resonance Field Transform" — PR #25).
-- **Phi (phi)**: Golden Ratio ~ 1.618, used for irrational phase scaling.
+- **Phi (φ)**: Golden Ratio ≈ 1.618, used for irrational phase scaling.
+- **φ-Basis**: The Gram-normalized unitary matrix Φ̃ = Φ(Φ†Φ)^{-1/2} built from golden-ratio frequency spacing.
+- **Frequency as Infrastructure**: The core design thesis — the φ-basis simultaneously serves as storage (positional encoding), computation (gate pipeline), composition (lattice crypto), and routing (variant selection). These are four consequences of the same mathematical object, not separate features.
+- **STORE**: The positional encoding role of the φ-basis; φ-grid geometry minimizes cross-window confusion in KV-caches (47–80% leakage reduction vs RoPE).
+- **COMPUTE**: The computational role of the φ-basis; the Binary→Wave→Compute→Binary pipeline in RFTMW, where the unitary matrix acts as the logic gate.
+- **COMPOSE**: The compositional role of the φ-basis; building lattice cryptographic structures from φ-structured frequency matrices.
+- **ROUTE**: The adaptive role of the middleware; selecting from 27 variant bases per signal class.
 - **Unitarity Deviation**: max(|U†U - I|) numeric check.
 - **Braiding**: Structured permutation / phase mixing variant.
 - **Avalanche**: Percentage of output bit changes after single input bit flip.
@@ -644,6 +677,7 @@ bash reproduce_results.sh        # Reproduce all published results
 - **STRT**: Structured Transform (RFT-based); no advantage over DCT for high-entropy random data.
 - **Encoding Geometry Leakage**: Structural information leakage from transform basis into compressed representation; bounded by `tests/proofs/test_encoding_geometry_leakage.py`.
 - **KV-Cache Compression**: Key-Value cache compression in LLM inference; perplexity tested in `tests/proofs/test_perplexity_kvcache.py`.
+- **Three-Distance Theorem**: Classical number theory result; φ-grid frequencies satisfy this optimality condition, enabling maximal positional dissimilarity.
 
 ---
 
