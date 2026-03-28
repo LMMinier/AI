@@ -232,6 +232,7 @@ Or [SYSTEM_STATUS_SUMMARY.md](SYSTEM_STATUS_SUMMARY.md) → "Performance Summary
 - **Zenodo:** https://doi.org/10.5281/zenodo.17712905
 - **TechRxiv:** https://doi.org/10.36227/techrxiv.175384307.75693850/v1
 - **Coherence Paper:** https://zenodo.org/records/17726611
+- **RIP-First Architecture (March 2026):** [docs/papers/rip_first_architecture_2026.md](papers/rip_first_architecture_2026.md) -- Operator-only IHT sparse recovery, 27-variant benchmark
 
 ### GitHub Resources
 - **Repository:** https://github.com/mandcony/quantoniumos

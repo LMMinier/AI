@@ -32,6 +32,7 @@
 #include <memory>
 #include <mutex>
 #include <unordered_map>
+#include <numeric>
 
 #ifdef __AVX2__
 #include <immintrin.h>
@@ -76,6 +77,14 @@ using RealVec    = std::vector<double>;
 #endif
 constexpr size_t RFTMW_CANONICAL_MAX_N_RUNTIME = static_cast<size_t>(RFTMW_CANONICAL_MAX_N);
 
+struct ConcentrationMetrics {
+    size_t top_k = 0;
+    double top_k_energy_ratio = 0.0;
+    double sparsity_ratio = 1.0;
+    double coherence_proxy = 1.0;
+    bool use_sparse_route = false;
+};
+
 // ============================================================================
 // Low-level helpers
 // ============================================================================
@@ -93,6 +102,143 @@ inline ComplexVec compute_raw_phi_basis(size_t N) {
         }
     }
     return Phi;
+}
+
+inline Complex raw_phi_entry(size_t n, size_t k, size_t N) {
+    const double inv_sqrt_n = 1.0 / std::sqrt(static_cast<double>(N));
+    double freq = static_cast<double>(k + 1) * PHI;
+    double f_k  = freq - std::floor(freq);
+    double angle = TWO_PI * f_k * static_cast<double>(n);
+    return Complex(std::cos(angle), std::sin(angle)) * inv_sqrt_n;
+}
+
+inline ComplexVec apply_raw_phi_adjoint(const RealVec& input) {
+    const size_t N = input.size();
+    ComplexVec output(N, Complex(0.0));
+    for (size_t k = 0; k < N; ++k) {
+        Complex sum(0.0);
+        for (size_t n = 0; n < N; ++n) {
+            sum += std::conj(raw_phi_entry(n, k, N)) * Complex(input[n], 0.0);
+        }
+        output[k] = sum;
+    }
+    return output;
+}
+
+inline RealVec apply_raw_phi_synthesis(const ComplexVec& coeffs) {
+    const size_t N = coeffs.size();
+    RealVec output(N, 0.0);
+    for (size_t n = 0; n < N; ++n) {
+        Complex sum(0.0);
+        for (size_t k = 0; k < N; ++k) {
+            sum += raw_phi_entry(n, k, N) * coeffs[k];
+        }
+        output[n] = sum.real();
+    }
+    return output;
+}
+
+inline double l2_norm_sq(const RealVec& values) {
+    double sum = 0.0;
+    for (double v : values) sum += v * v;
+    return sum;
+}
+
+inline size_t count_significant_coeffs(const ComplexVec& coeffs, double rel_tol = 1e-8) {
+    double max_mag = 0.0;
+    for (const auto& c : coeffs) max_mag = std::max(max_mag, std::abs(c));
+    if (max_mag <= 0.0) return 0;
+    const double threshold = rel_tol * max_mag;
+    size_t count = 0;
+    for (const auto& c : coeffs) {
+        if (std::abs(c) >= threshold) ++count;
+    }
+    return count;
+}
+
+inline void hard_threshold_inplace(ComplexVec& coeffs, size_t keep_k) {
+    if (keep_k == 0 || keep_k >= coeffs.size()) return;
+    std::vector<size_t> order(coeffs.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::partial_sort(
+        order.begin(),
+        order.begin() + keep_k,
+        order.end(),
+        [&](size_t lhs, size_t rhs) {
+            return std::norm(coeffs[lhs]) > std::norm(coeffs[rhs]);
+        }
+    );
+    std::vector<uint8_t> keep(coeffs.size(), 0);
+    for (size_t i = 0; i < keep_k; ++i) keep[order[i]] = 1;
+    for (size_t i = 0; i < coeffs.size(); ++i) {
+        if (!keep[i]) coeffs[i] = Complex(0.0, 0.0);
+    }
+}
+
+inline ConcentrationMetrics analyze_signal_concentration(const RealVec& input, double energy_threshold = 0.90) {
+    const size_t N = input.size();
+    ComplexVec coeffs = apply_raw_phi_adjoint(input);
+    std::vector<double> energies;
+    energies.reserve(coeffs.size());
+    double total_energy = 0.0;
+    for (const auto& c : coeffs) {
+        double e = std::norm(c);
+        energies.push_back(e);
+        total_energy += e;
+    }
+
+    ConcentrationMetrics metrics;
+    if (N == 0 || total_energy <= 0.0) {
+        metrics.use_sparse_route = false;
+        return metrics;
+    }
+
+    std::sort(energies.begin(), energies.end(), std::greater<double>());
+    double cumulative = 0.0;
+    size_t top_k = 0;
+    for (; top_k < energies.size(); ++top_k) {
+        cumulative += energies[top_k];
+        if ((cumulative / total_energy) >= energy_threshold) {
+            ++top_k;
+            break;
+        }
+    }
+    if (top_k == 0) top_k = std::min<size_t>(std::max<size_t>(16, N / 16), N);
+    if (top_k > N) top_k = N;
+
+    metrics.top_k = top_k;
+    metrics.top_k_energy_ratio = cumulative / total_energy;
+    metrics.sparsity_ratio = static_cast<double>(top_k) / static_cast<double>(N);
+    metrics.coherence_proxy = std::sqrt(metrics.sparsity_ratio);
+    metrics.use_sparse_route = (top_k * 8 < N) && (metrics.top_k_energy_ratio >= 0.85);
+    return metrics;
+}
+
+inline ComplexVec recover_sparse_coeffs_iht(
+    const RealVec& input,
+    size_t keep_k,
+    size_t max_iter = 24,
+    double step_size = 0.85,
+    double tol = 1e-7
+) {
+    const size_t N = input.size();
+    ComplexVec coeffs(N, Complex(0.0));
+    if (N == 0) return coeffs;
+    keep_k = std::max<size_t>(1, std::min(keep_k, N));
+    const double signal_norm = std::sqrt(std::max(l2_norm_sq(input), 1e-30));
+
+    for (size_t iter = 0; iter < max_iter; ++iter) {
+        RealVec synth = apply_raw_phi_synthesis(coeffs);
+        RealVec residual(N, 0.0);
+        for (size_t i = 0; i < N; ++i) residual[i] = input[i] - synth[i];
+        ComplexVec gradient = apply_raw_phi_adjoint(residual);
+        for (size_t i = 0; i < N; ++i) coeffs[i] += step_size * gradient[i];
+        hard_threshold_inplace(coeffs, keep_k);
+
+        const double residual_norm = std::sqrt(std::max(l2_norm_sq(residual), 0.0));
+        if ((residual_norm / signal_norm) < tol) break;
+    }
+    return coeffs;
 }
 
 // G = Phi^H Phi  (M x M Gram matrix)
@@ -224,29 +370,51 @@ public:
     explicit RFTMWEngine(size_t max_size = 65536) : max_size_(max_size) {}
 
     ComplexVec forward(const RealVec& input) const {
-        size_t N = input.size();
-        ComplexVec Phi_tilde = compute_gram_normalised_basis(N);
-        ComplexVec output(N, Complex(0.0));
-        for (size_t k = 0; k < N; ++k) {
-            Complex sum(0.0);
-            for (size_t n = 0; n < N; ++n)
-                sum += std::conj(Phi_tilde[n * N + k]) * Complex(input[n], 0.0);
-            output[k] = sum;
+        const size_t N = input.size();
+        if (N <= RFTMW_CANONICAL_MAX_N_RUNTIME) {
+            ComplexVec Phi_tilde = compute_gram_normalised_basis(N);
+            ComplexVec output(N, Complex(0.0));
+            for (size_t k = 0; k < N; ++k) {
+                Complex sum(0.0);
+                for (size_t n = 0; n < N; ++n)
+                    sum += std::conj(Phi_tilde[n * N + k]) * Complex(input[n], 0.0);
+                output[k] = sum;
+            }
+            return output;
         }
-        return output;
+        const ConcentrationMetrics metrics = analyze_signal_concentration(input);
+        if (metrics.use_sparse_route) {
+            return recover_sparse_coeffs_iht(input, metrics.top_k);
+        }
+        return apply_raw_phi_adjoint(input);
     }
 
     RealVec inverse(const ComplexVec& coeffs) const {
-        size_t N = coeffs.size();
-        ComplexVec Phi_tilde = compute_gram_normalised_basis(N);
-        RealVec output(N, 0.0);
-        for (size_t n = 0; n < N; ++n) {
-            Complex sum(0.0);
-            for (size_t k = 0; k < N; ++k)
-                sum += Phi_tilde[n * N + k] * coeffs[k];
-            output[n] = sum.real();
+        const size_t N = coeffs.size();
+        if (N <= RFTMW_CANONICAL_MAX_N_RUNTIME) {
+            ComplexVec Phi_tilde = compute_gram_normalised_basis(N);
+            RealVec output(N, 0.0);
+            for (size_t n = 0; n < N; ++n) {
+                Complex sum(0.0);
+                for (size_t k = 0; k < N; ++k)
+                    sum += Phi_tilde[n * N + k] * coeffs[k];
+                output[n] = sum.real();
+            }
+            return output;
         }
-        return output;
+        return apply_raw_phi_synthesis(coeffs);
+    }
+
+    ComplexVec forward_sparse(const RealVec& input, size_t keep_k, size_t max_iter = 24) const {
+        return recover_sparse_coeffs_iht(input, keep_k, max_iter);
+    }
+
+    RealVec inverse_sparse(const ComplexVec& coeffs) const {
+        return apply_raw_phi_synthesis(coeffs);
+    }
+
+    ConcentrationMetrics analyze_signal(const RealVec& input, double energy_threshold = 0.90) const {
+        return analyze_signal_concentration(input, energy_threshold);
     }
 
 private:

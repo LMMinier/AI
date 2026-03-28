@@ -45,7 +45,9 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import struct
+import sys
 import zlib
 from typing import Optional, Tuple
 
@@ -94,6 +96,19 @@ def _import_pack():
 def _import_ans():
     from algorithms.rft.compression.ans import ANSCoder
     return ANSCoder
+
+
+def _import_native():
+    native_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+        'src',
+        'rftmw_native',
+        'build',
+    )
+    if os.path.isdir(native_path) and native_path not in sys.path:
+        sys.path.insert(0, native_path)
+    import rftmw_native
+    return rftmw_native
 
 
 # ---------------------------------------------------------------------------
@@ -251,9 +266,31 @@ def compress(
     # Compute the forward transform ONCE via the (cached) scheduler and reuse
     # for both the R-D probe and the encoder — avoids a redundant O(n³) basis
     # construction inside encode_tensor_hybrid's rft_forward_square path.
-    coeffs_full = scheduler.forward(
-        flat.astype(np.complex128), variant=variant_str, backend=backend
-    )
+    coeffs_full = None
+    sparse_route = None
+    if getattr(backend, "value", "") == "cpp":
+        try:
+            native = _import_native()
+            concentration = native.analyze_signal_concentration(flat.astype(np.float64), 0.90)
+            if concentration.get('use_sparse_route'):
+                engine = native.RFTMWEngine(n)
+                coeffs_full = engine.forward_sparse(
+                    flat.astype(np.float64),
+                    int(concentration['top_k'])
+                )
+                sparse_route = {
+                    'mode': 'native-iht',
+                    'top_k': int(concentration['top_k']),
+                    'top_k_energy_ratio': float(concentration['top_k_energy_ratio']),
+                    'coherence_proxy': float(concentration['coherence_proxy']),
+                }
+        except Exception:
+            coeffs_full = None
+
+    if coeffs_full is None:
+        coeffs_full = scheduler.forward(
+            flat.astype(np.complex128), variant=variant_str, backend=backend
+        )
 
     bpp_rft, mse_rft, _, _ = calculate_rd_point(
         flat, rft_fwd, rft_inv, step_size=rd_step_size,
@@ -272,6 +309,8 @@ def compress(
         container = codec.encode(flat, precomputed_coeffs=coeffs_full)
         # Store the scheduler variant so decompress() can use the matching inverse
         container['variant'] = variant_str
+        if sparse_route is not None:
+            container['sparse_route'] = sparse_route
 
         if mse_rft > mse_budget * 0.5:
             container = _apply_hybrid_residual(container, flat, rft_inv)

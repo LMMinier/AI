@@ -444,6 +444,8 @@ def encode_tensor(
     quant_bits_phase: Optional[int] = None,
     ans_precision: Optional[int] = None,
     use_assembly: Optional[bool] = None,
+    mode: str = "crypto",
+    target_bpv: Optional[float] = None,
 ) -> Dict[str, Any]:
     if use_assembly is not None:
         _prev = ASSEMBLY_ENABLED
@@ -495,8 +497,32 @@ def encode_tensor(
                     backend = "python"
 
                 seed_value = int(seed) if backend == "assembly" else None
+
+                # --- Rate control: compress mode thresholds to top-k ---
+                if mode == "compress" and target_bpv is not None:
+                    n_c = len(coeffs)
+                    bits_per_coeff = math.log2(max(n_c, 2)) + 16  # index + complex
+                    k = max(1, int(target_bpv * n_c / bits_per_coeff))
+                    k = min(k, n_c)
+                    mag = np.abs(coeffs)
+                    if k < n_c:
+                        topk_idx = np.argsort(mag)[-k:]
+                        mask = np.zeros(n_c, dtype=bool)
+                        mask[topk_idx] = True
+                        coeffs = coeffs * mask  # zero out below top-k
+                    # Derive prune_threshold from the minimum kept magnitude
+                    kept_mags = mag[mag > 0] if k >= n_c else mag[topk_idx]
+                    _rate_prune = float(kept_mags.min()) if kept_mags.size else 0.0
+                # -------------------------------------------------------
+
                 chunk_record: Optional[Dict[str, Any]] = None
-                if lossy_requested:
+                if mode == "compress" and target_bpv is not None:
+                    # Always use lossy path in compress mode
+                    chunk_record = _encode_chunk_lossy(
+                        len(chunks), offset, seg_len, coeffs, backend, seed_value,
+                        _rate_prune, quant_bits_amplitude, quant_bits_phase, ans_precision_effective,
+                    )
+                elif lossy_requested:
                     chunk_record = _encode_chunk_lossy(
                         len(chunks), offset, seg_len, coeffs, backend, seed_value,
                         prune_threshold, quant_bits_amplitude, quant_bits_phase, ans_precision_effective,
@@ -518,7 +544,9 @@ def encode_tensor(
                 'checksum': checksum, 'chunks': chunks, 'backend': backend_mode or "python",
             }
             lossy_chunks = any(c.get('codec', {}).get('mode', 'lossless') != 'lossless' for c in chunks)
-            codec_summary: Dict[str, Any] = {'mode': 'lossy' if lossy_chunks else 'lossless'}
+            codec_summary: Dict[str, Any] = {'mode': mode if mode == 'compress' else ('lossy' if lossy_chunks else 'lossless')}
+            if mode == "compress" and target_bpv is not None:
+                codec_summary['target_bpv'] = float(target_bpv)
             if prune_threshold and prune_threshold > 0:
                 codec_summary['prune_threshold'] = float(prune_threshold)
             if quant_bits_amplitude and quant_bits_amplitude > 0:

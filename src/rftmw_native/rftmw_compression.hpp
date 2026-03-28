@@ -71,6 +71,9 @@ struct CompressionResult {
     double max_value;
     QuantizationParams quant_params;
     std::vector<uint32_t> frequencies;
+    size_t kept_coefficients = 0;
+    double top_k_energy_ratio = 0.0;
+    bool used_sparse_route = false;
 };
 
 class RFTMWCompressor {
@@ -85,8 +88,16 @@ public:
         CompressionResult result;
         result.original_size = input.size();
         result.quant_params = quant_params_;
-        ComplexVec coeffs = engine_.forward(input);
+        const auto metrics = engine_.analyze_signal(input);
+        ComplexVec coeffs = metrics.use_sparse_route
+            ? engine_.forward_sparse(input, metrics.top_k)
+            : engine_.forward(input);
+        result.kept_coefficients = metrics.top_k;
+        result.top_k_energy_ratio = metrics.top_k_energy_ratio;
+        result.used_sparse_route = metrics.use_sparse_route;
         std::vector<int32_t> quantized = quantize_coefficients(coeffs, quant_params_, result.scale_factor, result.max_value);
+        result.data.resize(quantized.size() * sizeof(int32_t));
+        std::memcpy(result.data.data(), quantized.data(), result.data.size());
         int32_t offset = 1 << (quant_params_.precision_bits - 1);
         std::vector<uint32_t> symbols(quantized.size());
         for (size_t i = 0; i < quantized.size(); ++i) {
@@ -105,11 +116,12 @@ public:
     
     RealVec decompress(const CompressionResult& compressed) {
         int32_t offset = 1 << (compressed.quant_params.precision_bits - 1);
-        std::vector<int32_t> quantized(compressed.data.size());
-        for (size_t i = 0; i < compressed.data.size(); ++i) {
-            quantized[i] = static_cast<int32_t>(compressed.data[i]) - offset;
-        }
+        std::vector<int32_t> quantized(compressed.data.size() / sizeof(int32_t));
+        std::memcpy(quantized.data(), compressed.data.data(), compressed.data.size());
         ComplexVec coeffs = dequantize_coefficients(quantized, compressed.scale_factor);
+        if (compressed.used_sparse_route || count_significant_coeffs(coeffs) * 8 < coeffs.size()) {
+            return engine_.inverse_sparse(coeffs);
+        }
         return engine_.inverse(coeffs);
     }
     

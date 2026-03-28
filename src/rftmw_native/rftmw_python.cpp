@@ -124,7 +124,35 @@ PYBIND11_MODULE(rftmw_native, m) {
              },
              py::arg("coeffs"),
              "Apply inverse Phi-RFT to complex coefficients.\n"
-             "Returns real float64 NumPy array.");
+             "Returns real float64 NumPy array.")
+        .def("forward_sparse",
+             [](RFTMWEngine& self, py::array_t<double> arr, size_t keep_k, size_t max_iter) {
+                 return complexvec_to_numpy(self.forward_sparse(numpy_to_realvec(arr), keep_k, max_iter));
+             },
+             py::arg("signal"),
+             py::arg("keep_k"),
+             py::arg("max_iter") = 24,
+             "Recover a sparse coefficient vector using operator-only IHT.")
+        .def("inverse_sparse",
+             [](RFTMWEngine& self, py::array_t<std::complex<double>> arr) {
+                 return realvec_to_numpy(self.inverse_sparse(numpy_to_complexvec(arr)));
+             },
+             py::arg("coeffs"),
+             "Synthesize a real signal from sparse Phi coefficients.")
+        .def("analyze_signal_concentration",
+             [](RFTMWEngine& self, py::array_t<double> arr, double energy_threshold) {
+                 const auto metrics = self.analyze_signal(numpy_to_realvec(arr), energy_threshold);
+                 py::dict out;
+                 out["top_k"] = py::int_(metrics.top_k);
+                 out["top_k_energy_ratio"] = py::float_(metrics.top_k_energy_ratio);
+                 out["sparsity_ratio"] = py::float_(metrics.sparsity_ratio);
+                 out["coherence_proxy"] = py::float_(metrics.coherence_proxy);
+                 out["use_sparse_route"] = py::bool_(metrics.use_sparse_route);
+                 return out;
+             },
+             py::arg("signal"),
+             py::arg("energy_threshold") = 0.90,
+             "Estimate whether the signal is concentrated enough for the sparse route.");
 
     // -----------------------------------------------------------------------
     // Smoke-test helper: roundtrip a random signal and return max abs error
@@ -149,4 +177,20 @@ PYBIND11_MODULE(rftmw_native, m) {
           py::arg("n") = 64,
           "Run a forward+inverse roundtrip on a pseudo-random signal of length n.\n"
           "Returns max absolute reconstruction error (should be < 1e-10).");
+
+    m.def("analyze_signal_concentration",
+          [](py::array_t<double> arr, double energy_threshold) {
+              RFTMWEngine eng(static_cast<size_t>(arr.size()));
+              const auto metrics = eng.analyze_signal(numpy_to_realvec(arr), energy_threshold);
+              py::dict out;
+              out["top_k"] = py::int_(metrics.top_k);
+              out["top_k_energy_ratio"] = py::float_(metrics.top_k_energy_ratio);
+              out["sparsity_ratio"] = py::float_(metrics.sparsity_ratio);
+              out["coherence_proxy"] = py::float_(metrics.coherence_proxy);
+              out["use_sparse_route"] = py::bool_(metrics.use_sparse_route);
+              return out;
+          },
+          py::arg("signal"),
+          py::arg("energy_threshold") = 0.90,
+          "Module-level concentration analysis helper.");
 }

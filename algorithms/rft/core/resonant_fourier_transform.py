@@ -192,13 +192,111 @@ def rft_inverse(X: NDArray, N: Optional[int] = None) -> NDArray[np.complex128]:
 # Square (N x N) aliases
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Matrix-free operators for large N  (O(N) memory, O(N^2) time per call)
+# ---------------------------------------------------------------------------
+
+_MATRIX_FREE_THRESHOLD = 4096
+
+
+def _phi_freq(k: int) -> float:
+    """Fractional part of (k+1)*phi -- the canonical phi-grid frequency."""
+    return float(np.modf((k + 1) * PHI)[0])
+
+
+def _operator_adjoint(x_real: NDArray) -> NDArray[np.complex128]:
+    """Phi^H x  computed element-wise -- no N*N matrix allocation."""
+    N = len(x_real)
+    inv_sqrt_n = 1.0 / np.sqrt(N)
+    n = np.arange(N, dtype=np.float64)
+    coeffs = np.empty(N, dtype=np.complex128)
+    for k in range(N):
+        f_k = _phi_freq(k)
+        basis_conj = np.exp(-2j * np.pi * f_k * n) * inv_sqrt_n
+        coeffs[k] = np.dot(basis_conj, x_real)
+    return coeffs
+
+
+def _operator_synthesis(coeffs: NDArray) -> NDArray[np.complex128]:
+    """Phi @ coeffs  computed element-wise -- no N*N matrix allocation."""
+    N = len(coeffs)
+    inv_sqrt_n = 1.0 / np.sqrt(N)
+    n = np.arange(N, dtype=np.float64)
+    out = np.zeros(N, dtype=np.complex128)
+    for k in range(N):
+        f_k = _phi_freq(k)
+        basis_k = np.exp(2j * np.pi * f_k * n) * inv_sqrt_n
+        out += coeffs[k] * basis_k
+    return out
+
+
+def rft_forward_iht(
+    x_real: NDArray,
+    keep_k: int = 0,
+    max_iter: int = 30,
+    step_size: float = 0.85,
+    tol: float = 1e-7,
+) -> NDArray[np.complex128]:
+    """Iterative Hard Thresholding forward using only Phi/Phi^H operators.
+
+    Successive-approximation variant: if keep_k is small (RIP-safe zone),
+    runs IHT to convergence, then optionally refines on the residual.
+
+    Memory: O(N).  No Gram matrix.  No N*N allocation.
+    """
+    x_real = np.asarray(x_real, dtype=np.float64)
+    N = len(x_real)
+    if keep_k <= 0:
+        keep_k = max(4, N // 16)
+
+    coeffs = np.zeros(N, dtype=np.complex128)
+    signal_norm = max(np.linalg.norm(x_real), 1e-30)
+
+    for it in range(max_iter):
+        synth = _operator_synthesis(coeffs).real
+        residual = x_real - synth
+        gradient = _operator_adjoint(residual)
+        coeffs = coeffs + step_size * gradient
+
+        # Hard threshold: keep top-k by magnitude
+        if keep_k < N:
+            mags = np.abs(coeffs)
+            threshold = np.partition(mags, -keep_k)[-keep_k]
+            coeffs[mags < threshold] = 0.0
+
+        res_norm = np.linalg.norm(residual)
+        if (res_norm / signal_norm) < tol:
+            break
+
+    return coeffs
+
+
+# ---------------------------------------------------------------------------
+# Square (N x N) aliases -- matrix-free for large N
+# ---------------------------------------------------------------------------
+
 def rft_forward_square(x: NDArray) -> NDArray[np.complex128]:
-    """Forward RFT, M=N (square)."""
+    """Forward RFT, M=N (square).
+
+    For N > _MATRIX_FREE_THRESHOLD, uses operator-only adjoint (no N*N matrix)
+    to avoid O(N^2) memory blowup.
+    """
+    x = np.asarray(x, dtype=np.complex128)
+    N = len(x)
+    if N > _MATRIX_FREE_THRESHOLD:
+        return _operator_adjoint(x.real)
     return rft_forward(x)
 
 
 def rft_inverse_square(X: NDArray) -> NDArray[np.complex128]:
-    """Inverse RFT, N_out=M (square)."""
+    """Inverse RFT, N_out=M (square).
+
+    For N > _MATRIX_FREE_THRESHOLD, uses operator-only synthesis (no N*N matrix).
+    """
+    X = np.asarray(X, dtype=np.complex128)
+    N = len(X)
+    if N > _MATRIX_FREE_THRESHOLD:
+        return _operator_synthesis(X)
     return rft_inverse(X)
 
 
