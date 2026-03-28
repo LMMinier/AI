@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Patent-Aligned RFT Variants for US Patent Application 19/169,399
@@ -26,7 +26,7 @@ from typing import Tuple
 # Golden ratio constant
 PHI = (1 + np.sqrt(5)) / 2
 
-# Golden angle (phyllotaxis): 2π/φ² ≈ 137.5° (complement 2π/φ ≈ 222.5°)
+# Golden angle (phyllotaxis): 2Ï€/Ï†Â² â‰ˆ 137.5Â° (complement 2Ï€/Ï† â‰ˆ 222.5Â°)
 GOLDEN_ANGLE = 2 * np.pi / (PHI ** 2)
 
 # Euler's number for complex exponential transforms
@@ -62,13 +62,13 @@ def generate_rft_polar_golden(n: int) -> np.ndarray:
     Patent Claim 3: "polar-to-Cartesian coordinate systems with golden ratio 
     scaling applied to harmonic relationships"
     
-    R[k] = cos(θ_k) * r_k where r_k = φ^(k/n) and θ_k = 2πk/n
+    R[k] = cos(Î¸_k) * r_k where r_k = Ï†^(k/n) and Î¸_k = 2Ï€k/n
     """
     k = np.arange(n)
     theta = 2 * np.pi * k / n
     radius = PHI ** (k / n)  # Golden ratio radial scaling
     
-    # Polar to Cartesian: x = r*cos(θ)
+    # Polar to Cartesian: x = r*cos(Î¸)
     r = radius * np.cos(theta)
     r = r / (np.max(np.abs(r)) + 1e-10)  # Normalize
     
@@ -81,14 +81,14 @@ def generate_rft_spiral_golden(n: int) -> np.ndarray:
     """
     RFT-Spiral-Golden: Golden spiral resonance pattern.
     
-    r(θ) = a * e^(bθ) where b = ln(φ)/(π/2) for golden spiral
+    r(Î¸) = a * e^(bÎ¸) where b = ln(Ï†)/(Ï€/2) for golden spiral
     
     Used in phyllotaxis, nautilus shells, galaxies.
     """
     k = np.arange(n)
     theta = 2 * np.pi * k / n
     
-    # Golden spiral: b chosen so r doubles each quarter turn by φ
+    # Golden spiral: b chosen so r doubles each quarter turn by Ï†
     b = np.log(PHI) / (np.pi / 2)
     radius = np.exp(b * theta)
     radius = radius / radius[-1]  # Normalize to [0, 1]
@@ -138,7 +138,7 @@ def generate_rft_complex_exp(n: int) -> np.ndarray:
     
     Patent Claim 3: "complex geometric coordinate generation via exponential transforms"
     
-    R[k] = Re(e^(i*φ*k) + e^(i*φ^2*k))
+    R[k] = Re(e^(i*Ï†*k) + e^(i*Ï†^2*k))
     """
     k = np.arange(n)
     t = k / n
@@ -159,7 +159,7 @@ def generate_rft_exp_decay_golden(n: int) -> np.ndarray:
     """
     RFT-Exp-Decay-Golden: Exponentially decaying golden oscillation.
     
-    R[k] = e^(-k/τ) * cos(2π φ k / n) where τ = n/φ
+    R[k] = e^(-k/Ï„) * cos(2Ï€ Ï† k / n) where Ï„ = n/Ï†
     
     Models damped resonance with golden decay constant.
     """
@@ -179,15 +179,15 @@ def generate_rft_exp_decay_golden(n: int) -> np.ndarray:
 @lru_cache(maxsize=32)
 def generate_rft_mobius(n: int) -> np.ndarray:
     """
-    RFT-Mobius: Möbius transformation resonance.
+    RFT-Mobius: MÃ¶bius transformation resonance.
     
-    Möbius maps preserve circles and angles - key to conformal mappings.
+    MÃ¶bius maps preserve circles and angles - key to conformal mappings.
     Uses z -> (az+b)/(cz+d) structure with golden ratio coefficients.
     """
     k = np.arange(n)
     z = np.exp(2j * np.pi * k / n)  # Unit circle
     
-    # Möbius transformation with golden coefficients
+    # MÃ¶bius transformation with golden coefficients
     a, b = PHI, 1.0
     c, d = 1.0, PHI
     
@@ -273,7 +273,7 @@ def generate_rft_sphere_parametric(n: int) -> np.ndarray:
     t = k / n
     
     # Spherical coordinates with golden coupling
-    theta = np.pi * t  # Latitude (0 to π)
+    theta = np.pi * t  # Latitude (0 to Ï€)
     phi = 2 * np.pi * PHI * t  # Longitude (golden winding)
     
     # Spherical to Cartesian
@@ -470,7 +470,7 @@ def generate_rft_hopf_fibration(n: int) -> np.ndarray:
     """
     RFT-Hopf: Hopf fibration-based resonance.
     
-    S³ → S² fibration with golden ratio fiber twist.
+    SÂ³ â†’ SÂ² fibration with golden ratio fiber twist.
     Deep topological structure used in physics.
     """
     k = np.arange(n)
@@ -480,7 +480,7 @@ def generate_rft_hopf_fibration(n: int) -> np.ndarray:
     eta = 2 * np.pi * t
     xi = 2 * np.pi * PHI * t
     
-    # S³ to S² projection (stereographic)
+    # SÂ³ to SÂ² projection (stereographic)
     x = np.sin(eta) * np.cos(xi)
     y = np.sin(eta) * np.sin(xi)
     z = np.cos(eta)
@@ -609,7 +609,7 @@ PATENT_VARIANTS = {
     'rft_mobius': {
         'name': 'RFT-Mobius',
         'generator': generate_rft_mobius,
-        'description': 'Möbius transformation with golden coefficients',
+        'description': 'MÃ¶bius transformation with golden coefficients',
         'claim': 'Claim 3: geometric coordinate transformations',
     },
     
@@ -677,7 +677,7 @@ PATENT_VARIANTS = {
     'rft_hopf_fibration': {
         'name': 'RFT-Hopf-Fibration',
         'generator': generate_rft_hopf_fibration,
-        'description': 'S³→S² Hopf fibration resonance',
+        'description': 'SÂ³â†’SÂ² Hopf fibration resonance',
         'claim': 'Claim 3: manifold mappings',
     },
     
@@ -756,11 +756,11 @@ if __name__ == "__main__":
             # Verify unitarity
             I = np.eye(N)
             error = np.linalg.norm(Phi.T @ Phi - I, 'fro')
-            status = "✓" if error < 1e-10 else "✗"
+            status = "âœ“" if error < 1e-10 else "âœ—"
             
             print(f"{status} {info['name']:<25} | {info['claim'][:45]:<45} | err={error:.1e}")
         except Exception as e:
-            print(f"✗ {info['name']:<25} | ERROR: {e}")
+            print(f"âœ— {info['name']:<25} | ERROR: {e}")
     
     print("\n" + "=" * 80)
     print(f"Total variants: {len(PATENT_VARIANTS)}")

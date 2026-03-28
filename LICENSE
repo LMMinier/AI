@@ -249,8 +249,8 @@ The following additional terms apply to this repository and all derivative works
 - “Claims-Practicing Files” are specific source files in this repo that implement the RFT in a way that practices pending U.S. Patent Application 19/169,399. These files are listed in `CLAIMS_PRACTICING_FILES.txt` and are licensed not under AGPLv3, but under the separate research-only, non-commercial license `LICENSE-CLAIMS-NC.md`.
 
 2) License Split (no further restriction on AGPL code)
-- All files not listed in `CLAIMS_PRACTICING_FILES.txt` are licensed under **AGPL-3.0-or-later**.
-- Only the files listed in `CLAIMS_PRACTICING_FILES.txt` are licensed under **`LICENSE-CLAIMS-NC.md` (research-only, non-commercial)**.
+- AGPL applies only to the explicitly designated research-sandbox files and directories described in `LICENSE-CLAIMS-NC.md`.
+- Claims-practicing files are licensed under **`LICENSE-CLAIMS-NC.md` (research-only, non-commercial)** when they are either listed in `CLAIMS_PRACTICING_FILES.txt` or bear the SPDX identifier `LicenseRef-quantoniumos-Claims-NC` or `LicenseRef-SPX-Proprietary`.
 - This split keeps AGPL code free of any non-commercial restriction and avoids an AGPL §10 “further restriction.”
 
 3) Patent Notice (informational)
@@ -280,7 +280,7 @@ NOTICE (Informational)
 This repository uses a dual-zone licensing model:
 
 1) AGPL Zone (AGPL-3.0-or-later):
-   Most code in this repository is licensed under AGPL-3.0-or-later.
+   Only the explicitly designated research-sandbox files are licensed under AGPL-3.0-or-later.
 
 2) Claims-Practicing Zone (Research-Only, Non-Commercial):
    Certain files that implement the Resonance Fourier Transform (RFT) as

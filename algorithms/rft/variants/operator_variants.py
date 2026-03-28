@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Operator-Based RFT Variants
@@ -66,7 +66,7 @@ def generate_rft_golden(n: int) -> np.ndarray:
     """
     RFT-Golden: Canonical operator-based RFT with golden ratio structure.
     
-    R_φ[k] = cos(2πf₀k/n) + cos(2πf₀φk/n)
+    R_Ï†[k] = cos(2Ï€fâ‚€k/n) + cos(2Ï€fâ‚€Ï†k/n)
     
     This is the PRIMARY RFT variant - optimal for quasi-periodic signals
     with golden ratio frequency relationships.
@@ -85,7 +85,7 @@ def generate_rft_fibonacci(n: int) -> np.ndarray:
     """
     RFT-Fibonacci: Resonance operator tuned to Fibonacci frequency ratios.
     
-    R[k] = Σ cos(2π F_i k / n) for Fibonacci numbers F_i
+    R[k] = Î£ cos(2Ï€ F_i k / n) for Fibonacci numbers F_i
     
     Optimal for signals with Fibonacci-modulated structure.
     """
@@ -112,7 +112,7 @@ def generate_rft_harmonic(n: int, num_harmonics: int = 5) -> np.ndarray:
     """
     RFT-Harmonic: Resonance operator with harmonic overtone structure.
     
-    R[k] = Σ (1/i) cos(2π i f₀ k / n) for i = 1, 2, ..., num_harmonics
+    R[k] = Î£ (1/i) cos(2Ï€ i fâ‚€ k / n) for i = 1, 2, ..., num_harmonics
     
     Optimal for audio/musical signals with natural harmonic content.
     """
@@ -133,7 +133,7 @@ def generate_rft_geometric(n: int) -> np.ndarray:
     """
     RFT-Geometric: Resonance operator with geometric scaling.
     
-    R[k] = Σ cos(2π φ^i k / n) for i = 0, 1, 2, ...
+    R[k] = Î£ cos(2Ï€ Ï†^i k / n) for i = 0, 1, 2, ...
     
     Golden ratio powers create self-similar frequency structure.
     """
@@ -155,7 +155,7 @@ def generate_rft_beating(n: int) -> np.ndarray:
     """
     RFT-Beating: Resonance operator for beating/interference patterns.
     
-    R[k] = cos(2π f₁ k/n) + cos(2π f₂ k/n) where f₂ = φ·f₁
+    R[k] = cos(2Ï€ fâ‚ k/n) + cos(2Ï€ fâ‚‚ k/n) where fâ‚‚ = Ï†Â·fâ‚
     
     Optimal for signals with golden-ratio beating patterns.
     """
@@ -176,8 +176,8 @@ def generate_rft_phyllotaxis(n: int) -> np.ndarray:
     """
     RFT-Phyllotaxis: Resonance operator for golden-angle patterns.
     
-    Based on the phyllotaxis divergence angle 2π/φ² ≈ 137.5°
-    (complement 2π/φ ≈ 222.5°, depending on rotation direction).
+    Based on the phyllotaxis divergence angle 2Ï€/Ï†Â² â‰ˆ 137.5Â°
+    (complement 2Ï€/Ï† â‰ˆ 222.5Â°, depending on rotation direction).
     This implements a fixed irrational rotation sequence; it does not model
     packing/growth dynamics or visible parastichy counts.
     """
@@ -316,7 +316,7 @@ OPERATOR_VARIANTS = {
     'rft_phyllotaxis': {
         'name': 'RFT-Phyllotaxis',
         'generator': generate_rft_phyllotaxis,
-        'description': 'Golden angle (137.5°) structure',
+        'description': 'Golden angle (137.5Â°) structure',
         'use_case': 'Biological patterns, spirals',
     },
     'rft_cascade_h3': {
@@ -419,7 +419,7 @@ if __name__ == "__main__":
         # Verify unitarity
         I = np.eye(N)
         error = np.linalg.norm(Phi.T @ Phi - I, 'fro')
-        status = "✓" if error < 1e-10 else "✗"
+        status = "âœ“" if error < 1e-10 else "âœ—"
         
         print(f"{status} {info['name']:<25} | Unitarity error: {error:.2e}")
     

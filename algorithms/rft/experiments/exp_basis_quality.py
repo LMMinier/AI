@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Experiment 1: Validate Approximate Bases vs Exact RFT
@@ -11,7 +11,7 @@ Metrics:
 2. Subspace overlap (principal angles) between approximate and exact basis
 
 Expected results based on prior analysis:
-- Circulant: BAD (~50-70% eigenvalue error, ~90° subspace angles)
+- Circulant: BAD (~50-70% eigenvalue error, ~90Â° subspace angles)
 - Lanczos (k ~ rank): Decent for top-k modes
 
 This experiment produces a formal "negative result" for circulant.
@@ -57,7 +57,7 @@ def measure_subspace_overlap(U1: np.ndarray, U2: np.ndarray, k: int = None) -> d
         'mean_angle_deg': np.mean(angles) * 180 / np.pi,
         'max_angle_deg': np.max(angles) * 180 / np.pi,
         'min_angle_deg': np.min(angles) * 180 / np.pi,
-        'near_orthogonal_frac': np.mean(angles > np.pi/4),  # >45°
+        'near_orthogonal_frac': np.mean(angles > np.pi/4),  # >45Â°
     }
 
 
@@ -103,12 +103,12 @@ def run_experiment():
         print(f"\n  CIRCULANT APPROXIMATION:")
         print(f"    Mean recon error (exact): {np.mean(exact_recon_errors):.2e}")
         print(f"    Mean recon error (circ):  {np.mean(circ_recon_errors):.2e}")
-        print(f"    Subspace mean angle:      {circ_subspace['mean_angle_deg']:.1f}°")
-        print(f"    Subspace max angle:       {circ_subspace['max_angle_deg']:.1f}°")
+        print(f"    Subspace mean angle:      {circ_subspace['mean_angle_deg']:.1f}Â°")
+        print(f"    Subspace max angle:       {circ_subspace['max_angle_deg']:.1f}Â°")
         print(f"    Frac near-orthogonal:     {circ_subspace['near_orthogonal_frac']:.1%}")
         
         if circ_subspace['mean_angle_deg'] > 45:
-            print(f"    >>> VERDICT: CIRCULANT FAILS (angles near 90° = bases unrelated)")
+            print(f"    >>> VERDICT: CIRCULANT FAILS (angles near 90Â° = bases unrelated)")
         
         results.append({
             'N': N,
@@ -138,7 +138,7 @@ def run_experiment():
             lanc_subspace = measure_subspace_overlap(U_exact[:, :k], U_lanc, k=k)
             
             print(f"    Mean recon error:    {np.mean(lanc_recon_errors):.2e}")
-            print(f"    Subspace mean angle: {lanc_subspace['mean_angle_deg']:.1f}°")
+            print(f"    Subspace mean angle: {lanc_subspace['mean_angle_deg']:.1f}Â°")
             
             results.append({
                 'N': N,
@@ -151,7 +151,7 @@ def run_experiment():
     print("\n" + "=" * 80)
     print("SUMMARY TABLE")
     print("=" * 80)
-    print(f"{'N':<8} {'Method':<20} {'Recon Error':<15} {'Mean Angle (°)':<15}")
+    print(f"{'N':<8} {'Method':<20} {'Recon Error':<15} {'Mean Angle (Â°)':<15}")
     print("-" * 60)
     
     for r in results:
@@ -160,7 +160,7 @@ def run_experiment():
     print("\n" + "=" * 80)
     print("CONCLUSIONS")
     print("=" * 80)
-    print("- Circulant approximation: FAILS (subspace angles ~90° = unrelated bases)")
+    print("- Circulant approximation: FAILS (subspace angles ~90Â° = unrelated bases)")
     print("- Lanczos: Usable for low-rank approximations if k is chosen appropriately")
     print("- For production: Use 'exact' or 'cached' methods ONLY")
     print("=" * 80)

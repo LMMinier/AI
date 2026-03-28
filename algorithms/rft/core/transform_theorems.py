@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Transform-theorem utilities for the canonical RFT.
@@ -18,7 +18,7 @@ PHI = (1 + np.sqrt(5)) / 2
 # ---------------------------------------------------------------------------
 
 def golden_roots_z(N: int) -> np.ndarray:
-    """Return the N roots z_k = exp(2πi·{k·φ})."""
+    """Return the N roots z_k = exp(2Ï€iÂ·{kÂ·Ï†})."""
     k = np.arange(N, dtype=float)
     return np.exp(2j * np.pi * np.mod(k * PHI, 1.0))
 
@@ -66,10 +66,10 @@ def companion_matrix_from_roots(z: np.ndarray) -> np.ndarray:
     where  p(x) = x^N + a_{N-1} x^{N-1} + ... + a_0 = prod(x - z_k).
 
     Proof sketch: C @ V = V @ diag(z)  row-by-row:
-      - Row i≥1: (C @ V)[i,k] = V[i-1,k] = z_k^{i-1} = z_k^i / z_k ... subdiag gives z_k^i. ✓
+      - Row iâ‰¥1: (C @ V)[i,k] = V[i-1,k] = z_k^{i-1} = z_k^i / z_k ... subdiag gives z_k^i. âœ“
       - Row 0:   (C @ V)[0,k] = sum_j C[0,j] z_k^j = -sum_{j} a_j z_k^j
                                = z_k^N  (by Cayley-Hamilton / root identity).
-                 (V @ diag(z))[0,k] = z_k^0 * z_k = z_k. ✗ — wait, rows of V·diag(z)
+                 (V @ diag(z))[0,k] = z_k^0 * z_k = z_k. âœ— â€” wait, rows of VÂ·diag(z)
 
     Actually the clean derivation: define V so that V[:,k] is the eigenvector for z_k.
     Column k of C @ V equals C @ v_k; we need this to equal z_k * v_k, i.e., v_k is
@@ -79,8 +79,8 @@ def companion_matrix_from_roots(z: np.ndarray) -> np.ndarray:
       v_k = [1, z_k, z_k^2, ..., z_k^{N-1}]^T
       (C v_k)[0] = -a_0 - a_1 z_k - ... - a_{N-1} z_k^{N-1}
                  = z_k^N  (since p(z_k)=0 => z_k^N = -a_{N-1}z_k^{N-1}-...-a_0)
-                 = z_k * z_k^{N-1} ... this is row 0 of z_k * v_k.  ✓
-      (C v_k)[i] = v_k[i-1] = z_k^{i-1}  but we need z_k * v_k[i] = z_k^{i+1}. ✗
+                 = z_k * z_k^{N-1} ... this is row 0 of z_k * v_k.  âœ“
+      (C v_k)[i] = v_k[i-1] = z_k^{i-1}  but we need z_k * v_k[i] = z_k^{i+1}. âœ—
 
     The correct form is actually the DIAGONAL-SHIFT approach: build C directly from
     eigendecomposition C = V diag(z) V^{-1}, which is exact by construction and avoids
@@ -328,7 +328,7 @@ def comparative_report(N: int, M: int, seed: int = 42) -> ComparativeReport:
 
 
 # ---------------------------------------------------------------------------
-# TransformTheorems — class facade
+# TransformTheorems â€” class facade
 # ---------------------------------------------------------------------------
 
 class TransformTheorems:

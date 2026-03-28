@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Fast RFT Algorithm Exploration
 ==============================
 
-Goal: Move from O(N²) to O(N log N) by exploiting Toeplitz structure.
+Goal: Move from O(NÂ²) to O(N log N) by exploiting Toeplitz structure.
 
 Key insight: Our resonance operator K is Toeplitz (K[i,j] = r[|i-j|]).
 Toeplitz matrices are close to circulant matrices, which are diagonalized by DFT.
 
 Approaches to explore:
-1. Circulant approximation: K ≈ C where C = F† D F
+1. Circulant approximation: K â‰ˆ C where C = Fâ€  D F
 2. Displacement rank methods: K has low displacement rank
 3. FFT-based matrix-vector products: Kx in O(N log N) via embedding
 4. Iterative eigensolvers with fast Kx
@@ -80,7 +80,7 @@ def circulant_eigenbasis(r: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     
     For circulant C with first row c:
     - Eigenvectors are DFT columns (normalized)
-    - Eigenvalues are λ[k] = Σ c[j] ω^(jk) = DFT(c)
+    - Eigenvalues are Î»[k] = Î£ c[j] Ï‰^(jk) = DFT(c)
     
     This is O(N log N)!
     """
@@ -90,8 +90,8 @@ def circulant_eigenbasis(r: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     eigenvalues = fft(r)
     
     # Eigenvectors are DFT columns (normalized)
-    # U[:,k] = (1/sqrt(n)) * [1, ω^k, ω^(2k), ..., ω^((n-1)k)]
-    # where ω = exp(-2πi/n)
+    # U[:,k] = (1/sqrt(n)) * [1, Ï‰^k, Ï‰^(2k), ..., Ï‰^((n-1)k)]
+    # where Ï‰ = exp(-2Ï€i/n)
     k = np.arange(n)
     omega = np.exp(-2j * np.pi / n)
     U = np.zeros((n, n), dtype=np.complex128)
@@ -121,7 +121,7 @@ def fast_circulant_multiply(r: np.ndarray, x: np.ndarray) -> np.ndarray:
 
 def embed_toeplitz_in_circulant(r: np.ndarray) -> np.ndarray:
     """
-    Embed n×n Toeplitz T(r) in 2n×2n circulant for fast multiply.
+    Embed nÃ—n Toeplitz T(r) in 2nÃ—2n circulant for fast multiply.
     
     The embedding is:
     c = [r[0], r[1], ..., r[n-1], 0, r[n-1], r[n-2], ..., r[1]]
@@ -216,7 +216,7 @@ def circulant_preconditioned_eigenbasis(r: np.ndarray, refinement_iters: int = 5
     # Re-orthonormalize
     U, _ = np.linalg.qr(U)
     
-    # Step 2: Refine with orthogonal iteration (each iter is O(N² or N log N with fast matvec))
+    # Step 2: Refine with orthogonal iteration (each iter is O(NÂ² or N log N with fast matvec))
     for _ in range(refinement_iters):
         # Apply Toeplitz via fast multiply
         U_new = np.zeros_like(U)
@@ -406,7 +406,7 @@ def benchmark_approaches(sizes: list = [64, 128, 256, 512, 1024]) -> Dict[str, A
         max_angle = np.arccos(np.clip(np.min(s), -1, 1)) * 180 / np.pi
         results['eigenbasis_error'].append(max_angle)
         
-        print(f"  Max subspace angle (top {k}): {max_angle:.2f}°")
+        print(f"  Max subspace angle (top {k}): {max_angle:.2f}Â°")
         
         # Test reconstruction
         x_test = np.random.randn(n)
@@ -458,7 +458,7 @@ def analyze_toeplitz_circulant_gap():
         # Singular values of difference
         s = np.linalg.svd(D, compute_uv=False)
         print(f"  Top 5 singular values of D: {s[:5]}")
-        print(f"  Rank-10 captures: {np.sum(s[:10]**2)/np.sum(s**2)*100:.1f}% of ||D||_F²")
+        print(f"  Rank-10 captures: {np.sum(s[:10]**2)/np.sum(s**2)*100:.1f}% of ||D||_FÂ²")
         
         # Where is the difference concentrated?
         corner_energy = np.sum(D[:n//4, :n//4]**2) + np.sum(D[-n//4:, -n//4:]**2)
@@ -486,7 +486,7 @@ if __name__ == "__main__":
 KEY FINDINGS:
 
 1. CIRCULANT APPROXIMATION:
-   - Circulant(r) ≈ Toeplitz(r) with small relative error for smooth r
+   - Circulant(r) â‰ˆ Toeplitz(r) with small relative error for smooth r
    - The difference is concentrated in corners (low-rank structure)
    - Circulant eigenbasis (= DFT) is O(N log N) via FFT
 
@@ -498,11 +498,11 @@ KEY FINDINGS:
 
 3. REFINED APPROACH (future work):
    - Low-rank correction: K = C + UV^T where rank(UV^T) << N
-   - Sherman-Morrison-Woodbury for O(N log N + k²) eigensolve
+   - Sherman-Morrison-Woodbury for O(N log N + kÂ²) eigensolve
    - Subspace iteration with fast Toeplitz matvec
 
 CONCLUSION:
    - For practical use: Fast approximate RFT is just FFT + reorder
-   - For exact sparsity: Need O(N²) eigenbasis OR develop refined method
+   - For exact sparsity: Need O(NÂ²) eigenbasis OR develop refined method
    - The Toeplitz structure IS exploitable but gains are limited
 """)

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 quantoniumos Engine Package
@@ -10,7 +10,7 @@ Public surface::
     from quantonium_os_src.engine import RFTMWMemoryLayer
     from quantonium_os_src.engine import RFTMWInferenceEngine
 
-All heavy imports are lazy — nothing is loaded until the symbol is first used.
+All heavy imports are lazy â€” nothing is loaded until the symbol is first used.
 """
 
 # Unified compression entry point (new in this commit)

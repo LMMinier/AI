@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 RFT Basis Construction with Caching
@@ -9,12 +9,12 @@ Complexity:
 - Cached lookup: O(1) load + O(N^2) matrix-vector multiply for transform
 - Lanczos (truncated): O(N^2 k) where k = number of eigenvectors retained
 
-Key insight: The O(N³) eigendecomposition only needs to be done once
+Key insight: The O(NÂ³) eigendecomposition only needs to be done once
 per (size, variant) pair. We cache results to disk and memory.
 
 EXPERIMENTAL METHODS (clearly marked, not for production benchmarks):
 - Circulant approximation: O(N log N) but KNOWN TO FAIL for RFT kernels
-  (50-70% relative error, ~90° subspace angles vs exact basis)
+  (50-70% relative error, ~90Â° subspace angles vs exact basis)
 - FFT + low-rank correction: Conjectural, needs validation
 
 December 2025: Part of the "Next Level RFT" initiative.
@@ -66,7 +66,7 @@ def _fib_autocorr(n: int, k: np.ndarray) -> np.ndarray:
 
 def _build_basis_exact(n: int, variant: str = 'golden', decay_rate: float = 0.01) -> np.ndarray:
     """
-    Build exact eigenbasis (O(N³) but cached).
+    Build exact eigenbasis (O(NÂ³) but cached).
     """
     k = np.arange(n)
     
@@ -84,7 +84,7 @@ def _build_basis_exact(n: int, variant: str = 'golden', decay_rate: float = 0.01
     # Build Toeplitz operator
     K = toeplitz(r_reg)
     
-    # Eigendecomposition (O(N³))
+    # Eigendecomposition (O(NÂ³))
     eigenvalues, eigenvectors = eigh(K)
     idx = np.argsort(eigenvalues)[::-1]
     
@@ -135,7 +135,7 @@ def precompute_all_bases():
 
 
 # =============================================================================
-# SECTION 2: FAST APPROXIMATE CONSTRUCTION (O(N log² N))
+# SECTION 2: FAST APPROXIMATE CONSTRUCTION (O(N logÂ² N))
 # =============================================================================
 
 def _circulant_eigenbasis(r: np.ndarray) -> np.ndarray:
@@ -149,7 +149,7 @@ def _circulant_eigenbasis(r: np.ndarray) -> np.ndarray:
     
     This is O(N log N) but experiments show:
     - 50-70% relative error in eigenvalues vs true Toeplitz
-    - ~90° subspace angles between circulant and exact RFT basis
+    - ~90Â° subspace angles between circulant and exact RFT basis
     - NOT suitable for any production or published benchmarks
     
     Keep for research/negative-result documentation only.
@@ -168,7 +168,7 @@ def _circulant_eigenbasis(r: np.ndarray) -> np.ndarray:
     idx = np.argsort(eigenvalues)[::-1]
     
     # Return DFT matrix columns in sorted order
-    # This is approximate (circulant ≠ Toeplitz) but fast
+    # This is approximate (circulant â‰  Toeplitz) but fast
     F = np.fft.fft(np.eye(n), norm='ortho')
     return F[:, idx].real
 
@@ -177,7 +177,7 @@ def _lanczos_top_eigenvectors(K: np.ndarray, k: int = None, tol: float = 1e-6) -
     """
     Lanczos algorithm for top-k eigenvectors.
     
-    O(N² k) instead of O(N³) for full eigendecomposition.
+    O(NÂ² k) instead of O(NÂ³) for full eigendecomposition.
     For k << N, this is much faster.
     """
     n = K.shape[0]
@@ -237,10 +237,10 @@ def get_fast_basis(n: int, variant: str = 'golden',
         variant: Which RFT variant ('golden', 'fibonacci', 'harmonic', 'geometric')
         method: 
             'cached' - O(1) lookup for standard sizes (RECOMMENDED)
-            'exact'  - O(N³) eigendecomposition (correct, slow for large N)
-            'lanczos'- O(N²k) truncated eigenbasis (approximate, for research)
+            'exact'  - O(NÂ³) eigendecomposition (correct, slow for large N)
+            'lanczos'- O(NÂ²k) truncated eigenbasis (approximate, for research)
             'circulant' - EXPERIMENTAL, KNOWN TO FAIL (do not use for benchmarks)
-            'auto'   - cached if available, else exact for N≤256, else lanczos
+            'auto'   - cached if available, else exact for Nâ‰¤256, else lanczos
         k: Number of eigenvectors for Lanczos (None = quarter of N)
     
     Returns:
@@ -254,9 +254,9 @@ def get_fast_basis(n: int, variant: str = 'golden',
         if n in STANDARD_SIZES:
             method = 'cached'  # O(1) lookup
         elif n <= 256:
-            method = 'exact'   # O(N³) but small N
+            method = 'exact'   # O(NÂ³) but small N
         else:
-            method = 'lanczos'  # O(N² k) for large N
+            method = 'lanczos'  # O(NÂ² k) for large N
     
     if method == 'cached':
         return get_cached_basis(n, variant)
@@ -294,13 +294,13 @@ def rft_forward_fast(x: np.ndarray, variant: str = 'golden',
     """
     Fast RFT forward transform.
     
-    For cached sizes: O(N²) matrix multiply (but fast due to NumPy/BLAS)
+    For cached sizes: O(NÂ²) matrix multiply (but fast due to NumPy/BLAS)
     For large sizes: O(N k) using truncated basis
     """
     n = len(x)
     
     if n in STANDARD_SIZES:
-        # Full basis, O(N²) but well-optimized
+        # Full basis, O(NÂ²) but well-optimized
         U = get_cached_basis(n, variant)
         return U.T @ x
     else:
@@ -343,7 +343,7 @@ def rft_via_fft_correction(x: np.ndarray, variant: str = 'golden',
     Attempt RFT as FFT + low-rank correction.
     
     Hypothesis: If RFT eigenbasis U is "close to" DFT basis F,
-    then U ≈ F + low-rank correction, giving O(N log N + Nr).
+    then U â‰ˆ F + low-rank correction, giving O(N log N + Nr).
     
     CURRENT STATUS:
     - Mean overlap between DFT and RFT vectors: ~0.465 (not close!)

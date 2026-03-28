@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 Performance Benchmarking Suite
@@ -32,9 +32,9 @@ try:
     from algorithms.rft.crypto.enhanced_cipher import EnhancedRFTCryptoV2
     from algorithms.rft.quantum_inspired.geometric_waveform_hash import GeometricWaveformHash
     from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
-    print("✓ Successfully imported performance test modules")
+    print("âœ“ Successfully imported performance test modules")
 except ImportError as e:
-    print(f"✗ Failed to import modules: {e}")
+    print(f"âœ— Failed to import modules: {e}")
     sys.exit(1)
 
 
@@ -75,7 +75,7 @@ class PerformanceBenchmarker:
     
     def benchmark_cipher_throughput(self) -> Dict[str, Any]:
         """Benchmark cipher encryption/decryption throughput"""
-        print("⚡ Benchmarking Cipher Throughput...")
+        print("âš¡ Benchmarking Cipher Throughput...")
         
         # Test different data sizes
         test_sizes = [
@@ -170,7 +170,7 @@ class PerformanceBenchmarker:
     
     def benchmark_hash_performance(self) -> Dict[str, Any]:
         """Benchmark geometric waveform hash performance"""
-        print("🔗 Benchmarking Hash Performance...")
+        print("ðŸ”— Benchmarking Hash Performance...")
         
         # Test different input sizes
         test_sizes = [
@@ -233,7 +233,7 @@ class PerformanceBenchmarker:
     
     def benchmark_rft_transforms(self) -> Dict[str, Any]:
         """Benchmark core RFT transform performance"""
-        print("🌀 Benchmarking RFT Transforms...")
+        print("ðŸŒ€ Benchmarking RFT Transforms...")
         
         # Test different transform sizes
         test_sizes = [8, 16, 32, 64, 128, 256]
@@ -279,8 +279,8 @@ class PerformanceBenchmarker:
                     'transforms_per_second': 1.0 / statistics.mean(forward_times)
                 })
                 
-                print(f"    Forward: {rft_results[-1]['forward_time_us']:6.1f} μs, "
-                      f"Inverse: {rft_results[-1]['inverse_time_us']:6.1f} μs")
+                print(f"    Forward: {rft_results[-1]['forward_time_us']:6.1f} Î¼s, "
+                      f"Inverse: {rft_results[-1]['inverse_time_us']:6.1f} Î¼s")
                 
             except Exception as e:
                 print(f"    Error with size {size}: {e}")
@@ -359,7 +359,7 @@ class PerformanceBenchmarker:
     
     def benchmark_concurrent_performance(self) -> Dict[str, Any]:
         """Benchmark performance under concurrent load"""
-        print("🔄 Benchmarking Concurrent Performance...")
+        print("ðŸ”„ Benchmarking Concurrent Performance...")
         
         def worker_function(worker_id: int, num_operations: int, results_list: List):
             """Worker function for concurrent testing"""
@@ -494,7 +494,7 @@ class PerformanceBenchmarker:
         print("PERFORMANCE SUMMARY")
         print("=" * 60)
         print(f"Cipher Throughput: {cipher_mbps:.1f} MB/s")
-        print(f"Paper Target (9.2 MB/s): {'✓ MET' if meets_target else '✗ BELOW'}")
+        print(f"Paper Target (9.2 MB/s): {'âœ“ MET' if meets_target else 'âœ— BELOW'}")
         print(f"Concurrent Efficiency: {concurrent_efficiency:.1%}")
         print(f"Benchmark Time: {benchmark_time:.2f} seconds")
         print(f"Overall Grade: {self.results['summary']['overall_performance_grade']}")
@@ -543,7 +543,7 @@ def main():
     with open(output_file, 'w') as f:
         json.dump(results, f, indent=2)
     
-    print(f"\n📊 Full results saved to: {output_file}")
+    print(f"\nðŸ“Š Full results saved to: {output_file}")
     
     # Exit with appropriate code
     exit_code = 0 if results['summary']['paper_compliance'] else 1

@@ -1,10 +1,10 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 
 """Transform-only kernels for the Resonant Fourier Transform (RFT).
 
 This package contains the pure mathematical kernels:
 - Canonical RFT (basis + forward/inverse transforms)
-- φ-phase FFT baseline (deprecated reference)
+- Ï†-phase FFT baseline (deprecated reference)
 - CanonicalTrueRFT compatibility wrapper (baseline-backed)
 
 No compression, hashing, or cryptography is implemented here.

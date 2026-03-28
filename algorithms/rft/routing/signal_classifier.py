@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Signal Classifier for Adaptive Transform Routing
@@ -223,47 +223,47 @@ def classify_signal(x: np.ndarray) -> Tuple[TransformType, float]:
     FIBONACCI_THRESHOLD = 0.280     # Was 0.3 (using sparsity threshold)
     
     # =========================================
-    # Rule 1: Noise → DCT (default for unstructured)
+    # Rule 1: Noise â†’ DCT (default for unstructured)
     # =========================================
     if features.noise_score > 0.8:
         return TransformType.DCT, 0.6
     
     # =========================================
-    # Rule 2: Low periodicity → DCT
+    # Rule 2: Low periodicity â†’ DCT
     # =========================================
     if features.periodicity_score < PERIODICITY_THRESHOLD:
         return TransformType.DCT, 0.7
     
     # =========================================
-    # Rule 3: Strong golden-ratio structure → RFT-Golden
+    # Rule 3: Strong golden-ratio structure â†’ RFT-Golden
     # =========================================
     if features.golden_ratio_score > GOLDEN_THRESHOLD:
         return TransformType.RFT_GOLDEN, 0.8 + 0.2 * min(features.golden_ratio_score, 1.0)
     
     # =========================================
-    # Rule 4: Strong Fibonacci structure → RFT-Fibonacci
+    # Rule 4: Strong Fibonacci structure â†’ RFT-Fibonacci
     # =========================================
     if features.fibonacci_score > FIBONACCI_THRESHOLD:
         return TransformType.RFT_FIBONACCI, 0.75
     
     # =========================================
-    # Rule 5: Strong harmonic structure → RFT-Harmonic or FFT
+    # Rule 5: Strong harmonic structure â†’ RFT-Harmonic or FFT
     # =========================================
     if features.harmonic_score > 0.7:
-        # Pure integer harmonics → FFT wins
+        # Pure integer harmonics â†’ FFT wins
         if features.harmonic_score > 0.9:
             return TransformType.FFT, 0.85
         else:
             return TransformType.RFT_HARMONIC, 0.75
     
     # =========================================
-    # Rule 6: High autocorrelation with golden structure → RFT-Beating
+    # Rule 6: High autocorrelation with golden structure â†’ RFT-Beating
     # =========================================
     if features.autocorr_peak_ratio > 0.5 and features.golden_ratio_score > 0.15:
         return TransformType.RFT_BEATING, 0.7
     
     # =========================================
-    # Rule 7: Default → DCT (safe for general signals)
+    # Rule 7: Default â†’ DCT (safe for general signals)
     # =========================================
     return TransformType.DCT, 0.5
 
@@ -430,7 +430,7 @@ def benchmark_classifier():
         transform, confidence = classify_signal(x)
         match = transform.value in expected
         
-        print(f"{name:<20} {transform.value:<15} {str(expected):<25} {'✓' if match else '✗'}")
+        print(f"{name:<20} {transform.value:<15} {str(expected):<25} {'âœ“' if match else 'âœ—'}")
         
         if match:
             correct += 1

@@ -968,6 +968,118 @@ python hardware/run_capabilities_test.py       # Capability enumeration
 | **Real-World Data** | [`rft_realworld_benchmark.py`](benchmarks/rft_realworld_benchmark.py) | Natural signals, images |
 | **Memory Scaling** | [`rftmw_memory_scaling.py`](benchmarks/rftmw_memory_scaling.py) | C++ engine memory usage vs $N$ |
 
+### RFTMW / Codec Reproducibility Routes
+
+The March 2026 `rftmw` update replaced the large-$N$ dense Gram path with an
+operator-only dispatch path:
+
+- **Phase 0:** variant scheduler (`algorithms/rft/variants/variant_scheduler.py`)
+- **Phase 1:** RIP + concentration analysis + IHT/full-adjoint routing
+- **Phase 2:** mode gate (`crypto` full-precision vs `compress` top-k thresholding)
+
+Primary code paths:
+
+- [`src/rftmw_native/rftmw_core.hpp`](src/rftmw_native/rftmw_core.hpp) - raw phi adjoint/synthesis, IHT recovery, concentration analysis
+- [`algorithms/rft/core/resonant_fourier_transform.py`](algorithms/rft/core/resonant_fourier_transform.py) - matrix-free threshold and Python IHT path
+- [`algorithms/rft/hybrids/rft_hybrid_codec.py`](algorithms/rft/hybrids/rft_hybrid_codec.py) - hybrid codec routing for large signals
+- [`algorithms/rft/variants/variant_scheduler.py`](algorithms/rft/variants/variant_scheduler.py) - 27-variant probe / fast-candidate fallback
+- [`benchmarks/codec_pipeline_benchmark.py`](benchmarks/codec_pipeline_benchmark.py) - reproducible benchmark harness for all tables below
+
+Run the benchmark tables individually:
+
+```bash
+python benchmarks/codec_pipeline_benchmark.py rip
+python benchmarks/codec_pipeline_benchmark.py conc
+python benchmarks/codec_pipeline_benchmark.py shootout
+python benchmarks/codec_pipeline_benchmark.py codec
+python benchmarks/codec_pipeline_benchmark.py
+```
+
+Supporting reproducibility routes:
+
+```bash
+python tests/variant_shootout.py
+python tests/quasicrystal_rft_test.py
+pytest tests/native/ -v
+pytest tests/proofs/test_cross_language_theorems.py -v
+python benchmarks/rftmw_memory_scaling.py
+```
+
+### Benchmark Snapshot (March 2026)
+
+All values below are summarized from
+[`docs/algorithms/rft/RFT_DEVELOPER_MANUAL.md`](docs/algorithms/rft/RFT_DEVELOPER_MANUAL.md)
+Section 5.8 and are intended as the front-page reproduction map.
+
+#### Variant Scheduler at N=256
+
+| Signal | `rft_auto` PSNR (dB) | Selected variant | Canonical RFT (dB) | FFT (dB) | DCT (dB) |
+|--------|-----------------------|------------------|--------------------|----------|----------|
+| `low_rank` | 1.5 | `dct` | 0.3 | -0.9 | -- |
+| `sparse_low_rank` | 2.0 | `op_rft_harmonic` | 0.3 | -- | -- |
+| `phi_modulated` | 36.4 | `op_rft_golden` | 34.9 | -- | 37.9 |
+| `block_sparse` | 18.0 | `op_rft_beating` | 17.4 | -- | -- |
+| `edge_like` | 26.9 | `noise_shrink_manifold` | 24.8 | -- | -- |
+
+#### RIP Diagnostic on Raw Phi Grid
+
+| k | delta_k | Threshold (`sqrt(2)-1`) | RIP pass | Interpretation |
+|---|---------|--------------------------|----------|----------------|
+| 4 | 0.3098 | 0.4142 | YES | exact sparse recovery regime |
+| 8 | 0.6485 | 0.4142 | NO | approximate only |
+| 16 | 0.7711 | 0.4142 | NO | approximate only |
+| 32 | 0.7762 | 0.4142 | NO | approximate only |
+| 64 | 0.8884 | 0.4142 | NO | approximate only |
+
+#### Concentration Routing on Quasicrystal Signals
+
+| Signal | K_90 | K_99 | E_90 | Route |
+|--------|------|------|------|-------|
+| `fibonacci_chain` | 20 | 133 | 0.903 | IHT-sparse |
+| `fib_diffraction` | 224 | 253 | 0.900 | full-adjoint |
+| `penrose_1d` | 10 | 108 | 0.901 | IHT-sparse |
+| `quasi_sqrt2` | 7 | 55 | 0.916 | IHT-sparse |
+| `quasi_pi` | 10 | 69 | 0.909 | IHT-sparse |
+| `phyllotaxis` | 4 | 84 | 0.909 | IHT-sparse |
+| `thue_morse` | 49 | 118 | 0.901 | full-adjoint |
+| `silver_ratio` | 9 | 89 | 0.903 | IHT-sparse |
+| `phi_qusit` | 7 | 49 | 0.902 | IHT-sparse |
+
+#### 27-Variant Shootout Scoreboard
+
+| Variant | Wins vs DFT (out of 9 signals) |
+|---------|--------------------------------|
+| `op_rft_cascade` | 6 |
+| `op_rft_geometric` | 6 |
+| `op_rft_fibonacci` | 6 |
+| `op_rft_harmonic` | 6 |
+| `op_rft_beating` | 6 |
+| `op_rft_golden` | 6 |
+| `noise_shrink_manifold` | 5 |
+| `op_rft_phyllotaxis` | 4 |
+| `dct` | 3 |
+| `hyperbolic_phase` | 2 |
+| `fibonacci_tilt` | 1 |
+
+Representative compactness wins:
+
+| Signal | Best variant | K_0.99 | DFT K_0.99 | Ratio |
+|--------|--------------|--------|------------|-------|
+| `phi_qusit` | `op_rft_geometric` | 6 | 83 | 0.072 |
+| `fib_diffraction` | `fibonacci_tilt` | 12 | 253 | 0.047 |
+| `quasi_sqrt2` | `noise_shrink_manifold` | 20 | 124 | 0.161 |
+
+#### Memory Impact of the RFTMW Dispatch Patch
+
+| Path | Before | After |
+|------|--------|-------|
+| `N <= 256` | `O(N^2)` cached Gram path | `O(N^2)` cached Gram path |
+| `256 < N <= 4096` | `O(N^2)` Gram solve | `O(N)` IHT iterations |
+| `N > 4096` | OOM / crash risk | `O(N)` operator-only IHT |
+
+Large-signal implication: a flattened `256x256` tensor (`N=65536`) no longer
+attempts the previous ~32 GiB dense allocation path.
+
 ### Reproduce
 
 ```bash
@@ -978,6 +1090,10 @@ python benchmarks/run_all_benchmarks.py
 python benchmarks/kv_cache_boundary_error.py    # KV-cache (generates CSV)
 python benchmarks/chirp_benchmark_rft_vs_dct_fft.py
 python benchmarks/variant_benchmark_harness.py
+python benchmarks/codec_pipeline_benchmark.py rip
+python benchmarks/codec_pipeline_benchmark.py conc
+python benchmarks/codec_pipeline_benchmark.py shootout
+python benchmarks/codec_pipeline_benchmark.py codec
 ```
 
 ---

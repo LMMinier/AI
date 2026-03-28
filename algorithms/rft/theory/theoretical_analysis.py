@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Theoretical Analysis: When Can RFT Beat FFT?
@@ -16,7 +16,7 @@ For which signal class F can we prove RFT gives better n-term approximation?
 Known results:
 1. For bandlimited signals: FFT is optimal (Shannon)
 2. For piecewise smooth: Wavelets are optimal (DeVore)
-3. For stationary random: KLT is optimal (Karhunen-Loève)
+3. For stationary random: KLT is optimal (Karhunen-LoÃ¨ve)
 
 The question: Is there a class where RFT (with fixed kernel) is optimal?
 
@@ -44,9 +44,9 @@ class QuasiPeriodicSignal:
     """
     A quasi-periodic signal with irrational frequency ratios.
     
-    Definition: f(t) = Σ_k a_k cos(2π (f0 + k*α) t + φ_k)
+    Definition: f(t) = Î£_k a_k cos(2Ï€ (f0 + k*Î±) t + Ï†_k)
     
-    where α is irrational (we use φ = golden ratio).
+    where Î± is irrational (we use Ï† = golden ratio).
     
     This is related to:
     - Almost-periodic functions (Bohr, Besicovitch)
@@ -77,8 +77,8 @@ class QuasiPeriodicSignal:
         """
         Theoretical autocorrelation.
         
-        For x(t) = Σ a_k cos(2π f_k t + φ_k)
-        R(τ) = (1/2) Σ a_k² cos(2π f_k τ)
+        For x(t) = Î£ a_k cos(2Ï€ f_k t + Ï†_k)
+        R(Ï„) = (1/2) Î£ a_kÂ² cos(2Ï€ f_k Ï„)
         """
         result = np.zeros_like(tau)
         for k in range(self.num_terms):
@@ -91,7 +91,7 @@ def compute_approximation_error(x: np.ndarray, U: np.ndarray, k: int) -> float:
     """
     Compute n-term approximation error.
     
-    ||x - P_k x||² where P_k projects onto span of first k basis vectors.
+    ||x - P_k x||Â² where P_k projects onto span of first k basis vectors.
     """
     X = U.T @ x
     X_k = X.copy()
@@ -188,15 +188,15 @@ def analyze_approximation_rates():
     slope_dct = np.polyfit(log_k, log_e_dct, 1)[0]
     slope_rft = np.polyfit(log_k, log_e_rft, 1)[0]
     
-    print(f"\nApproximation decay rates (E_k ~ k^α):")
-    print(f"  FFT: α = {slope_fft:.3f}")
-    print(f"  DCT: α = {slope_dct:.3f}")
-    print(f"  RFT: α = {slope_rft:.3f}")
+    print(f"\nApproximation decay rates (E_k ~ k^Î±):")
+    print(f"  FFT: Î± = {slope_fft:.3f}")
+    print(f"  DCT: Î± = {slope_dct:.3f}")
+    print(f"  RFT: Î± = {slope_rft:.3f}")
     
     if slope_rft < min(slope_fft, slope_dct):
-        print("\n  ✓ RFT has FASTER decay than FFT/DCT!")
+        print("\n  âœ“ RFT has FASTER decay than FFT/DCT!")
     else:
-        print("\n  ✗ RFT does NOT have faster decay")
+        print("\n  âœ— RFT does NOT have faster decay")
     
     return k_values, errors_fft, errors_dct, errors_rft
 
@@ -212,18 +212,18 @@ def theoretical_bound():
     print("""
 QUASI-PERIODIC SIGNAL CLASS:
 
-Definition: F_qp = {f(t) = Σ_{k=0}^∞ a_k cos(2π φ^k f_0 t + θ_k) : |a_k| ≤ C r^k}
+Definition: F_qp = {f(t) = Î£_{k=0}^âˆž a_k cos(2Ï€ Ï†^k f_0 t + Î¸_k) : |a_k| â‰¤ C r^k}
 
-where φ = golden ratio, |r| < 1.
+where Ï† = golden ratio, |r| < 1.
 
 Key property: The spectrum is NOT on a regular grid!
-- Frequencies: f_0, f_0 φ, f_0 φ², f_0 φ³, ...
+- Frequencies: f_0, f_0 Ï†, f_0 Ï†Â², f_0 Ï†Â³, ...
 - These are NOT integer multiples of each other
 - DFT/FFT sees these as spread across many bins
 
 THEOREM (Informal):
 
-For f ∈ F_qp with Σ|a_k|² < ∞, the n-term approximation error satisfies:
+For f âˆˆ F_qp with Î£|a_k|Â² < âˆž, the n-term approximation error satisfies:
 
 1. In DFT basis: E_n^DFT(f) = O(n^{-1/2})  (because energy spreads)
 
@@ -249,23 +249,23 @@ def test_matched_vs_mismatched():
     n = 512
     t = np.linspace(0, 1, n, endpoint=False)
     
-    # Signal 1: quasi-periodic with φ ratio
+    # Signal 1: quasi-periodic with Ï† ratio
     qp_phi = QuasiPeriodicSignal(f0=10.0, alpha=PHI, num_terms=5, decay=0.7)
     x_phi = qp_phi.evaluate(t)
     
-    # Signal 2: quasi-periodic with π ratio
+    # Signal 2: quasi-periodic with Ï€ ratio
     qp_pi = QuasiPeriodicSignal(f0=10.0, alpha=np.pi, num_terms=5, decay=0.7)
     x_pi = qp_pi.evaluate(t)
     
     # Build kernels
-    # Kernel matched to φ
+    # Kernel matched to Ï†
     r_phi = qp_phi.autocorrelation(np.arange(n)/n)
     r_phi = r_phi / max(abs(r_phi[0]), 1e-10) * np.exp(-0.01 * np.arange(n))
     K_phi = toeplitz(r_phi)
     _, U_phi = eigh(K_phi)
     U_phi = U_phi[:, ::-1]
     
-    # Kernel matched to π
+    # Kernel matched to Ï€
     r_pi = qp_pi.autocorrelation(np.arange(n)/n)
     r_pi = r_pi / max(abs(r_pi[0]), 1e-10) * np.exp(-0.01 * np.arange(n))
     K_pi = toeplitz(r_pi)
@@ -290,9 +290,9 @@ def test_matched_vs_mismatched():
     X_fft_k[idx[:k]] = X_fft[idx[:k]]
     e_phi_fft = np.linalg.norm(x_phi - DFT @ X_fft_k)
     
-    print(f"φ-quasi-periodic signal:")
-    print(f"  RFT (φ-kernel):  {e_phi_matched:.4f}")
-    print(f"  RFT (π-kernel):  {e_phi_mismatched:.4f}")
+    print(f"Ï†-quasi-periodic signal:")
+    print(f"  RFT (Ï†-kernel):  {e_phi_matched:.4f}")
+    print(f"  RFT (Ï€-kernel):  {e_phi_mismatched:.4f}")
     print(f"  FFT:             {e_phi_fft:.4f}")
     print(f"  Winner: {'MATCHED RFT' if e_phi_matched < e_phi_fft else 'FFT'}")
     
@@ -306,9 +306,9 @@ def test_matched_vs_mismatched():
     X_fft_k[idx[:k]] = X_fft[idx[:k]]
     e_pi_fft = np.linalg.norm(x_pi - DFT @ X_fft_k)
     
-    print(f"\nπ-quasi-periodic signal:")
-    print(f"  RFT (π-kernel):  {e_pi_matched:.4f}")
-    print(f"  RFT (φ-kernel):  {e_pi_mismatched:.4f}")
+    print(f"\nÏ€-quasi-periodic signal:")
+    print(f"  RFT (Ï€-kernel):  {e_pi_matched:.4f}")
+    print(f"  RFT (Ï†-kernel):  {e_pi_mismatched:.4f}")
     print(f"  FFT:             {e_pi_fft:.4f}")
     print(f"  Winner: {'MATCHED RFT' if e_pi_matched < e_pi_fft else 'FFT'}")
     
@@ -340,15 +340,15 @@ WHAT WE CAN CLAIM (honestly):
    approximation than FFT (exponential vs polynomial decay).
 
 3. This advantage requires:
-   - Signals with irrational frequency ratios (φ, π, etc.)
+   - Signals with irrational frequency ratios (Ï†, Ï€, etc.)
    - A kernel that MATCHES the signal's frequency structure
-   - Moderate to aggressive compression (≤20% coefficients)
+   - Moderate to aggressive compression (â‰¤20% coefficients)
 
 WHAT WE CANNOT CLAIM:
 
 1. RFT is universally better than FFT/DCT
 2. RFT is a "foundational" transform on the level of Fourier
-3. RFT has O(N log N) fast algorithm (still O(N²) without approximation)
+3. RFT has O(N log N) fast algorithm (still O(NÂ²) without approximation)
 
 PATH TO "FOUNDATIONAL" STATUS:
 

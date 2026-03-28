@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Debugging RFT Performance
@@ -216,7 +216,7 @@ def find_optimal_kernel_params():
     print(f"\nFFT:  {psnr_fft:.1f} dB")
     print(f"DCT:  {psnr_dct:.1f} dB")
     print(f"Best RFT: {best_psnr:.1f} dB")
-    print(f"Δ vs FFT: {best_psnr - psnr_fft:+.1f} dB")
+    print(f"Î” vs FFT: {best_psnr - psnr_fft:+.1f} dB")
 
 
 def test_matched_kernel():
@@ -297,7 +297,7 @@ def analyze_dft_basis_overlap():
     _, U_rft = eigh(K)
     U_rft = U_rft[:, ::-1]
     
-    # Check overlap: max |<dft_k, rft_j>|² for each k
+    # Check overlap: max |<dft_k, rft_j>|Â² for each k
     overlap = np.abs(DFT.conj().T @ U_rft)**2
     
     max_overlaps = np.max(overlap, axis=1)
@@ -307,13 +307,13 @@ def analyze_dft_basis_overlap():
     print(f"  Min max overlap:  {np.min(max_overlaps):.3f}")
     print(f"  Max max overlap:  {np.max(max_overlaps):.3f}")
     
-    # If overlap is high, RFT ≈ DFT
+    # If overlap is high, RFT â‰ˆ DFT
     if np.mean(max_overlaps) > 0.5:
-        print("\n  → RFT basis is quite similar to DFT basis!")
-        print("  → This explains why RFT ≈ FFT in performance")
+        print("\n  â†’ RFT basis is quite similar to DFT basis!")
+        print("  â†’ This explains why RFT â‰ˆ FFT in performance")
     else:
-        print("\n  → RFT basis is DIFFERENT from DFT basis")
-        print("  → RFT should show different behavior than FFT")
+        print("\n  â†’ RFT basis is DIFFERENT from DFT basis")
+        print("  â†’ RFT should show different behavior than FFT")
 
 
 if __name__ == "__main__":
@@ -336,7 +336,7 @@ PROBLEM IDENTIFIED:
    because the golden-ratio structure is present but weak.
 
 3. The signal-matched kernel (KLT) gives the theoretical best
-   but requires O(N³) per signal - impractical.
+   but requires O(NÂ³) per signal - impractical.
 
 SOLUTION OPTIONS:
 

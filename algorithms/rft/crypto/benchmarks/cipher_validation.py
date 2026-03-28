@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """Deterministic validation of the Enhanced RFT Crypto and waveform hash."""
 
@@ -34,11 +34,11 @@ class TestResult:
 
 
 def _format_status(success: bool) -> str:
-    return "✅ PASS" if success else "❌ FAIL"
+    return "âœ… PASS" if success else "âŒ FAIL"
 
 
 def validate_block_cipher() -> List[TestResult]:
-    print("🔐 Validating deterministic Feistel block behaviour...")
+    print("ðŸ” Validating deterministic Feistel block behaviour...")
     test_results: List[TestResult] = []
 
     key = bytes.fromhex("544553545f4d41535445525f4b45595f33325f42595445535f5f")
@@ -84,7 +84,7 @@ def validate_block_cipher() -> List[TestResult]:
 
 
 def validate_waveform_hash() -> List[TestResult]:
-    print("🧮 Validating geometric waveform hash determinism...")
+    print("ðŸ§® Validating geometric waveform hash determinism...")
     hasher = GeometricWaveformHash()
     results: List[TestResult] = []
 
@@ -126,16 +126,16 @@ def main() -> None:
         "waveform_hash": [asdict(item) for item in validate_waveform_hash()],
     }
 
-    total_failures = sum(1 for section in results.values() for item in section if not item["status"].startswith("✅"))
+    total_failures = sum(1 for section in results.values() for item in section if not item["status"].startswith("âœ…"))
 
     with PAPER_METRICS_FILE.open("w") as handle:
         json.dump(results, handle, indent=2)
 
-    print(f"\n📄 Report written to {PAPER_METRICS_FILE}")
+    print(f"\nðŸ“„ Report written to {PAPER_METRICS_FILE}")
     if total_failures:
-        print(f"⚠️ {total_failures} crypto checks failed.")
+        print(f"âš ï¸ {total_failures} crypto checks failed.")
         raise SystemExit(1)
-    print("🎉 All crypto checks passed.")
+    print("ðŸŽ‰ All crypto checks passed.")
 
 
 if __name__ == "__main__":

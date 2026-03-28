@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Low-Rank RFT: Exploiting the Effective Rank Structure
@@ -8,14 +8,14 @@ Low-Rank RFT: Exploiting the Effective Rank Structure
 KEY INSIGHT from analysis:
 - K is effectively rank-15 for 99% energy
 - Each cosine in r(k) contributes rank-2 to K
-- So K = Σ α_i v_i v_i^T with small number of terms
+- So K = Î£ Î±_i v_i v_i^T with small number of terms
 
 This means:
 1. We only need ~15 eigenvectors for most compression
 2. The transform can be O(N * r) where r << N
 3. This is a DIFFERENT advantage than FFT's O(N log N)
 
-Strategy: Use full eigenbasis precomputation (one-time O(N³)),
+Strategy: Use full eigenbasis precomputation (one-time O(NÂ³)),
 but the actual transform is O(N * r) where r = effective rank.
 
 For signals that benefit from RFT, this is fast enough.
@@ -230,8 +230,8 @@ def benchmark_lowrank_rft():
             X_full = np.fft.fft(x)
         t_fft = (time.perf_counter() - t0) / 100
         
-        print(f"  Low-rank forward: {t_forward*1e6:.2f} µs")
-        print(f"  FFT: {t_fft*1e6:.2f} µs")
+        print(f"  Low-rank forward: {t_forward*1e6:.2f} Âµs")
+        print(f"  FFT: {t_fft*1e6:.2f} Âµs")
 
 
 def compare_transforms_detailed():
@@ -357,7 +357,7 @@ def analyze_when_rft_wins():
     print("="*70)
     print("""
 RFT wins when:
-1. Signal has explicit golden-ratio frequency content (α > 0.6)
+1. Signal has explicit golden-ratio frequency content (Î± > 0.6)
 2. Signal matches the resonance kernel's structure
 3. Signal has quasi-periodic modulation with irrational ratios
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Sharp coherence bounds for Theorem 9 (Maassen-Uffink).
@@ -47,7 +47,7 @@ def asymptotic_coherence_analysis(N: int) -> AsymptoticCoherenceResult:
     U = rft_basis_matrix(N, N, use_gram_normalization=True)
     mu = mutual_coherence(U)
     mu_dft = 1.0 / np.sqrt(N)
-    # Theoretical: for irrational Vandermonde, μ ~ c/√N but c > 1
+    # Theoretical: for irrational Vandermonde, Î¼ ~ c/âˆšN but c > 1
     mu_theoretical = mu_dft * 1.5  # heuristic
     return AsymptoticCoherenceResult(
         N=N, alpha=alpha,

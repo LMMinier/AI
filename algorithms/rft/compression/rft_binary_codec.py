@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 RFT Binary Codec - Engineering-Grade Compression
@@ -83,8 +83,8 @@ class CodecStats:
             f"  TRUE BPP:    {self.true_bpp:.3f}\n"
             f"  PSNR:        {self.psnr_db:.2f} dB\n"
             f"  Max error:   {self.max_error:.2e}\n"
-            f"  Encode:      {self.encode_time_us:.1f} µs\n"
-            f"  Decode:      {self.decode_time_us:.1f} µs"
+            f"  Encode:      {self.encode_time_us:.1f} Âµs\n"
+            f"  Decode:      {self.decode_time_us:.1f} Âµs"
         )
 
 
@@ -188,7 +188,7 @@ def encode(data: bytes, block_size: int = 256, prune_ratio: float = 0.0,
     
     num_blocks = len(signal) // block_size
     
-    # Process blocks: RFT → quantize → collect symbols
+    # Process blocks: RFT â†’ quantize â†’ collect symbols
     all_symbols = []
     kept_count = 0
     total_coeffs = 0
@@ -474,7 +474,7 @@ if __name__ == "__main__":
             print(f"    Freq table: {stats.freq_table_bytes} bytes ({8*stats.freq_table_bytes/len(data):.3f} BPP)")
             print(f"    Payload:    {stats.payload_bytes} bytes ({8*stats.payload_bytes/len(data):.3f} BPP)")
             print(f"    CRC:        {stats.crc_bytes} bytes ({8*stats.crc_bytes/len(data):.3f} BPP)")
-            print(f"  Lossless: {'✓' if lossless else '✗ (quantization loss)'}")
+            print(f"  Lossless: {'âœ“' if lossless else 'âœ— (quantization loss)'}")
             print(f"  PSNR: {psnr:.2f} dB")
             
             # Compare to zlib

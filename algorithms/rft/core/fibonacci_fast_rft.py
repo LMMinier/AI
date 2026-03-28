@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-Fibonacci-indexed Fast RFT — O(N log N) algorithm.
+Fibonacci-indexed Fast RFT â€” O(N log N) algorithm.
 """
 from __future__ import annotations
 
@@ -74,14 +74,14 @@ def nearest_fibonacci(n: int) -> Tuple[int, int]:
 # ---------------------------------------------------------------------------
 
 def phi_power_mod1(k: int) -> float:
-    """Return φ^k mod 1."""
+    """Return Ï†^k mod 1."""
     if k == 0:
         return 0.0
     return float(np.mod(PHI ** k, 1.0))
 
 
 def fibonacci_phase_factor(k: int, m: int) -> complex:
-    """Return exp(2πi * F_k * m / F_{k+1}) — a unit-magnitude phase factor."""
+    """Return exp(2Ï€i * F_k * m / F_{k+1}) â€” a unit-magnitude phase factor."""
     F_k = fibonacci(k)
     F_k1 = fibonacci(k + 1)
     return complex(np.exp(2j * np.pi * F_k * m / F_k1))

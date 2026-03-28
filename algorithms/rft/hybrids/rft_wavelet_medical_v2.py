@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 RFT-Wavelet Hybrid v2 for Medical Image Denoising
@@ -10,10 +10,10 @@ Optimized version with:
 2. Fast separable RFT (vectorized, no Python loops)
 3. Multi-level RFT filtering (all wavelet levels)
 
-Performance target: <20ms for 256×256 images (10× speedup)
+Performance target: <20ms for 256Ã—256 images (10Ã— speedup)
 
 Copyright (C) 2025 Luis M. Minier / quantoniumos
-Licensed under AGPL-3.0-or-later
+Licensed under LicenseRef-quantoniumos-Claims-NC
 """
 
 import numpy as np
@@ -29,7 +29,7 @@ def anscombe_transform(image: np.ndarray) -> np.ndarray:
     """
     Anscombe variance-stabilizing transform for Poisson noise.
     
-    Transforms Poisson-distributed data to approximately Gaussian with σ≈1.
+    Transforms Poisson-distributed data to approximately Gaussian with Ïƒâ‰ˆ1.
     f(x) = 2 * sqrt(x + 3/8)
     """
     return 2.0 * np.sqrt(np.maximum(image, 0) + 3.0/8.0)
@@ -39,7 +39,7 @@ def inverse_anscombe(transformed: np.ndarray) -> np.ndarray:
     """
     Inverse Anscombe transform (exact unbiased inverse).
     
-    Uses the algebraic inverse: x = (y/2)² - 3/8
+    Uses the algebraic inverse: x = (y/2)Â² - 3/8
     For better accuracy with low counts, use the exact unbiased inverse.
     """
     # Algebraic inverse
@@ -82,7 +82,7 @@ def fast_rft_2d(image: np.ndarray) -> np.ndarray:
     """
     Fast 2D RFT using matrix multiplication (vectorized).
     
-    ~10× faster than row-by-row Python loops.
+    ~10Ã— faster than row-by-row Python loops.
     """
     rows, cols = image.shape
     
@@ -125,7 +125,7 @@ def fast_rft_filter(subband: np.ndarray, noise_var: float,
     coeffs = fast_rft_2d(subband)
     
     if filter_type == "wiener":
-        # Wiener filter: H = |S|² / (|S|² + σ²)
+        # Wiener filter: H = |S|Â² / (|S|Â² + ÏƒÂ²)
         power = np.abs(coeffs) ** 2
         wiener = power / (power + noise_var + 1e-10)
         filtered = coeffs * wiener
@@ -226,7 +226,7 @@ def rft_wavelet_denoise_v2(noisy_image: np.ndarray,
         # Scale to reasonable count range for Anscombe
         scale_factor = 1000.0  # Assume max ~1000 counts
         working_image = anscombe_transform(working_image * scale_factor)
-        # After Anscombe, noise is approximately Gaussian with σ≈1
+        # After Anscombe, noise is approximately Gaussian with Ïƒâ‰ˆ1
         anscombe_applied = True
     else:
         anscombe_applied = False
@@ -268,9 +268,9 @@ def rft_wavelet_denoise_v2(noisy_image: np.ndarray,
             # Rician: slightly higher threshold due to signal-dependent noise
             threshold_mult = 1.2 + 0.1 * level  # More aggressive at coarse levels
         elif noise_model == "poisson":
-            # After Anscombe, treat as Gaussian with σ≈1
+            # After Anscombe, treat as Gaussian with Ïƒâ‰ˆ1
             threshold_mult = 1.0
-            level_noise_var = 1.0  # Anscombe stabilizes to σ≈1
+            level_noise_var = 1.0  # Anscombe stabilizes to Ïƒâ‰ˆ1
         else:
             threshold_mult = 1.0
         
@@ -359,7 +359,7 @@ def rft_wavelet_denoise_v2_adaptive(noisy_image: np.ndarray,
     var_val = np.var(noisy_image)
     skewness = np.mean((noisy_image - mean_val) ** 3) / (np.std(noisy_image) ** 3 + 1e-10)
     
-    # Poisson: variance ≈ mean, low skewness
+    # Poisson: variance â‰ˆ mean, low skewness
     # Rician: positive skewness, especially at low SNR
     if 0.5 < var_val / (mean_val + 1e-10) < 2.0 and abs(skewness) < 0.3:
         noise_model = "poisson"

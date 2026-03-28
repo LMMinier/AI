@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Cross-Class Generalization and Overfitting Check
@@ -9,7 +9,7 @@ the exact signal used to define its operator, or if it's "overfit" to torus.
 
 Tests:
 1. Asymmetric tests: Build operator from one signal, test on others
-2. Confusion matrix: signals × bases → SNDR at fixed sparsity
+2. Confusion matrix: signals Ã— bases â†’ SNDR at fixed sparsity
 3. Stability: perturbation robustness
 4. 2D extension: Kronecker product for images
 
@@ -133,7 +133,7 @@ def build_helix_operator(n):
     t = np.arange(n) / n
     u = 2 * np.pi * t * 3  # Multiple wraps
     
-    # Helix: x = cos(u), y = sin(u), z = u/2π
+    # Helix: x = cos(u), y = sin(u), z = u/2Ï€
     x = np.cos(u)
     y = np.sin(u)
     z = u / (2 * np.pi)
@@ -278,7 +278,7 @@ def run_cross_class_test():
     Phi_manifold = generate_rft_manifold_projection(n)
     Phi_golden = generate_rft_golden(n)
     
-    print(f"{'Signal':<15} {'Manifold':>10} {'Golden':>10} {'DCT':>10} {'FFT':>10} {'Winner':>12} {'Δ M-G':>10}")
+    print(f"{'Signal':<15} {'Manifold':>10} {'Golden':>10} {'DCT':>10} {'FFT':>10} {'Winner':>12} {'Î” M-G':>10}")
     print("-" * 85)
     
     manifold_wins = 0
@@ -294,7 +294,7 @@ def run_cross_class_test():
         
         if winner == 'Manifold':
             manifold_wins += 1
-            winner_str = f"★ {winner}"
+            winner_str = f"â˜… {winner}"
         else:
             winner_str = winner
         
@@ -460,7 +460,7 @@ def run_asymmetric_test():
         if wins:
             cross_wins += 1
         
-        print(f"{op_src:<15} {sig_src:<15} {sndr_op:>10.1f} {sndr_d:>10.1f} {sndr_g:>10.1f} {'✓ YES' if wins else 'NO':>10}")
+        print(f"{op_src:<15} {sig_src:<15} {sndr_op:>10.1f} {sndr_d:>10.1f} {sndr_g:>10.1f} {'âœ“ YES' if wins else 'NO':>10}")
     
     print("-" * 75)
     print(f"Cross-class wins: {cross_wins}/{len(tests)}")
@@ -501,7 +501,7 @@ def run_stability_test():
     
     noise_levels = [0.0, 0.01, 0.02, 0.05, 0.10, 0.20, 0.50]
     
-    print(f"{'Noise σ':>10} {'SNDR':>10} {'Δ from clean':>15} {'% degradation':>15}")
+    print(f"{'Noise Ïƒ':>10} {'SNDR':>10} {'Î” from clean':>15} {'% degradation':>15}")
     print("-" * 55)
     
     np.random.seed(123)
@@ -531,10 +531,10 @@ def run_2d_extension():
     print("=" * 90)
     print("TEST 5: 2D EXTENSION (Kronecker Product)")
     print("=" * 90)
-    print("Building 2D manifold transform: Φ_2D = Φ_1D ⊗ Φ_1D")
+    print("Building 2D manifold transform: Î¦_2D = Î¦_1D âŠ— Î¦_1D")
     print()
     
-    n = 64  # Small for 2D (64×64 = 4096 coefficients)
+    n = 64  # Small for 2D (64Ã—64 = 4096 coefficients)
     retention = 0.10
     
     # 1D bases
@@ -608,7 +608,7 @@ def run_2d_extension():
         sndr_d = dct2_compress(img, retention)
         
         best = max([('Manifold-2D', sndr_m), ('Golden-2D', sndr_g), ('DCT-2D', sndr_d)], key=lambda x: x[1])
-        winner = f"★ {best[0]}" if best[0] == 'Manifold-2D' else best[0]
+        winner = f"â˜… {best[0]}" if best[0] == 'Manifold-2D' else best[0]
         
         print(f"{name:<15} {sndr_m:>12.1f} {sndr_g:>12.1f} {sndr_d:>12.1f} {winner:>12}")
     
@@ -621,10 +621,10 @@ def run_2d_extension():
 
 if __name__ == "__main__":
     print()
-    print("╔" + "═" * 88 + "╗")
-    print("║" + " CROSS-CLASS GENERALIZATION AND OVERFITTING CHECK ".center(88) + "║")
-    print("║" + " RFT-Manifold-Projection Analysis ".center(88) + "║")
-    print("╚" + "═" * 88 + "╝")
+    print("â•”" + "â•" * 88 + "â•—")
+    print("â•‘" + " CROSS-CLASS GENERALIZATION AND OVERFITTING CHECK ".center(88) + "â•‘")
+    print("â•‘" + " RFT-Manifold-Projection Analysis ".center(88) + "â•‘")
+    print("â•š" + "â•" * 88 + "â•")
     print()
     
     # Run all tests
@@ -642,16 +642,16 @@ if __name__ == "__main__":
 Key Questions Answered:
 
 1. GENERALIZATION: Does manifold_projection work on signals it wasn't built from?
-   → Check Test 1 wins on non-construction signals
+   â†’ Check Test 1 wins on non-construction signals
 
 2. OVERFITTING: Is each manifold variant only good for its own signal type?
-   → Check Test 3 cross-class wins
+   â†’ Check Test 3 cross-class wins
 
 3. ROBUSTNESS: How stable is the transform under noise?
-   → Check Test 4 degradation curve
+   â†’ Check Test 4 degradation curve
 
 4. 2D EXTENSION: Does the Kronecker product generalize to images?
-   → Check Test 5 wins on 2D patterns
+   â†’ Check Test 5 wins on 2D patterns
 
 If manifold_projection wins on diverse geometric signals NOT used in its construction,
 it captures a broader geometric class, not just the twisted torus toy signal.

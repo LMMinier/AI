@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Fast RFT Projection Benchmark
@@ -6,10 +6,10 @@ Fast RFT Projection Benchmark
 
 Goal
 ----
-1) Project onto top-k manifold eigenvectors using Toeplitz–FFT matvec inside
+1) Project onto top-k manifold eigenvectors using Toeplitzâ€“FFT matvec inside
    Lanczos (scipy.sparse.linalg.eigsh with LinearOperator).
-2) Measure wall-time scaling vs. naïve dense N^2 multiply/eigsh.
-3) Probe blockwise low-rank structure of Φ (manifold_projection) as a first step
+2) Measure wall-time scaling vs. naÃ¯ve dense N^2 multiply/eigsh.
+3) Probe blockwise low-rank structure of Î¦ (manifold_projection) as a first step
    toward butterfly / low-rank factorizations.
 
 This script is intentionally lightweight (no PSNR tables). It focuses on runtime.
@@ -93,11 +93,11 @@ def time_matvec(op, n_runs: int = 3):
 
 def benchmark_projection(ns=(512, 1024, 2048, 4096), k=16):
     print("=" * 90)
-    print("PROJECTION WITH TOEPLITZ–FFT LANCZOS VS DENSE N^2")
+    print("PROJECTION WITH TOEPLITZâ€“FFT LANCZOS VS DENSE N^2")
     print("=" * 90)
     print(f"k={k} leading eigenvectors (which='LM')")
     print()
-    header = f"{'N':>6}  {'build_dense(s)':>14} {'eig_dense(s)':>12} {'eig_fft(s)':>10} {'mv_dense(ms)':>12} {'mv_fft(ms)':>11} {'rel_err λ':>10}"
+    header = f"{'N':>6}  {'build_dense(s)':>14} {'eig_dense(s)':>12} {'eig_fft(s)':>10} {'mv_dense(ms)':>12} {'mv_fft(ms)':>11} {'rel_err Î»':>10}"
     print(header)
     print("-" * len(header))
 
@@ -143,9 +143,9 @@ def benchmark_projection(ns=(512, 1024, 2048, 4096), k=16):
 
 
 def investigate_block_low_rank(n=512, blocks=8, rank=8):
-    """Probe blockwise low-rank structure of Φ for manifold_projection."""
+    """Probe blockwise low-rank structure of Î¦ for manifold_projection."""
     print("=" * 90)
-    print("BLOCKWISE LOW-RANK PROBE OF Φ (manifold_projection)")
+    print("BLOCKWISE LOW-RANK PROBE OF Î¦ (manifold_projection)")
     print("=" * 90)
     print(f"N={n}, blocks={blocks}x{blocks}, target rank={rank}")
     Phi = generate_rft_manifold_projection(n)
@@ -172,7 +172,7 @@ def investigate_block_low_rank(n=512, blocks=8, rank=8):
     print(f"Max  rel error (rank-{rank} blocks): {errs.max():.3f}")
     print(f"Median rel error: {np.median(errs):.3f}")
     print(f"Effective rank @1e-3 thresh (mean): {ranks_eff.mean():.1f}; max: {ranks_eff.max()}")
-    print("Observation: if errors/ranks stay low, Φ is blockwise compressible → candidate for butterfly/low-rank factorization.")
+    print("Observation: if errors/ranks stay low, Î¦ is blockwise compressible â†’ candidate for butterfly/low-rank factorization.")
     print()
 
 

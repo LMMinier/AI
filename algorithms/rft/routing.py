@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 #
 # This file is part of quantoniumos.
 #
-# This file is a "Covered File" under the "quantoniumos Research License –
+# This file is a "Covered File" under the "quantoniumos Research License â€“
 # Claims-Practicing Implementations (Non-Commercial)".
 #
 # You may use this file ONLY for research, academic, or teaching purposes.
@@ -20,7 +20,7 @@ Signal-analysis helper that selects an RFT variant based on detected signal
 characteristics.  This is a *separate* analysis layer from the profile-based
 selection inside ``quantonium_os_src.engine.RFTMW.select_optimal_transform``.
 
-IMPORTANT BOUNDARY NOTE (from README — March 2026)
+IMPORTANT BOUNDARY NOTE (from README â€” March 2026)
 ---------------------------------------------------
 This module provides routing *heuristics* based on signal-type labels and
 benchmark data.  It does **not** contain a single benchmark-trained oracle
@@ -29,7 +29,7 @@ that always reproduces the variant-shootout winners at runtime.
 The correct framing for the Claim 4 framework value is:
 
     The middleware architecture *can* route among a family of related
-    φ-derived bases.  The claim is not that one hard-coded router is
+    Ï†-derived bases.  The claim is not that one hard-coded router is
     already globally optimal.
 
 Shootout winners (``tests/variant_shootout.py``) for reference:
@@ -43,7 +43,7 @@ Shootout winners (``tests/variant_shootout.py``) for reference:
 
 Benchmarked codec results (``benchmarks/test_all_hybrids.py``):
 
-- H3 CASCADE:      0.673 BPP average, η=0 coherence, best general-purpose
+- H3 CASCADE:      0.673 BPP average, Î·=0 coherence, best general-purpose
 - FH5 ENTROPY_GUIDED: 0.406 BPP on edges, 50% improvement over baseline
 - H6 DICTIONARY:   49.9 dB PSNR, best quality for smooth signals
 
@@ -66,56 +66,56 @@ import numpy as np
 VARIANT_INFO = {
     0: {
         'name': 'STANDARD',
-        'formula': 'θ(k) = 2π{k/φ}',
+        'formula': 'Î¸(k) = 2Ï€{k/Ï†}',
         'properties': 'Golden ratio, QR-orthogonalized',
         'use_case': 'General compression',
         'latency_ms': 0.8,
     },
     1: {
         'name': 'HARMONIC',
-        'formula': 'θ(k) = 2πk³/N³',
+        'formula': 'Î¸(k) = 2Ï€kÂ³/NÂ³',
         'properties': 'Cubic chirp, harmonic structure',
         'use_case': 'Audio analysis, harmonic extraction',
         'latency_ms': 1.2,
     },
     2: {
         'name': 'FIBONACCI',
-        'formula': 'θ(k) = 2π·F(k mod 32)/φ^k',
+        'formula': 'Î¸(k) = 2Ï€Â·F(k mod 32)/Ï†^k',
         'properties': 'Fibonacci scaling',
         'use_case': 'Lattice crypto, integer structures',
         'latency_ms': 1.1,
     },
     3: {
         'name': 'CHAOTIC',
-        'formula': 'θ(k) = 2π·L(k)/k',
+        'formula': 'Î¸(k) = 2Ï€Â·L(k)/k',
         'properties': 'Lyapunov chaotic',
         'use_case': 'Diffusion, mixing layers',
         'latency_ms': 1.5,
     },
     4: {
         'name': 'PRIME',
-        'formula': 'θ(k) = 2π√(p_k)/k',
+        'formula': 'Î¸(k) = 2Ï€âˆš(p_k)/k',
         'properties': 'Prime-indexed',
         'use_case': 'Number theory, factorization',
         'latency_ms': 2.0,
     },
     5: {
         'name': 'ADAPTIVE',
-        'formula': 'θ(k) = 2πe^(-k/N)',
+        'formula': 'Î¸(k) = 2Ï€e^(-k/N)',
         'properties': 'Exponential decay',
         'use_case': 'Multi-scale analysis',
         'latency_ms': 1.3,
     },
     6: {
         'name': 'SYMBOLIC',
-        'formula': 'θ(k) = 2πφ^k mod 2π',
+        'formula': 'Î¸(k) = 2Ï€Ï†^k mod 2Ï€',
         'properties': 'Symbolic qubit',
         'use_case': 'Quantum state compression',
         'latency_ms': 1.0,
     },
     7: {
         'name': 'LOGARITHMIC',
-        'formula': 'θ(k) = 2πlog(1+k)',
+        'formula': 'Î¸(k) = 2Ï€log(1+k)',
         'properties': 'Log-periodic',
         'use_case': 'Scale-invariant signals',
         'latency_ms': 1.1,
@@ -123,7 +123,7 @@ VARIANT_INFO = {
     8: {
         'name': 'CASCADE',
         'formula': 'Multi-stage hierarchy',
-        'properties': 'η=0 zero coherence',
+        'properties': 'Î·=0 zero coherence',
         'use_case': 'Best RFT Variant (Internal)',
         'latency_ms': 0.57,
         'bpp': 0.673,
@@ -246,7 +246,7 @@ def select_best_variant(
         
     Examples:
         >>> select_best_variant('quantum')
-        8  # CASCADE for η=0 coherence
+        8  # CASCADE for Î·=0 coherence
         
         >>> select_best_variant('edges')
         11  # ENTROPY_GUIDED for 50% BPP improvement
@@ -263,13 +263,13 @@ def select_best_variant(
     
     # Base routing map
     routing_map = {
-        'general': 8,      # CASCADE - 0.673 BPP, η=0
+        'general': 8,      # CASCADE - 0.673 BPP, Î·=0
         'edges': 11,       # ENTROPY_GUIDED - 0.406 BPP on steps
         'smooth': 12,      # DICTIONARY - 49.9 dB PSNR
-        'quantum': 8,      # CASCADE - η=0 coherence for superposition
+        'quantum': 8,      # CASCADE - Î·=0 coherence for superposition
         'lattice': 2,      # FIBONACCI - integer structure alignment
         'chaotic': 3,      # CHAOTIC - Lyapunov mixing
-        'audio': 1,        # HARMONIC - k³ cubic chirp
+        'audio': 1,        # HARMONIC - kÂ³ cubic chirp
         'harmonic': 1,     # HARMONIC - explicit request
         'random': 8,       # CASCADE - general fallback
     }
@@ -317,7 +317,7 @@ def print_routing_guide():
     print("=" * 80)
     print()
     
-    print("Signal Type → Recommended Variant")
+    print("Signal Type â†’ Recommended Variant")
     print("-" * 80)
     
     signal_types = [

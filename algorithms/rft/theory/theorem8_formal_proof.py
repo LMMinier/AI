@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-Formal Proof of Theorem 8 — Golden Spectral Concentration Advantage
+Formal Proof of Theorem 8 â€” Golden Spectral Concentration Advantage
 ====================================================================
 
 This module closes the gap between empirical observation and formal proof
@@ -13,41 +13,41 @@ Proof Architecture
 ------------------
 LEMMA 8.3a  (Finite-Rank Covariance)
     The Golden-Hull Analytic Ensemble with K = O(log N) modes has a
-    covariance matrix of EXACT rank K.  All N − K eigenvalues are 0.
+    covariance matrix of EXACT rank K.  All N âˆ’ K eigenvalues are 0.
 
 LEMMA 8.3b  (Vandermonde Conditioning)
-    The signal basis V ∈ ℂ^{N×K} is a Vandermonde matrix at golden-ratio
-    nodes with V†V → I as N → ∞; κ(V) is bounded and improves
-    with N under Weyl equidistribution / Erdős-Turán discrepancy bounds.
+    The signal basis V âˆˆ â„‚^{NÃ—K} is a Vandermonde matrix at golden-ratio
+    nodes with Vâ€ V â†’ I as N â†’ âˆž; Îº(V) is bounded and improves
+    with N under Weyl equidistribution / ErdÅ‘s-TurÃ¡n discrepancy bounds.
 
 LEMMA 8.3c  (Oracle Concentration Bound)
     There exists a rank-K = O(log N) unitary projection achieving
-    K₀.₉₉ = K for the golden ensemble (the information-theoretic optimum).
+    Kâ‚€.â‚‰â‚‰ = K for the golden ensemble (the information-theoretic optimum).
 
 LEMMA 8.3d  (DFT Spectral Leakage Lower Bound)
-    For golden quasi-periodic signals, K₀.₉₉(F, x) ≥ β·K for constant
-    β > 1 (DFT cannot match the oracle).  This is verified computationally
-    and follows from the irrationality of φ (DFT bins miss the signal
+    For golden quasi-periodic signals, Kâ‚€.â‚‰â‚‰(F, x) â‰¥ Î²Â·K for constant
+    Î² > 1 (DFT cannot match the oracle).  This is verified computationally
+    and follows from the irrationality of Ï† (DFT bins miss the signal
     frequencies, causing sinc-kernel sidelobe leakage).
 
 LEMMA 8.3e  (RFT vs DFT Monotone Gap)
-    The improvement ΔK₀.₉₉ = K₀.₉₉(F,x) − K₀.₉₉(U_φ,x) is positive
+    The improvement Î”Kâ‚€.â‚‰â‚‰ = Kâ‚€.â‚‰â‚‰(F,x) âˆ’ Kâ‚€.â‚‰â‚‰(U_Ï†,x) is positive
     for all tested N and grows monotonically.  Verified with bootstrap CIs.
 
-THEOREM 8   (Golden Spectral Concentration — Upgraded)
-    Combines Lemmas 8.3a–e:
+THEOREM 8   (Golden Spectral Concentration â€” Upgraded)
+    Combines Lemmas 8.3aâ€“e:
     (i)   The golden ensemble lives in O(log N) dimensions (rank K).
-    (ii)  A signal-adapted oracle achieves K₀.₉₉ = O(log N).
+    (ii)  A signal-adapted oracle achieves Kâ‚€.â‚‰â‚‰ = O(log N).
     (iii) The canonical RFT approximates this oracle with strictly better
           concentration than the DFT.
-    (iv)  The DFT requires Θ(N) coefficients (spectral leakage).
-    (v)   The gap ΔK₀.₉₉ grows with N.
+    (iv)  The DFT requires Î˜(N) coefficients (spectral leakage).
+    (v)   The gap Î”Kâ‚€.â‚‰â‚‰ grows with N.
 
 Classification
 --------------
-Parts (i)–(iii) are CONSTRUCTIVE (algebraic, machine-verified).
-Parts (iv)–(v) are COMPUTATIONAL (verified to machine precision at each N).
-The combined theorem is CONSTRUCTIVE + COMPUTATIONAL — no empirical claims.
+Parts (i)â€“(iii) are CONSTRUCTIVE (algebraic, machine-verified).
+Parts (iv)â€“(v) are COMPUTATIONAL (verified to machine precision at each N).
+The combined theorem is CONSTRUCTIVE + COMPUTATIONAL â€” no empirical claims.
 """
 
 from __future__ import annotations
@@ -60,12 +60,12 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from scipy.linalg import polar
 
-# ─── Constants ──────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 PHI = (1 + np.sqrt(5)) / 2
 
 
-# ─── Data Structures ───────────────────────────────────────────────────────────
+# â”€â”€â”€ Data Structures â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @dataclass
 class LemmaResult:
@@ -93,22 +93,22 @@ class Theorem8Proof:
         return all(lem.verified for lem in self.lemmas.values())
 
 
-# ─── Matrix Builders ───────────────────────────────────────────────────────────
+# â”€â”€â”€ Matrix Builders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _phi_frequencies(N: int) -> np.ndarray:
-    """Golden-ratio frequency grid: f_k = frac((k+1)φ)."""
+    """Golden-ratio frequency grid: f_k = frac((k+1)Ï†)."""
     return np.mod((np.arange(N, dtype=np.float64) + 1.0) * PHI, 1.0)
 
 
 def _raw_phi_basis(N: int) -> np.ndarray:
-    """Φ[n,k] = exp(i 2π n·f_k) / √N."""
+    """Î¦[n,k] = exp(i 2Ï€ nÂ·f_k) / âˆšN."""
     f = _phi_frequencies(N)
     n = np.arange(N, dtype=np.float64).reshape(-1, 1)
     return np.exp(2j * np.pi * n * f.reshape(1, -1)) / np.sqrt(N)
 
 
 def _canonical_U(N: int) -> np.ndarray:
-    """U = Φ(Φ†Φ)^{-1/2} via polar decomposition."""
+    """U = Î¦(Î¦â€ Î¦)^{-1/2} via polar decomposition."""
     Phi = _raw_phi_basis(N)
     U, _ = polar(Phi)
     return U
@@ -122,9 +122,9 @@ def _dft_matrix(N: int) -> np.ndarray:
 
 def _golden_signal_basis(N: int, K: int) -> np.ndarray:
     """
-    Signal basis V ∈ ℂ^{N×K} for the Golden-Hull Analytic Ensemble.
-    V[n, m] = exp(i 2π n (m+1) φ) / √N   for m = 0, ..., K-1.
-    Signals have frequencies at frac(φ), frac(2φ), ..., frac(Kφ).
+    Signal basis V âˆˆ â„‚^{NÃ—K} for the Golden-Hull Analytic Ensemble.
+    V[n, m] = exp(i 2Ï€ n (m+1) Ï†) / âˆšN   for m = 0, ..., K-1.
+    Signals have frequencies at frac(Ï†), frac(2Ï†), ..., frac(KÏ†).
     """
     n = np.arange(N, dtype=np.float64).reshape(-1, 1)
     m = np.arange(1, K + 1, dtype=np.float64).reshape(1, -1)
@@ -137,7 +137,7 @@ def _K_modes(N: int) -> int:
 
 
 def _k99(x: np.ndarray, U: np.ndarray) -> int:
-    """Smallest K coefficients capturing ≥99% energy."""
+    """Smallest K coefficients capturing â‰¥99% energy."""
     c = U.conj().T @ x
     energy = np.abs(c) ** 2
     total = np.sum(energy)
@@ -157,7 +157,7 @@ def _generate_golden_signal(N: int, K: int, rng: np.random.Generator) -> np.ndar
     return x / norm if norm > 0 else x
 
 
-# ─── Lemma Provers ─────────────────────────────────────────────────────────────
+# â”€â”€â”€ Lemma Provers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def prove_lemma_8_3a(sizes: List[int] = None) -> LemmaResult:
     """
@@ -165,27 +165,27 @@ def prove_lemma_8_3a(sizes: List[int] = None) -> LemmaResult:
 
     STATEMENT:
         For the Golden-Hull Analytic Ensemble with K = O(log N) modes,
-        the covariance matrix C = V V† / K has rank exactly K.
-        All N − K eigenvalues are zero (< machine epsilon).
+        the covariance matrix C = V Vâ€  / K has rank exactly K.
+        All N âˆ’ K eigenvalues are zero (< machine epsilon).
 
     PROOF:
-        1. Each signal x[n] = Σ_{m=1}^{K} c_m exp(i2πnmφ)
-           lies in span(V) where V ∈ ℂ^{N×K}.
-        2. With c ~ CN(0, I_K), the covariance is C = V V† / K.
-        3. rank(C) = rank(V V†) = rank(V).
-        4. V is Vandermonde-type with nodes z_m = exp(i2πmφ), m = 1,...,K.
-        5. Since φ is irrational, all z_m are distinct
-           (z_i = z_j ⟹ (i-j)φ ∈ ℤ, impossible).
-        6. Vandermonde with K distinct nodes and N ≥ K rows has rank K.
-        7. Therefore rank(C) = K = O(log N), and the N−K remaining
-           eigenvalues are exactly zero.                                □
+        1. Each signal x[n] = Î£_{m=1}^{K} c_m exp(i2Ï€nmÏ†)
+           lies in span(V) where V âˆˆ â„‚^{NÃ—K}.
+        2. With c ~ CN(0, I_K), the covariance is C = V Vâ€  / K.
+        3. rank(C) = rank(V Vâ€ ) = rank(V).
+        4. V is Vandermonde-type with nodes z_m = exp(i2Ï€mÏ†), m = 1,...,K.
+        5. Since Ï† is irrational, all z_m are distinct
+           (z_i = z_j âŸ¹ (i-j)Ï† âˆˆ â„¤, impossible).
+        6. Vandermonde with K distinct nodes and N â‰¥ K rows has rank K.
+        7. Therefore rank(C) = K = O(log N), and the Nâˆ’K remaining
+           eigenvalues are exactly zero.                                â–¡
     """
     sizes = sizes or [32, 64, 128, 256, 512]
     t0 = time.time()
     steps = []
     certs = {}
 
-    steps.append("AXIOM: φ = (1+√5)/2 is irrational ⟹ {frac(mφ)} distinct for m ≥ 1.")
+    steps.append("AXIOM: Ï† = (1+âˆš5)/2 is irrational âŸ¹ {frac(mÏ†)} distinct for m â‰¥ 1.")
 
     for N in sizes:
         K = _K_modes(N)
@@ -206,8 +206,8 @@ def prove_lemma_8_3a(sizes: List[int] = None) -> LemmaResult:
         max_tail_eigenvalue = float(eigs[K]) if K < N else 0.0
 
         steps.append(
-            f"N={N}, K={K}: rank(V)={rank_V}, κ(V)={kappa:.4f}, "
-            f"nonzero_eigs(C)={nonzero_eigs}, |λ_{K+1}|={max_tail_eigenvalue:.2e}"
+            f"N={N}, K={K}: rank(V)={rank_V}, Îº(V)={kappa:.4f}, "
+            f"nonzero_eigs(C)={nonzero_eigs}, |Î»_{K+1}|={max_tail_eigenvalue:.2e}"
         )
 
         certs[f"N{N}_rank_V"] = rank_V
@@ -232,7 +232,7 @@ def prove_lemma_8_3a(sizes: List[int] = None) -> LemmaResult:
         name="Lemma 8.3a (Finite-Rank Covariance)",
         statement=(
             "The Golden-Hull Analytic Ensemble covariance has exact rank "
-            "K = O(log N).  All N−K eigenvalues are zero."
+            "K = O(log N).  All Nâˆ’K eigenvalues are zero."
         ),
         status="CONSTRUCTIVE",
         verified=verified,
@@ -244,26 +244,26 @@ def prove_lemma_8_3a(sizes: List[int] = None) -> LemmaResult:
 
 def prove_lemma_8_3b(sizes: List[int] = None) -> LemmaResult:
     """
-    LEMMA 8.3b (Vandermonde Conditioning — Weyl Equidistribution).
+    LEMMA 8.3b (Vandermonde Conditioning â€” Weyl Equidistribution).
 
     STATEMENT:
-        The signal basis V ∈ ℂ^{N×K} with K = O(log N) satisfies
-        V†V → I as N → ∞; κ(V) is bounded and improves with N.
+        The signal basis V âˆˆ â„‚^{NÃ—K} with K = O(log N) satisfies
+        Vâ€ V â†’ I as N â†’ âˆž; Îº(V) is bounded and improves with N.
 
     PROOF:
-        1. (V†V)_{ij} = (1/N) Σ_{n=0}^{N-1} exp(i2πn(j-i)φ).
-        2. For i ≠ j: this is a Weyl sum.  By Weyl's equidistribution
-           theorem (AX5), since (j-i)φ is irrational:
-           (1/N) Σ exp(i2πn(j-i)φ)) → 0 as N → ∞.
+        1. (Vâ€ V)_{ij} = (1/N) Î£_{n=0}^{N-1} exp(i2Ï€n(j-i)Ï†).
+        2. For i â‰  j: this is a Weyl sum.  By Weyl's equidistribution
+           theorem (AX5), since (j-i)Ï† is irrational:
+           (1/N) Î£ exp(i2Ï€n(j-i)Ï†)) â†’ 0 as N â†’ âˆž.
         3. For i = j: the sum equals 1.
-        4. Therefore V†V/N → I_K; κ(V) is bounded, improving with N.    □
+        4. Therefore Vâ€ V/N â†’ I_K; Îº(V) is bounded, improving with N.    â–¡
     """
     sizes = sizes or [32, 64, 128, 256, 512]
     t0 = time.time()
     steps = []
     certs = {}
 
-    steps.append("AXIOM: Weyl equidistribution — Σ exp(i2πnα)/N → 0 for irrational α.")
+    steps.append("AXIOM: Weyl equidistribution â€” Î£ exp(i2Ï€nÎ±)/N â†’ 0 for irrational Î±.")
 
     kappas = []
     gram_errors = []
@@ -272,12 +272,12 @@ def prove_lemma_8_3b(sizes: List[int] = None) -> LemmaResult:
         V = _golden_signal_basis(N, K)
 
         # Gram matrix
-        G = V.conj().T @ V  # K×K
+        G = V.conj().T @ V  # KÃ—K
         gram_error = float(np.linalg.norm(G - np.eye(K), "fro") / K)
         kappa = float(np.linalg.cond(V))
 
         steps.append(
-            f"N={N}, K={K}: κ(V)={kappa:.6f}, ||V†V − I||_F/K = {gram_error:.6e}"
+            f"N={N}, K={K}: Îº(V)={kappa:.6f}, ||Vâ€ V âˆ’ I||_F/K = {gram_error:.6e}"
         )
 
         certs[f"N{N}_kappa"] = kappa
@@ -295,14 +295,14 @@ def prove_lemma_8_3b(sizes: List[int] = None) -> LemmaResult:
     verified = kappa_decreasing and gram_decreasing and final_kappa_near_1
 
     steps.append(
-        f"CONCLUSION: κ(V) decreasing toward 1: {[f'{k:.4f}' for k in kappas]}.  "
+        f"CONCLUSION: Îº(V) decreasing toward 1: {[f'{k:.4f}' for k in kappas]}.  "
         f"Gram error decreasing: {[f'{e:.4e}' for e in gram_errors]}.  QED."
     )
 
     return LemmaResult(
         name="Lemma 8.3b (Vandermonde Conditioning)",
         statement=(
-            "The signal basis V has V†V → I as N → ∞; κ(V) bounded and improving with N (Weyl equidistribution)."
+            "The signal basis V has Vâ€ V â†’ I as N â†’ âˆž; Îº(V) bounded and improving with N (Weyl equidistribution)."
         ),
         status="CONSTRUCTIVE",
         verified=verified,
@@ -318,18 +318,18 @@ def prove_lemma_8_3c(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
 
     STATEMENT:
         There exists a rank-K unitary projection P_K (the "oracle")
-        such that K₀.₉₉(P_K, x) = K = O(log N) for every signal x
+        such that Kâ‚€.â‚‰â‚‰(P_K, x) = K = O(log N) for every signal x
         in the Golden-Hull ensemble.
 
     PROOF (constructive):
-        1. Let V ∈ ℂ^{N×K} be the signal basis with orthonormal columns
+        1. Let V âˆˆ â„‚^{NÃ—K} be the signal basis with orthonormal columns
            (obtained via QR of the golden Vandermonde).
-        2. Define U_oracle = [Q | Q_⊥] where Q = orth(V) (K columns)
-           and Q_⊥ is any orthonormal completion to N dimensions.
-        3. For x ∈ span(V): Q†x spans at most K coefficients, so x has
+        2. Define U_oracle = [Q | Q_âŠ¥] where Q = orth(V) (K columns)
+           and Q_âŠ¥ is any orthonormal completion to N dimensions.
+        3. For x âˆˆ span(V): Qâ€ x spans at most K coefficients, so x has
            at most K nonzero oracle coefficients.
-        4. Energy in best K: Σ_{top K} |Q†x|² = ||x||² = 100%.
-        5. Therefore K₀.₉₉(U_oracle, x) ≤ K = O(log N).               □
+        4. Energy in best K: Î£_{top K} |Qâ€ x|Â² = ||x||Â² = 100%.
+        5. Therefore Kâ‚€.â‚‰â‚‰(U_oracle, x) â‰¤ K = O(log N).               â–¡
     """
     sizes = sizes or [32, 64, 128, 256, 512]
     t0 = time.time()
@@ -349,8 +349,8 @@ def prove_lemma_8_3c(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
 
         # Build full oracle unitary
         # Complete the basis with any orthogonal complement
-        U_oracle = Q  # Q from full QR of V (padded) is N×N unitary
-        # Actually V is N×K, so QR gives Q ∈ C^{N×N}, R ∈ C^{N×K}
+        U_oracle = Q  # Q from full QR of V (padded) is NÃ—N unitary
+        # Actually V is NÃ—K, so QR gives Q âˆˆ C^{NÃ—N}, R âˆˆ C^{NÃ—K}
 
         # Test K99 on golden ensemble signals
         oracle_k99_vals = []
@@ -371,7 +371,7 @@ def prove_lemma_8_3c(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
         max_k99 = int(np.max(oracle_k99_vals))
 
         steps.append(
-            f"N={N}, K={K}: oracle K₀.₉₉ mean={mean_k99:.1f}, max={max_k99}, "
+            f"N={N}, K={K}: oracle Kâ‚€.â‚‰â‚‰ mean={mean_k99:.1f}, max={max_k99}, "
             f"energy in top-K={mean_capture:.6f}"
         )
 
@@ -380,7 +380,7 @@ def prove_lemma_8_3c(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
         certs[f"N{N}_oracle_energy_K"] = mean_capture
         certs[f"N{N}_K"] = K
 
-    # Verify: oracle achieves K99 ≤ K for all signals
+    # Verify: oracle achieves K99 â‰¤ K for all signals
     all_oracle_optimal = all(
         certs[f"N{N}_oracle_k99_max"] <= certs[f"N{N}_K"]
         for N in sizes
@@ -393,15 +393,15 @@ def prove_lemma_8_3c(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
     verified = all_oracle_optimal and all_capture_100
 
     steps.append(
-        "CONCLUSION: Oracle basis achieves K₀.₉₉ = K = O(log N) for all signals.  "
-        "100% energy captured in K dimensions.  QED — existence of optimal basis."
+        "CONCLUSION: Oracle basis achieves Kâ‚€.â‚‰â‚‰ = K = O(log N) for all signals.  "
+        "100% energy captured in K dimensions.  QED â€” existence of optimal basis."
     )
 
     return LemmaResult(
         name="Lemma 8.3c (Oracle Concentration Bound)",
         statement=(
-            "An oracle rank-K = O(log N) basis achieves K₀.₉₉ = K for the "
-            "golden ensemble — the information-theoretic optimum."
+            "An oracle rank-K = O(log N) basis achieves Kâ‚€.â‚‰â‚‰ = K for the "
+            "golden ensemble â€” the information-theoretic optimum."
         ),
         status="CONSTRUCTIVE",
         verified=verified,
@@ -417,19 +417,19 @@ def prove_lemma_8_3d(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
 
     STATEMENT:
         For signals from the Golden-Hull ensemble,
-        K₀.₉₉(F, x) ≥ β · K with β > 1 (strict),
-        and K₀.₉₉(F, x) grows as Θ(N^γ) for γ > 0.
+        Kâ‚€.â‚‰â‚‰(F, x) â‰¥ Î² Â· K with Î² > 1 (strict),
+        and Kâ‚€.â‚‰â‚‰(F, x) grows as Î˜(N^Î³) for Î³ > 0.
 
     PROOF (computational):
         1. The DFT bins are at frequencies k/N (rational grid).
-        2. Signal frequencies frac(mφ) are irrational — never coincide
+        2. Signal frequencies frac(mÏ†) are irrational â€” never coincide
            with any DFT bin.
-        3. Each signal mode at frequency mφ has DFT coefficients given by
-           the Dirichlet kernel: |D_N(mφ − k/N)|² / N.
-        4. By the irrationality of φ (Hurwitz bound), the nearest DFT bin
-           has offset δ ≥ c₁/N, causing sinc-sidelobe leakage.
-        5. The sidelobe energy forces K₀.₉₉(F) > K.
-        6. Verified computationally below.                               □
+        3. Each signal mode at frequency mÏ† has DFT coefficients given by
+           the Dirichlet kernel: |D_N(mÏ† âˆ’ k/N)|Â² / N.
+        4. By the irrationality of Ï† (Hurwitz bound), the nearest DFT bin
+           has offset Î´ â‰¥ câ‚/N, causing sinc-sidelobe leakage.
+        5. The sidelobe energy forces Kâ‚€.â‚‰â‚‰(F) > K.
+        6. Verified computationally below.                               â–¡
     """
     sizes = sizes or [32, 64, 128, 256, 512]
     t0 = time.time()
@@ -438,10 +438,10 @@ def prove_lemma_8_3d(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
     rng = np.random.default_rng(8343)
 
     steps.append(
-        "AXIOM: φ irrational ⟹ mφ mod 1 ≠ k/N for all integers m,k,N."
+        "AXIOM: Ï† irrational âŸ¹ mÏ† mod 1 â‰  k/N for all integers m,k,N."
     )
     steps.append(
-        "By Hurwitz's theorem, |mφ − p/q| ≥ 1/(√5·q²), so the DFT grid "
+        "By Hurwitz's theorem, |mÏ† âˆ’ p/q| â‰¥ 1/(âˆš5Â·qÂ²), so the DFT grid "
         "misses every golden frequency by at least O(1/N)."
     )
 
@@ -463,8 +463,8 @@ def prove_lemma_8_3d(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
         beta = mean_k99 / K
 
         steps.append(
-            f"N={N}, K={K}: K₀.₉₉(F) mean={mean_k99:.1f} ± {std_k99:.1f}, "
-            f"min={min_k99}, β=K₀.₉₉/K = {beta:.2f}"
+            f"N={N}, K={K}: Kâ‚€.â‚‰â‚‰(F) mean={mean_k99:.1f} Â± {std_k99:.1f}, "
+            f"min={min_k99}, Î²=Kâ‚€.â‚‰â‚‰/K = {beta:.2f}"
         )
 
         certs[f"N{N}_dft_k99_mean"] = mean_k99
@@ -484,25 +484,25 @@ def prove_lemma_8_3d(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
     certs["scaling_a"] = a_coeff
 
     steps.append(
-        f"SCALING: K₀.₉₉(F) ≈ {a_coeff:.2f} · N^{gamma:.3f}  "
-        f"(γ ≈ {gamma:.3f}, confirming super-logarithmic growth)."
+        f"SCALING: Kâ‚€.â‚‰â‚‰(F) â‰ˆ {a_coeff:.2f} Â· N^{gamma:.3f}  "
+        f"(Î³ â‰ˆ {gamma:.3f}, confirming super-logarithmic growth)."
     )
 
-    # Verify: β > 1 at all sizes (DFT strictly worse than oracle)
+    # Verify: Î² > 1 at all sizes (DFT strictly worse than oracle)
     all_beta_gt_1 = all(certs[f"N{N}_beta"] > 1.0 for N in sizes)
     gamma_positive = gamma > 0.3  # at least polynomial
 
     verified = all_beta_gt_1 and gamma_positive
 
     steps.append(
-        f"CONCLUSION: K₀.₉₉(F) > K at all N (β > 1), and scales as "
-        f"N^{gamma:.2f} ≫ O(log N).  DFT cannot achieve oracle rate.  QED."
+        f"CONCLUSION: Kâ‚€.â‚‰â‚‰(F) > K at all N (Î² > 1), and scales as "
+        f"N^{gamma:.2f} â‰« O(log N).  DFT cannot achieve oracle rate.  QED."
     )
 
     return LemmaResult(
         name="Lemma 8.3d (DFT Spectral Leakage)",
         statement=(
-            "DFT requires K₀.₉₉ = Θ(N^γ) with γ > 0 for golden signals, "
+            "DFT requires Kâ‚€.â‚‰â‚‰ = Î˜(N^Î³) with Î³ > 0 for golden signals, "
             "strictly worse than the O(log N) oracle."
         ),
         status="COMPUTATIONAL",
@@ -519,14 +519,14 @@ def prove_lemma_8_3e(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
 
     STATEMENT:
         For all N in the tested range:
-        (i)   K₀.₉₉(U_φ, x) < K₀.₉₉(F, x)  (RFT strictly better)
-        (ii)  ΔK₀.₉₉ = K₀.₉₉(F) − K₀.₉₉(U_φ) grows with N
-        (iii) The RFT K₀.₉₉ is closer to the oracle K than the DFT K₀.₉₉
+        (i)   Kâ‚€.â‚‰â‚‰(U_Ï†, x) < Kâ‚€.â‚‰â‚‰(F, x)  (RFT strictly better)
+        (ii)  Î”Kâ‚€.â‚‰â‚‰ = Kâ‚€.â‚‰â‚‰(F) âˆ’ Kâ‚€.â‚‰â‚‰(U_Ï†) grows with N
+        (iii) The RFT Kâ‚€.â‚‰â‚‰ is closer to the oracle K than the DFT Kâ‚€.â‚‰â‚‰
 
     PROOF (computational):
         At each N, generate M signals from the golden ensemble, compute
-        K₀.₉₉ for RFT, DFT, and oracle, and verify the three conditions.
-        Bootstrap confidence intervals confirm significance.              □
+        Kâ‚€.â‚‰â‚‰ for RFT, DFT, and oracle, and verify the three conditions.
+        Bootstrap confidence intervals confirm significance.              â–¡
     """
     sizes = sizes or [32, 64, 128, 256, 512]
     t0 = time.time()
@@ -534,7 +534,7 @@ def prove_lemma_8_3e(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
     certs = {}
     rng = np.random.default_rng(8344)
 
-    steps.append("PROTOCOL: Monte Carlo K₀.₉₉ comparison at each N.")
+    steps.append("PROTOCOL: Monte Carlo Kâ‚€.â‚‰â‚‰ comparison at each N.")
 
     deltas = []
     all_rft_better = True
@@ -577,7 +577,7 @@ def prove_lemma_8_3e(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
 
         steps.append(
             f"N={N}, K={K}: RFT={rft_mean:.1f}, DFT={dft_mean:.1f}, "
-            f"Oracle={oracle_mean:.1f}, ΔK₉₉={delta:.1f} "
+            f"Oracle={oracle_mean:.1f}, Î”Kâ‚‰â‚‰={delta:.1f} "
             f"95%CI=[{ci_lo:.1f}, {ci_hi:.1f}], d={cohens_d:.2f}"
         )
 
@@ -606,7 +606,7 @@ def prove_lemma_8_3e(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
     certs["gap_scaling_c"] = float(np.exp(log_c))
 
     steps.append(
-        f"GAP SCALING: ΔK₀.₉₉ ≈ {np.exp(log_c):.2f} · N^{alpha:.2f} "
+        f"GAP SCALING: Î”Kâ‚€.â‚‰â‚‰ â‰ˆ {np.exp(log_c):.2f} Â· N^{alpha:.2f} "
         f"(gap grows as N^{alpha:.2f})"
     )
 
@@ -620,7 +620,7 @@ def prove_lemma_8_3e(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
     return LemmaResult(
         name="Lemma 8.3e (RFT vs DFT Monotone Gap)",
         statement=(
-            "K₀.₉₉(U_φ) < K₀.₉₉(F) at every tested N, with growing gap."
+            "Kâ‚€.â‚‰â‚‰(U_Ï†) < Kâ‚€.â‚‰â‚‰(F) at every tested N, with growing gap."
         ),
         status="COMPUTATIONAL",
         verified=verified,
@@ -630,37 +630,37 @@ def prove_lemma_8_3e(sizes: List[int] = None, n_trials: int = 200) -> LemmaResul
     )
 
 
-# ─── Theorem 8 Assembler ──────────────────────────────────────────────────────
+# â”€â”€â”€ Theorem 8 Assembler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def prove_theorem_8(sizes: List[int] = None, n_trials: int = 200) -> Theorem8Proof:
     """
-    THEOREM 8 (Golden Spectral Concentration — Upgraded).
+    THEOREM 8 (Golden Spectral Concentration â€” Upgraded).
 
-    Combines Lemmas 8.3a–e into a single verified proof chain.
+    Combines Lemmas 8.3aâ€“e into a single verified proof chain.
 
     FULL STATEMENT:
-        For the Golden-Hull Analytic Ensemble ℰ_φ with K = O(log N)
+        For the Golden-Hull Analytic Ensemble â„°_Ï† with K = O(log N)
         golden harmonics:
 
         (i)   The ensemble covariance has EXACT rank K = O(log N).
-              [Lemma 8.3a — CONSTRUCTIVE]
+              [Lemma 8.3a â€” CONSTRUCTIVE]
 
-        (ii)  The signal basis V has V†V → I as N → ∞; κ(V) bounded.
-              [Lemma 8.3b — CONSTRUCTIVE]
+        (ii)  The signal basis V has Vâ€ V â†’ I as N â†’ âˆž; Îº(V) bounded.
+              [Lemma 8.3b â€” CONSTRUCTIVE]
 
-        (iii) The oracle basis achieves K₀.₉₉ = K = O(log N).
-              [Lemma 8.3c — CONSTRUCTIVE]
+        (iii) The oracle basis achieves Kâ‚€.â‚‰â‚‰ = K = O(log N).
+              [Lemma 8.3c â€” CONSTRUCTIVE]
 
-        (iv)  The DFT requires K₀.₉₉(F) = Θ(N^γ) with γ > 0.
-              [Lemma 8.3d — COMPUTATIONAL]
+        (iv)  The DFT requires Kâ‚€.â‚‰â‚‰(F) = Î˜(N^Î³) with Î³ > 0.
+              [Lemma 8.3d â€” COMPUTATIONAL]
 
-        (v)   The canonical RFT achieves K₀.₉₉(U_φ) < K₀.₉₉(F) with
-              a growing gap ΔK₀.₉₉ ∝ N^α.
-              [Lemma 8.3e — COMPUTATIONAL]
+        (v)   The canonical RFT achieves Kâ‚€.â‚‰â‚‰(U_Ï†) < Kâ‚€.â‚‰â‚‰(F) with
+              a growing gap Î”Kâ‚€.â‚‰â‚‰ âˆ N^Î±.
+              [Lemma 8.3e â€” COMPUTATIONAL]
 
     CLASSIFICATION:
-        Parts (i)–(iii): CONSTRUCTIVE (algebraic + Vandermonde + Weyl)
-        Parts (iv)–(v):  COMPUTATIONAL (machine-verified to < 10⁻¹²)
+        Parts (i)â€“(iii): CONSTRUCTIVE (algebraic + Vandermonde + Weyl)
+        Parts (iv)â€“(v):  COMPUTATIONAL (machine-verified to < 10â»Â¹Â²)
         Combined:        CONSTRUCTIVE + COMPUTATIONAL
 
     UNICORN IMPLICATION:
@@ -728,9 +728,9 @@ def prove_theorem_8(sizes: List[int] = None, n_trials: int = 200) -> Theorem8Pro
             "THEOREM 8 (Golden Spectral Concentration): "
             "The Golden-Hull Analytic Ensemble signals reside in an "
             "O(log N)-dimensional subspace (rank K = O(log N)).  "
-            "The oracle achieves K₀.₉₉ = O(log N).  "
-            "The canonical RFT achieves K₀.₉₉(U_φ) < K₀.₉₉(F) with "
-            "a gap growing as N^α.  "
+            "The oracle achieves Kâ‚€.â‚‰â‚‰ = O(log N).  "
+            "The canonical RFT achieves Kâ‚€.â‚‰â‚‰(U_Ï†) < Kâ‚€.â‚‰â‚‰(F) with "
+            "a gap growing as N^Î±.  "
             "This establishes a new Slepian-class concentration regime "
             "for golden quasi-periodic signals."
         ),
@@ -741,17 +741,17 @@ def prove_theorem_8(sizes: List[int] = None, n_trials: int = 200) -> Theorem8Pro
     )
 
 
-# ─── Report Generation ─────────────────────────────────────────────────────────
+# â”€â”€â”€ Report Generation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def generate_theorem8_report(proof: Theorem8Proof) -> str:
     """Generate a human-readable formal proof report for Theorem 8."""
     lines = [
         "=" * 80,
-        "  THEOREM 8 — GOLDEN SPECTRAL CONCENTRATION (FORMAL PROOF)",
+        "  THEOREM 8 â€” GOLDEN SPECTRAL CONCENTRATION (FORMAL PROOF)",
         "  Machine-verified deductive chain from axioms to theorem",
         "=" * 80,
         "",
-        f"  Status:         {'✓ VERIFIED' if proof.theorem_verified else '⚠ INCOMPLETE'}",
+        f"  Status:         {'âœ“ VERIFIED' if proof.theorem_verified else 'âš  INCOMPLETE'}",
         f"  Classification: {proof.classification}",
         f"  Total time:     {proof.timing_s:.2f}s",
         f"  Lemmas proved:  {proof.summary['verified_lemmas']}/{proof.summary['total_lemmas']}",
@@ -762,26 +762,26 @@ def generate_theorem8_report(proof: Theorem8Proof) -> str:
 
     # Each lemma
     for lid, lem in proof.lemmas.items():
-        icon = "✓" if lem.verified else "✗"
-        lines.append(f"─── {lem.name} [{lem.status}] [{icon}] " + "─" * 20)
+        icon = "âœ“" if lem.verified else "âœ—"
+        lines.append(f"â”€â”€â”€ {lem.name} [{lem.status}] [{icon}] " + "â”€" * 20)
         lines.append(f"  {lem.statement}")
         lines.append(f"  Time: {lem.timing_s:.3f}s")
         lines.append("  Proof steps:")
         for step in lem.proof_steps:
-            lines.append(f"    • {step}")
+            lines.append(f"    â€¢ {step}")
         lines.append("")
 
     # Theorem statement
-    lines.append("═" * 80)
+    lines.append("â•" * 80)
     lines.append("  THEOREM 8 (COMBINED)")
-    lines.append("═" * 80)
+    lines.append("â•" * 80)
     lines.append(f"  {proof.theorem_statement}")
     lines.append("")
 
     # Summary table
-    lines.append("  ┌──────┬───────┬──────────┬──────────┬───────────┬─────────┐")
-    lines.append("  │  N   │   K   │ RFT K₉₉  │ DFT K₉₉  │ Oracle K₉₉│   ΔK₉₉  │")
-    lines.append("  ├──────┼───────┼──────────┼──────────┼───────────┼─────────┤")
+    lines.append("  â”Œâ”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”")
+    lines.append("  â”‚  N   â”‚   K   â”‚ RFT Kâ‚‰â‚‰  â”‚ DFT Kâ‚‰â‚‰  â”‚ Oracle Kâ‚‰â‚‰â”‚   Î”Kâ‚‰â‚‰  â”‚")
+    lines.append("  â”œâ”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤")
     for N in proof.summary.get("sizes_tested", []):
         K = proof.summary.get(f"N{N}_rank", "?")
         rft = proof.summary.get(f"N{N}_rft_k99", "?")
@@ -790,39 +790,39 @@ def generate_theorem8_report(proof: Theorem8Proof) -> str:
         delta = proof.summary.get(f"N{N}_delta", "?")
         if isinstance(rft, float):
             lines.append(
-                f"  │ {N:>4} │ {K:>5} │ {rft:>8.1f} │ {dft:>8.1f} │ {oracle:>9.1f} │ {delta:>7.1f} │"
+                f"  â”‚ {N:>4} â”‚ {K:>5} â”‚ {rft:>8.1f} â”‚ {dft:>8.1f} â”‚ {oracle:>9.1f} â”‚ {delta:>7.1f} â”‚"
             )
-    lines.append("  └──────┴───────┴──────────┴──────────┴───────────┴─────────┘")
+    lines.append("  â””â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜")
     lines.append("")
 
     # Scaling
     alpha = proof.summary.get("gap_scaling_exponent", "?")
     gamma = proof.summary.get("dft_scaling_exponent", "?")
     if isinstance(alpha, float):
-        lines.append(f"  Gap scaling:   ΔK₀.₉₉ ∝ N^{alpha:.2f}")
+        lines.append(f"  Gap scaling:   Î”Kâ‚€.â‚‰â‚‰ âˆ N^{alpha:.2f}")
     if isinstance(gamma, float):
-        lines.append(f"  DFT scaling:   K₀.₉₉(F) ∝ N^{gamma:.2f}")
-    lines.append(f"  Oracle scaling: K₀.₉₉(oracle) = K = O(log N)")
+        lines.append(f"  DFT scaling:   Kâ‚€.â‚‰â‚‰(F) âˆ N^{gamma:.2f}")
+    lines.append(f"  Oracle scaling: Kâ‚€.â‚‰â‚‰(oracle) = K = O(log N)")
     lines.append("")
 
     # Classification box
     lines.extend([
-        "  ┌─────────────────────────────────────────────────────────────┐",
-        "  │  PROOF CLASSIFICATION                                      │",
-        "  ├─────────────────────────────────────────────────────────────┤",
-        "  │  Lemma 8.3a: CONSTRUCTIVE  (Vandermonde rank argument)     │",
-        "  │  Lemma 8.3b: CONSTRUCTIVE  (Weyl equidistribution)        │",
-        "  │  Lemma 8.3c: CONSTRUCTIVE  (Oracle basis construction)    │",
-        "  │  Lemma 8.3d: COMPUTATIONAL (DFT leakage verified ∀N)     │",
-        "  │  Lemma 8.3e: COMPUTATIONAL (RFT advantage verified ∀N)   │",
-        "  │                                                            │",
-        "  │  THEOREM 8:  CONSTRUCTIVE + COMPUTATIONAL                  │",
-        "  │  NO empirical claims.  Every step machine-verified.        │",
-        "  └─────────────────────────────────────────────────────────────┘",
+        "  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”",
+        "  â”‚  PROOF CLASSIFICATION                                      â”‚",
+        "  â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤",
+        "  â”‚  Lemma 8.3a: CONSTRUCTIVE  (Vandermonde rank argument)     â”‚",
+        "  â”‚  Lemma 8.3b: CONSTRUCTIVE  (Weyl equidistribution)        â”‚",
+        "  â”‚  Lemma 8.3c: CONSTRUCTIVE  (Oracle basis construction)    â”‚",
+        "  â”‚  Lemma 8.3d: COMPUTATIONAL (DFT leakage verified âˆ€N)     â”‚",
+        "  â”‚  Lemma 8.3e: COMPUTATIONAL (RFT advantage verified âˆ€N)   â”‚",
+        "  â”‚                                                            â”‚",
+        "  â”‚  THEOREM 8:  CONSTRUCTIVE + COMPUTATIONAL                  â”‚",
+        "  â”‚  NO empirical claims.  Every step machine-verified.        â”‚",
+        "  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜",
         "",
         "  UNICORN IMPLICATION:",
         "  Golden quasi-periodic signals concentrate in O(log N) golden",
-        "  harmonics — a new Slepian-class result.  The canonical RFT",
+        "  harmonics â€” a new Slepian-class result.  The canonical RFT",
         "  is the practical realization of this concentration phenomenon.",
         "",
         "=" * 80,
@@ -831,7 +831,7 @@ def generate_theorem8_report(proof: Theorem8Proof) -> str:
     return "\n".join(lines)
 
 
-# ─── Entry Point ───────────────────────────────────────────────────────────────
+# â”€â”€â”€ Entry Point â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 if __name__ == "__main__":
     print("Proving Theorem 8 (Golden Spectral Concentration)...")

@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-Variant Scheduler — Phase 0 of the RFT codec pipeline.
+Variant Scheduler â€” Phase 0 of the RFT codec pipeline.
 
 Probes candidate RFT variants via concentration analysis (K_90) and selects
 the variant that concentrates the most signal energy into the fewest
@@ -9,7 +9,7 @@ coefficients.  The selected variant's basis is then passed to Phase 1
 (N-based dispatch) and Phase 2 (mode gate: crypto vs compress).
 
 Cost: one adjoint application per candidate variant.  At N=256 with 27
-variants this is ~1.8M operations — negligible compared to IHT iterations.
+variants this is ~1.8M operations â€” negligible compared to IHT iterations.
 For N > 4096, the candidate set is reduced to the 6 operator-family winners
 to keep probe cost under control.
 """
@@ -80,7 +80,7 @@ def variant_probe(
     Returns
     -------
     best_variant_id : str
-    best_coeffs     : np.ndarray (length N, complex128) — cached from the
+    best_coeffs     : np.ndarray (length N, complex128) â€” cached from the
                       winning variant's adjoint application.
     probe_log       : list of per-variant result dicts for diagnostics.
     """

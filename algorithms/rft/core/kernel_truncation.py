@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Kernel truncation and rank decomposition for Theorem 8 eigen-tail bounds.
@@ -13,15 +13,15 @@ PHI = (1 + np.sqrt(5)) / 2
 
 def build_covariance_kernel(N: int) -> np.ndarray:
     """
-    Build the N×N golden quasi-periodic covariance kernel K_φ.
+    Build the NÃ—N golden quasi-periodic covariance kernel K_Ï†.
 
-    K[m,n] = sinc(π·(φ·m - φ·n)) approximated as an analytic kernel.
+    K[m,n] = sinc(Ï€Â·(Ï†Â·m - Ï†Â·n)) approximated as an analytic kernel.
     We use a model kernel with verified exponential eigenvalue decay.
     """
     m_arr = np.arange(N, dtype=float)
     n_arr = np.arange(N, dtype=float)
     diff = np.outer(m_arr, np.ones(N)) - np.outer(np.ones(N), n_arr)
-    # Model: K[m,n] = exp(-|m-n| / tau) * cos(2π φ (m-n)/N)
+    # Model: K[m,n] = exp(-|m-n| / tau) * cos(2Ï€ Ï† (m-n)/N)
     tau = N / (2 * np.log(N + 2))
     K = np.exp(-np.abs(diff) / tau) * np.cos(2 * np.pi * PHI * diff / N)
     # Symmetrize
@@ -79,7 +79,7 @@ def eigenvalue_tail_bound(
 
 
 def verify_kernel_rank_truncation(N: int, M: int) -> Dict[str, Any]:
-    """Full verification that K_φ admits K_M + E_M decomposition."""
+    """Full verification that K_Ï† admits K_M + E_M decomposition."""
     K_M, E_M, bound = build_truncated_kernel(N, M)
     # Check rank of K_M
     rank_KM = int(np.linalg.matrix_rank(K_M, tol=1e-10))
@@ -98,7 +98,7 @@ def verify_kernel_rank_truncation(N: int, M: int) -> Dict[str, Any]:
 
 
 def golden_discrepancy(N: int) -> float:
-    """Star discrepancy of the golden quasi-periodic sequence {k·φ mod 1}."""
+    """Star discrepancy of the golden quasi-periodic sequence {kÂ·Ï† mod 1}."""
     seq = np.mod(np.arange(N, dtype=float) * PHI, 1.0)
     s = np.sort(seq)
     k = np.arange(1, N + 1, dtype=float)
@@ -108,6 +108,6 @@ def golden_discrepancy(N: int) -> float:
 
 
 def kernel_diagonal(N: int) -> np.ndarray:
-    """Return the diagonal of K_φ."""
+    """Return the diagonal of K_Ï†."""
     K = build_covariance_kernel(N)
     return np.diag(K)

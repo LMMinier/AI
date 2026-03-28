@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 """
 Comprehensive Crypto Validation Suite
@@ -42,9 +42,9 @@ try:
     from algorithms.rft.quantum_inspired.geometric_waveform_hash import GeometricWaveformHash
     from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
     
-    print("✓ All validation modules imported successfully")
+    print("âœ“ All validation modules imported successfully")
 except ImportError as e:
-    print(f"✗ Failed to import validation modules: {e}")
+    print(f"âœ— Failed to import validation modules: {e}")
     sys.exit(1)
 
 
@@ -74,7 +74,7 @@ class ComprehensiveCryptoSuite:
     
     def validate_paper_compliance(self) -> Dict[str, Any]:
         """Comprehensive validation against research paper claims"""
-        print("📋 Validating Paper Compliance...")
+        print("ðŸ“‹ Validating Paper Compliance...")
         
         # Test Enhanced RFT Crypto v2
         test_key = b"PAPER_COMPLIANCE_TEST_KEY_32BYTE"
@@ -139,11 +139,11 @@ class ComprehensiveCryptoSuite:
         # Overall compliance
         all_tests_pass = all(test.get('pass', False) for test in compliance.values())
         
-        print(f"  Message avalanche: {'✓' if compliance['message_avalanche']['pass'] else '✗'}")
-        print(f"  Key avalanche: {'✓' if compliance['key_avalanche']['pass'] else '✗'}")
-        print(f"  Throughput: {'✓' if compliance['throughput']['pass'] else '✗'}")
-        print(f"  Unitarity: {'✓' if compliance['unitarity']['pass'] else '✗'}")
-        print(f"  Overall compliance: {'✓ PASS' if all_tests_pass else '✗ FAIL'}")
+        print(f"  Message avalanche: {'âœ“' if compliance['message_avalanche']['pass'] else 'âœ—'}")
+        print(f"  Key avalanche: {'âœ“' if compliance['key_avalanche']['pass'] else 'âœ—'}")
+        print(f"  Throughput: {'âœ“' if compliance['throughput']['pass'] else 'âœ—'}")
+        print(f"  Unitarity: {'âœ“' if compliance['unitarity']['pass'] else 'âœ—'}")
+        print(f"  Overall compliance: {'âœ“ PASS' if all_tests_pass else 'âœ— FAIL'}")
         
         return {
             'individual_tests': compliance,
@@ -154,7 +154,7 @@ class ComprehensiveCryptoSuite:
     
     def run_integration_tests(self) -> Dict[str, Any]:
         """Run integration tests between components"""
-        print("🔗 Running Integration Tests...")
+        print("ðŸ”— Running Integration Tests...")
         
         integration_results = {}
         
@@ -273,7 +273,7 @@ class ComprehensiveCryptoSuite:
     
     def generate_comprehensive_report(self) -> Dict[str, Any]:
         """Generate comprehensive validation report"""
-        print("📊 Generating Comprehensive Report...")
+        print("ðŸ“Š Generating Comprehensive Report...")
         
         # Calculate overall scores
         scores = {
@@ -352,7 +352,7 @@ class ComprehensiveCryptoSuite:
         
         print(f"  Overall Score: {overall_score:.1%}")
         print(f"  Grade: {grade}")
-        print("  Production Ready: ✗ NO (research prototype only)")
+        print("  Production Ready: âœ— NO (research prototype only)")
         
         return report
     
@@ -445,7 +445,7 @@ class ComprehensiveCryptoSuite:
         print("=" * 80)
         print(f"Total Time: {total_time/60:.1f} minutes")
         print(f"Overall Grade: {self.results['comprehensive_report']['grade']}")
-        print("Production Ready: ✗ NO (research prototype only)")
+        print("Production Ready: âœ— NO (research prototype only)")
         
         return self.results
 
@@ -486,9 +486,9 @@ def main():
     with open(summary_file, 'w') as f:
         json.dump(summary, f, indent=2)
     
-    print(f"\n📊 Comprehensive results saved to: {main_report_file}")
-    print(f"📊 Timestamped copy: {timestamped_file}")
-    print(f"📋 Summary report: {summary_file}")
+    print(f"\nðŸ“Š Comprehensive results saved to: {main_report_file}")
+    print(f"ðŸ“Š Timestamped copy: {timestamped_file}")
+    print(f"ðŸ“‹ Summary report: {summary_file}")
     
     # Exit with appropriate code
     # The suite completes successfully regardless; lack of production readiness is reported above

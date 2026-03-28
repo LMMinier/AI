@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Patent Variant Discovery Benchmark
@@ -57,7 +57,7 @@ def gen_harmonic(N, f0=100.0):
 
 
 def gen_phyllotaxis(N, spirals=8):
-    """Phyllotaxis phase sequence using 2π/φ² ≈ 137.5° (complement 2π/φ ≈ 222.5°)."""
+    """Phyllotaxis phase sequence using 2Ï€/Ï†Â² â‰ˆ 137.5Â° (complement 2Ï€/Ï† â‰ˆ 222.5Â°)."""
     t = np.linspace(0, 1, N)
     x = np.zeros(N)
     for s in range(1, spirals + 1):
@@ -311,7 +311,7 @@ def benchmark_all_variants():
             print(f"{psnr:<12.2f}", end='')
         
         # Highlight best patent variant
-        marker = "★" if best_overall in PATENT_VARIANTS else " "
+        marker = "â˜…" if best_overall in PATENT_VARIANTS else " "
         print(f"| {marker} {best_patent:<25} ({best_patent_psnr:.2f} dB)")
     
     print("-" * 100)
@@ -358,8 +358,8 @@ def benchmark_all_variants():
         improvement = best_psnr - max(fft_psnr, dct_psnr)
         vs_golden = best_psnr - golden_psnr
         
-        symbol = "★" if improvement > 0 else " "
-        print(f"  {symbol} {vinfo['name']:<25} → {best_sig:<15} ({best_psnr:.1f} dB, +{improvement:.1f} vs FFT/DCT, {vs_golden:+.1f} vs golden)")
+        symbol = "â˜…" if improvement > 0 else " "
+        print(f"  {symbol} {vinfo['name']:<25} â†’ {best_sig:<15} ({best_psnr:.1f} dB, +{improvement:.1f} vs FFT/DCT, {vs_golden:+.1f} vs golden)")
     
     print("=" * 100)
     

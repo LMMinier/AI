@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Experiment 3: Classifier Calibration
@@ -354,7 +354,7 @@ def run_experiment():
     for s in samples:
         pred, oracle = opt_preds[s.signal_name]
         is_match = (pred == oracle) or (pred == 'rft' and oracle.startswith('rft_'))
-        print(f"{s.signal_name:<20} {pred:<10} {oracle:<15} {'✓' if is_match else '✗'}")
+        print(f"{s.signal_name:<20} {pred:<10} {oracle:<15} {'âœ“' if is_match else 'âœ—'}")
     
     print("-" * 60)
     print()
@@ -379,10 +379,10 @@ def run_experiment():
         if cls in feature_stats:
             feats = feature_stats[cls]
             print(f"\n{cls.upper()} (n={len(feats)}):")
-            print(f"  spectral_spread:     {np.mean([f.spectral_spread for f in feats]):.3f} ± {np.std([f.spectral_spread for f in feats]):.3f}")
-            print(f"  golden_ratio_score:  {np.mean([f.golden_ratio_score for f in feats]):.3f} ± {np.std([f.golden_ratio_score for f in feats]):.3f}")
-            print(f"  harmonic_score:      {np.mean([f.harmonic_score for f in feats]):.3f} ± {np.std([f.harmonic_score for f in feats]):.3f}")
-            print(f"  periodicity_score:   {np.mean([f.periodicity_score for f in feats]):.3f} ± {np.std([f.periodicity_score for f in feats]):.3f}")
+            print(f"  spectral_spread:     {np.mean([f.spectral_spread for f in feats]):.3f} Â± {np.std([f.spectral_spread for f in feats]):.3f}")
+            print(f"  golden_ratio_score:  {np.mean([f.golden_ratio_score for f in feats]):.3f} Â± {np.std([f.golden_ratio_score for f in feats]):.3f}")
+            print(f"  harmonic_score:      {np.mean([f.harmonic_score for f in feats]):.3f} Â± {np.std([f.harmonic_score for f in feats]):.3f}")
+            print(f"  periodicity_score:   {np.mean([f.periodicity_score for f in feats]):.3f} Â± {np.std([f.periodicity_score for f in feats]):.3f}")
     
     print("\n" + "=" * 80)
     print("RECOMMENDATIONS")
@@ -390,10 +390,10 @@ def run_experiment():
     
     improvement = best_acc - current_acc
     print(f"\n1. Update thresholds in signal_classifier.py:")
-    print(f"   - periodicity_threshold: 0.3 → {best_params['periodicity']:.3f}")
-    print(f"   - sparsity_threshold: 0.3 → {best_params['sparsity']:.3f}")
-    print(f"   - golden_threshold: 0.5 → {best_params['golden']:.3f}")
-    print(f"\n2. Expected accuracy improvement: {100*current_acc:.1f}% → {100*best_acc:.1f}% (+{100*improvement:.1f}%)")
+    print(f"   - periodicity_threshold: 0.3 â†’ {best_params['periodicity']:.3f}")
+    print(f"   - sparsity_threshold: 0.3 â†’ {best_params['sparsity']:.3f}")
+    print(f"   - golden_threshold: 0.5 â†’ {best_params['golden']:.3f}")
+    print(f"\n2. Expected accuracy improvement: {100*current_acc:.1f}% â†’ {100*best_acc:.1f}% (+{100*improvement:.1f}%)")
     
     if best_acc < 0.7:
         print("\n3. WARNING: Even calibrated accuracy is below 70%")

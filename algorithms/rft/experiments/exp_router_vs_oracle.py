@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Experiment 4: Router vs Oracle on PSNR
@@ -10,10 +10,10 @@ For each signal:
 1. Compute PSNR for ALL transforms at fixed compression ratio
 2. Oracle = best PSNR across all transforms
 3. Router = PSNR for classifier's pick
-4. Measure Δ = oracle - router
+4. Measure Î” = oracle - router
 
-If Δ is small (<0.5 dB average), the router is doing something real.
-If Δ is large, the classifier needs calibration.
+If Î” is small (<0.5 dB average), the router is doing something real.
+If Î” is large, the classifier needs calibration.
 
 This directly answers: "Does the router pick something close to optimal?"
 """
@@ -189,7 +189,7 @@ def run_experiment():
     results = []
     router = AdaptiveRouter(enable_rft=True, enable_adaptive=True)
     
-    print(f"{'Signal':<20} {'Oracle Best':<15} {'Router Pick':<15} {'Oracle PSNR':<12} {'Router PSNR':<12} {'Δ (dB)':<10}")
+    print(f"{'Signal':<20} {'Oracle Best':<15} {'Router Pick':<15} {'Oracle PSNR':<12} {'Router PSNR':<12} {'Î” (dB)':<10}")
     print("-" * 90)
     
     total_delta = 0
@@ -271,11 +271,11 @@ def run_experiment():
     print("=" * 90)
     
     if avg_delta < 0.5:
-        print("✓ Router is performing well (<0.5 dB average gap from oracle)")
+        print("âœ“ Router is performing well (<0.5 dB average gap from oracle)")
     elif avg_delta < 2.0:
-        print("⚠ Router needs calibration (0.5-2.0 dB gap)")
+        print("âš  Router needs calibration (0.5-2.0 dB gap)")
     else:
-        print("✗ Router is NOT working (>2.0 dB gap from oracle)")
+        print("âœ— Router is NOT working (>2.0 dB gap from oracle)")
     
     print()
     print("Confusion matrix (rows=oracle, cols=router):")

@@ -273,5 +273,5 @@ print(f"Canonical RFT magnitude match: {np.allclose(np.abs(canonical_x), np.abs(
 
 ## License
 
-AGPL-3.0-or-later for the native module.
-ASM kernels from algorithms/rft/kernels/ are under LicenseRef-quantoniumos-Claims-NC.
+LicenseRef-quantoniumos-Claims-NC for the native module.
+ASM kernels from algorithms/rft/kernels/ are also under LicenseRef-quantoniumos-Claims-NC.

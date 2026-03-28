@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 RFT-Wavelet Hybrid for Medical Image Denoising
@@ -9,8 +9,8 @@ Combines wavelet multi-scale decomposition with RFT resonance filtering
 for improved MRI/CT denoising under Rician and Poisson noise models.
 
 Strategy:
-1. Wavelet decomposition (multi-level Haar) → separates scales
-2. RFT filtering on high-frequency subbands → exploits quasi-periodicity in edges
+1. Wavelet decomposition (multi-level Haar) â†’ separates scales
+2. RFT filtering on high-frequency subbands â†’ exploits quasi-periodicity in edges
 3. Adaptive soft thresholding based on noise model
 4. BayesShrink-style variance estimation
 
@@ -18,7 +18,7 @@ The key insight: wavelets excel at separating scales, but RFT can better
 model the quasi-periodic structure in tissue boundaries and anatomy edges.
 
 Copyright (C) 2025 Luis M. Minier / quantoniumos
-Licensed under AGPL-3.0-or-later
+Licensed under LicenseRef-quantoniumos-Claims-NC
 """
 
 import numpy as np
@@ -102,7 +102,7 @@ def _estimate_noise_variance(subband: np.ndarray, method: str = "mad") -> float:
     Uses Median Absolute Deviation (MAD) estimator, robust to outliers.
     """
     if method == "mad":
-        # MAD estimator: σ = MAD / 0.6745
+        # MAD estimator: Ïƒ = MAD / 0.6745
         mad = np.median(np.abs(subband - np.median(subband)))
         return (mad / 0.6745) ** 2
     else:
@@ -175,7 +175,7 @@ def _rft_filter_subband(subband: np.ndarray, noise_var: float) -> np.ndarray:
         full_coeffs[:, j] = rft_forward(row_coeffs[:, j])
     
     # Wiener-style filtering in RFT domain
-    # H(ω) = |S(ω)|² / (|S(ω)|² + σ²)
+    # H(Ï‰) = |S(Ï‰)|Â² / (|S(Ï‰)|Â² + ÏƒÂ²)
     # Approximation: use magnitude as signal power estimate
     power = np.abs(full_coeffs) ** 2
     # Add small epsilon to avoid division by zero
@@ -312,7 +312,7 @@ def rft_wavelet_denoise_2d(noisy_image: np.ndarray,
         else:
             threshold_mult = 1.0
         
-        # BayesShrink threshold: σ²_n / σ_signal
+        # BayesShrink threshold: ÏƒÂ²_n / Ïƒ_signal
         signal_var = max(np.var(LH) - noise_var, 1e-10)
         bayes_threshold = threshold_mult * noise_var / np.sqrt(signal_var)
         

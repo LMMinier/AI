@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Production-Ready Hybrid Cascade Transforms
@@ -11,7 +11,7 @@ Implements winning hybrid variants from comprehensive benchmark testing:
 - H6 Dictionary Learning: Best PSNR on smooth signals
 
 Copyright (C) 2025 Luis M. Minier / quantoniumos
-Licensed under AGPL-3.0-or-later
+Licensed under LicenseRef-quantoniumos-Claims-NC
 """
 
 import numpy as np
@@ -19,7 +19,7 @@ from typing import Tuple, Optional
 from dataclasses import dataclass
 import time
 
-# Prefer native CASM→C++ optimized RFT; fall back to Python
+# Prefer native CASMâ†’C++ optimized RFT; fall back to Python
 try:
     from algorithms.rft.kernels.python_bindings.optimized_rft import (
         OptimizedRFT, RFT_OPT_AVX2, RFT_OPT_PARALLEL,
@@ -71,7 +71,7 @@ class H3HierarchicalCascade:
     
     Zero-coherence structure/texture decomposition achieving:
     - 0.673 BPP average compression
-    - η = 0 (no coherence violations)
+    - Î· = 0 (no coherence violations)
     - 0.60 ms average latency
     - Works across all signal types
     
@@ -81,12 +81,12 @@ class H3HierarchicalCascade:
         
     Properties:
         1. Sequential decomposition: structure via moving average, texture as residual
-        2. Zero coherence: η = 0 (no inter-basis competition between DCT/RFT domains)
+        2. Zero coherence: Î· = 0 (no inter-basis competition between DCT/RFT domains)
         3. Optimal sparsity: Each domain processes ideal characteristics
         
     Note on Energy Preservation:
         This implementation uses moving average decomposition for efficiency.
-        For EXACT energy preservation ||x||² = ||x_struct||² + ||x_texture||² + ||x_residual||²,
+        For EXACT energy preservation ||x||Â² = ||x_struct||Â² + ||x_texture||Â² + ||x_residual||Â²,
         use orthonormal basis projections as in Theorem 4.1 (PHI_RFT_PROOFS.tex).
         The moving average approach gives near-orthogonal components but not exact Parseval identity.
     
@@ -107,7 +107,7 @@ class H3HierarchicalCascade:
         """
         self.kernel_size_ratio = kernel_size_ratio
         self.variant_name = "H3_Hierarchical_Cascade"
-        # Instantiate native RFT if available (uses CASM→C++ pipeline)
+        # Instantiate native RFT if available (uses CASMâ†’C++ pipeline)
         self.rft = None
         if _RFT_NATIVE:
             try:
@@ -303,14 +303,14 @@ class FH5EntropyGuided(H3HierarchicalCascade):
     Adaptive routing based on local signal entropy achieving:
     - 0.406 BPP on edge-dominated signals (50% improvement!)
     - 0.765 BPP average
-    - η = 0 (no coherence violations)
+    - Î· = 0 (no coherence violations)
     
     Best for: Discontinuous signals, step functions, ASCII data, edges
     
     Mechanism:
-        Local entropy H_local[i] = -Σ p(x) log₂ p(x) in window around i
-        High entropy → RFT (texture domain)
-        Low entropy → DCT (structure domain)
+        Local entropy H_local[i] = -Î£ p(x) logâ‚‚ p(x) in window around i
+        High entropy â†’ RFT (texture domain)
+        Low entropy â†’ DCT (structure domain)
     
     Usage:
         >>> entropy_cascade = FH5EntropyGuided(window_size=16, entropy_threshold=2.0)
@@ -355,7 +355,7 @@ class FH5EntropyGuided(H3HierarchicalCascade):
             hist, _ = np.histogram(window, bins=10, density=True)
             hist = hist[hist > 0]  # Remove zero bins
             
-            # Shannon entropy: H = -Σ p(x) log₂ p(x)
+            # Shannon entropy: H = -Î£ p(x) logâ‚‚ p(x)
             entropy[i] = -np.sum(hist * np.log2(hist + 1e-10))
         
         return entropy
@@ -364,8 +364,8 @@ class FH5EntropyGuided(H3HierarchicalCascade):
         """
         Entropy-guided structure/texture decomposition.
         
-        High entropy regions → texture (RFT)
-        Low entropy regions → structure (DCT)
+        High entropy regions â†’ texture (RFT)
+        Low entropy regions â†’ structure (DCT)
         
         Args:
             signal: Input signal
@@ -422,7 +422,7 @@ class H6DictionaryLearning(H3HierarchicalCascade):
     Learns bridge atoms between DCT and RFT achieving:
     - Best PSNR on smooth signals (up to 49.9 dB!)
     - 0.815 BPP average
-    - η = 0 (no coherence violations)
+    - Î· = 0 (no coherence violations)
     
     Best for: High-quality reconstruction, smooth signals, sine waves
     

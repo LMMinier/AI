@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Deep Analysis of RFT-Manifold-Projection
@@ -184,7 +184,7 @@ def run_experiments():
     print("\n" + "=" * 80)
     print("TEST 1: Compression SNDR at 10% Retention")
     print("=" * 80)
-    print(f"{'Signal':<15} {'Manifold':>10} {'Golden':>10} {'DCT':>10} {'Δ vs Gold':>12} {'Winner':>12}")
+    print(f"{'Signal':<15} {'Manifold':>10} {'Golden':>10} {'DCT':>10} {'Î” vs Gold':>12} {'Winner':>12}")
     print("-" * 75)
     
     manifold_wins = 0
@@ -210,7 +210,7 @@ def run_experiments():
         
         best_sndr = max(sndr_m, sndr_g, sndr_d)
         if sndr_m >= best_sndr - 0.1:
-            winner = "★ Manifold"
+            winner = "â˜… Manifold"
             manifold_wins += 1
         elif sndr_g >= best_sndr - 0.1:
             winner = "Golden"
@@ -221,7 +221,7 @@ def run_experiments():
     
     print("-" * 75)
     print(f"Manifold wins: {manifold_wins}/{len(signals)}")
-    print(f"Avg Δ vs Golden: {total_delta/len(signals):+.1f} dB")
+    print(f"Avg Î” vs Golden: {total_delta/len(signals):+.1f} dB")
     
     # =================================================================
     # TEST 2: Retention sweep (5%, 10%, 15%, 20%)
@@ -236,7 +236,7 @@ def run_experiments():
     for sig_name in test_signals:
         x = signals[sig_name](n)
         print(f"\n{sig_name}:")
-        print(f"  {'Retention':>10} {'Manifold':>10} {'Golden':>10} {'Δ':>10}")
+        print(f"  {'Retention':>10} {'Manifold':>10} {'Golden':>10} {'Î”':>10}")
         for ret in retentions:
             sndr_m = compression_sndr(x, Phi_manifold, ret)
             sndr_g = compression_sndr(x, Phi_golden, ret)
@@ -251,7 +251,7 @@ def run_experiments():
     
     sizes = [64, 128, 256, 512]
     
-    print(f"{'Signal':<15} {'N':>6} {'Manifold':>10} {'Golden':>10} {'Δ':>10}")
+    print(f"{'Signal':<15} {'N':>6} {'Manifold':>10} {'Golden':>10} {'Î”':>10}")
     print("-" * 55)
     
     for sig_name in ['torus', 'spiral', 'twisted_torus']:
@@ -323,7 +323,7 @@ def run_experiments():
     eigenvalues = eigh(K, eigvals_only=True)[::-1]
     
     print(f"  Top 5 eigenvalues: {eigenvalues[:5]}")
-    print(f"  λ₁/Σλ = {eigenvalues[0]/np.sum(eigenvalues):.3f}")
+    print(f"  Î»â‚/Î£Î» = {eigenvalues[0]/np.sum(eigenvalues):.3f}")
     print(f"  Top 10 capture: {np.sum(eigenvalues[:10])/np.sum(eigenvalues)*100:.1f}%")
     print(f"  Top 25 capture: {np.sum(eigenvalues[:25])/np.sum(eigenvalues)*100:.1f}%")
     

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Experiment 2: Is (U - F) Low-Rank?
@@ -7,8 +7,8 @@ Experiment 2: Is (U - F) Low-Rank?
 Goal: Determine if the difference between RFT basis U and DFT basis F
 has fast-decaying singular values, enabling O(N log N + Nr) transform.
 
-If singular values decay fast → FFT + low-rank correction is viable
-If singular values decay slowly → FFT + correction is NOT a shortcut
+If singular values decay fast â†’ FFT + low-rank correction is viable
+If singular values decay slowly â†’ FFT + correction is NOT a shortcut
 
 This directly validates/invalidates the hypothesis in rft_via_fft_correction().
 """

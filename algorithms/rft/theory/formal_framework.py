@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Resonant Fourier Transform (RFT) - Formal Mathematical Framework
@@ -27,24 +27,24 @@ PHI = (1 + np.sqrt(5)) / 2
 
 def build_resonance_operator(N: int, f0: float = 10.0, decay_rate: float = 0.01) -> Tuple[np.ndarray, np.ndarray]:
     """
-    Construct the Resonance Operator K_φ and return its components.
+    Construct the Resonance Operator K_Ï† and return its components.
     
     DEFINITION:
     -----------
-    The Resonance Operator K_φ is defined as:
+    The Resonance Operator K_Ï† is defined as:
     
-        K_φ = T(R_φ) + D_φ
+        K_Ï† = T(R_Ï†) + D_Ï†
     
     Where:
-        T(R_φ) : Toeplitz matrix constructed from the golden autocorrelation function
-        D_φ    : Diagonal decay regularization matrix
+        T(R_Ï†) : Toeplitz matrix constructed from the golden autocorrelation function
+        D_Ï†    : Diagonal decay regularization matrix
         
-    The autocorrelation function R_φ models the expected correlation structure
+    The autocorrelation function R_Ï† models the expected correlation structure
     of the golden quasi-periodic signal family:
     
-        R_φ[k] = cos(2πf₀k/N) + cos(2πf₀φk/N)
+        R_Ï†[k] = cos(2Ï€fâ‚€k/N) + cos(2Ï€fâ‚€Ï†k/N)
         
-    Where φ = (1+√5)/2 is the golden ratio.
+    Where Ï† = (1+âˆš5)/2 is the golden ratio.
     
     Args:
         N: Transform size
@@ -52,7 +52,7 @@ def build_resonance_operator(N: int, f0: float = 10.0, decay_rate: float = 0.01)
         decay_rate: Regularization decay rate
         
     Returns:
-        K_phi: The full resonance operator (N×N Hermitian matrix)
+        K_phi: The full resonance operator (NÃ—N Hermitian matrix)
         components: Dict with T_R and D_phi for analysis
     """
     k = np.arange(N)
@@ -64,16 +64,16 @@ def build_resonance_operator(N: int, f0: float = 10.0, decay_rate: float = 0.01)
     
     # Combined autocorrelation
     R_phi = r_fundamental + r_golden
-    R_phi[0] = 2.0  # Normalize: r[0] = E[|x|²] for unit-power signals
+    R_phi[0] = 2.0  # Normalize: r[0] = E[|x|Â²] for unit-power signals
     
-    # Toeplitz structure: T(R_φ)
+    # Toeplitz structure: T(R_Ï†)
     T_R = toeplitz(R_phi)
     
-    # Decay regularization: D_φ (ensures positive definiteness)
+    # Decay regularization: D_Ï† (ensures positive definiteness)
     decay = np.exp(-decay_rate * k)
     D_phi = np.diag(decay)
     
-    # Full operator: K_φ = T(R_φ) ⊙ D_φ (element-wise for regularization)
+    # Full operator: K_Ï† = T(R_Ï†) âŠ™ D_Ï† (element-wise for regularization)
     # Actually, we apply decay to the autocorrelation before Toeplitz
     R_phi_regularized = R_phi * decay
     R_phi_regularized[0] = 1.0
@@ -84,10 +84,10 @@ def build_resonance_operator(N: int, f0: float = 10.0, decay_rate: float = 0.01)
 
 def prove_hermitian(K: np.ndarray) -> Tuple[bool, float]:
     """
-    THEOREM 1: K_φ is Hermitian
+    THEOREM 1: K_Ï† is Hermitian
     ---------------------------
-    Proof: K_φ is constructed as a real symmetric Toeplitz matrix.
-           For real matrices, Hermitian ⟺ Symmetric.
+    Proof: K_Ï† is constructed as a real symmetric Toeplitz matrix.
+           For real matrices, Hermitian âŸº Symmetric.
            T(r) is symmetric by construction: T[i,j] = r[|i-j|] = T[j,i]
            
     Returns:
@@ -100,20 +100,20 @@ def prove_hermitian(K: np.ndarray) -> Tuple[bool, float]:
 
 def compute_eigenbasis(K: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     """
-    THEOREM 2: The RFT basis U_φ is the eigenbasis of K_φ
+    THEOREM 2: The RFT basis U_Ï† is the eigenbasis of K_Ï†
     -----------------------------------------------------
-    Since K_φ is Hermitian, it has a complete orthonormal eigenbasis.
+    Since K_Ï† is Hermitian, it has a complete orthonormal eigenbasis.
     The Spectral Theorem guarantees:
     
-        K_φ = U_φ Λ U_φ^H
+        K_Ï† = U_Ï† Î› U_Ï†^H
         
     Where:
-        U_φ : Unitary matrix of eigenvectors (the RFT basis)
-        Λ   : Diagonal matrix of real eigenvalues
+        U_Ï† : Unitary matrix of eigenvectors (the RFT basis)
+        Î›   : Diagonal matrix of real eigenvalues
         
     The RFT is defined as:
-        X = U_φ^H x  (forward transform)
-        x = U_φ X    (inverse transform)
+        X = U_Ï†^H x  (forward transform)
+        x = U_Ï† X    (inverse transform)
         
     Returns:
         eigenvalues: Real eigenvalues (sorted descending)
@@ -131,11 +131,11 @@ def compute_eigenbasis(K: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
 
 def prove_unitarity(U: np.ndarray) -> Tuple[bool, float, float]:
     """
-    THEOREM 3: U_φ is Unitary
+    THEOREM 3: U_Ï† is Unitary
     -------------------------
-    Proof: U_φ consists of eigenvectors of a Hermitian matrix.
+    Proof: U_Ï† consists of eigenvectors of a Hermitian matrix.
            Eigenvectors of Hermitian matrices are orthonormal.
-           Therefore U_φ^H U_φ = I (unitary).
+           Therefore U_Ï†^H U_Ï† = I (unitary).
            
     We verify both:
         U^H U = I  (orthonormality of columns)
@@ -183,7 +183,7 @@ def plot_basis_comparison(N: int = 64, num_vectors: int = 6, save_path: str = No
     for i in range(num_vectors):
         # RFT basis vectors
         axes[0, i].plot(U_rft[:, i], 'b-', linewidth=1)
-        axes[0, i].set_title(f'RFT φ_{i}')
+        axes[0, i].set_title(f'RFT Ï†_{i}')
         axes[0, i].set_ylim(-0.3, 0.3)
         axes[0, i].grid(True, alpha=0.3)
         if i == 0:
@@ -191,7 +191,7 @@ def plot_basis_comparison(N: int = 64, num_vectors: int = 6, save_path: str = No
         
         # Fourier basis vectors
         axes[1, i].plot(U_fft[i, :], 'r-', linewidth=1)
-        axes[1, i].set_title(f'DFT ψ_{i}')
+        axes[1, i].set_title(f'DFT Ïˆ_{i}')
         axes[1, i].set_ylim(-0.3, 0.3)
         axes[1, i].grid(True, alpha=0.3)
         if i == 0:
@@ -266,36 +266,36 @@ def generate_formal_proofs(N: int = 256) -> str:
     output.append("RESONANT FOURIER TRANSFORM - FORMAL MATHEMATICAL PROOFS")
     output.append("=" * 70)
     output.append(f"\nTransform Size: N = {N}")
-    output.append(f"Golden Ratio: φ = {PHI:.10f}")
+    output.append(f"Golden Ratio: Ï† = {PHI:.10f}")
     
     # Build operator
     K, components = build_resonance_operator(N)
     
     output.append("\n" + "-" * 70)
-    output.append("DEFINITION 1: The Resonance Operator K_φ")
+    output.append("DEFINITION 1: The Resonance Operator K_Ï†")
     output.append("-" * 70)
     output.append("""
-    K_φ = T(R_φ ⊙ d)
+    K_Ï† = T(R_Ï† âŠ™ d)
     
     Where:
-        R_φ[k] = cos(2πf₀k/N) + cos(2πf₀φk/N)    (Golden autocorrelation)
-        d[k]   = exp(-αk)                         (Decay regularization)
-        T(·)   = Toeplitz matrix constructor
-        ⊙      = Element-wise product
+        R_Ï†[k] = cos(2Ï€fâ‚€k/N) + cos(2Ï€fâ‚€Ï†k/N)    (Golden autocorrelation)
+        d[k]   = exp(-Î±k)                         (Decay regularization)
+        T(Â·)   = Toeplitz matrix constructor
+        âŠ™      = Element-wise product
     """)
     
     # Prove Hermitian
     is_hermitian, h_error = prove_hermitian(K)
     output.append("\n" + "-" * 70)
-    output.append("THEOREM 1: K_φ is Hermitian")
+    output.append("THEOREM 1: K_Ï† is Hermitian")
     output.append("-" * 70)
     output.append("""
-    Proof: K_φ is a real symmetric Toeplitz matrix.
-           T[i,j] = R_φ[|i-j|] · d[|i-j|] = T[j,i]
-           For real matrices: Hermitian ⟺ Symmetric ✓
+    Proof: K_Ï† is a real symmetric Toeplitz matrix.
+           T[i,j] = R_Ï†[|i-j|] Â· d[|i-j|] = T[j,i]
+           For real matrices: Hermitian âŸº Symmetric âœ“
     """)
     output.append(f"    Empirical Verification: ||K - K^H||_F = {h_error:.2e}")
-    output.append(f"    Result: {'PASS ✓' if is_hermitian else 'FAIL ✗'}")
+    output.append(f"    Result: {'PASS âœ“' if is_hermitian else 'FAIL âœ—'}")
     
     # Compute eigenbasis
     eigenvalues, U_phi = compute_eigenbasis(K)
@@ -306,15 +306,15 @@ def generate_formal_proofs(N: int = 256) -> str:
     output.append("""
     By the Spectral Theorem for Hermitian matrices:
     
-        K_φ = U_φ Λ U_φ^H
+        K_Ï† = U_Ï† Î› U_Ï†^H
         
     Where:
-        U_φ ∈ ℝ^{N×N} : Orthonormal eigenvector matrix (RFT basis)
-        Λ = diag(λ₁, ..., λ_N) : Real eigenvalues
+        U_Ï† âˆˆ â„^{NÃ—N} : Orthonormal eigenvector matrix (RFT basis)
+        Î› = diag(Î»â‚, ..., Î»_N) : Real eigenvalues
         
     The Resonant Fourier Transform is defined as:
-        Forward:  X = U_φ^T x
-        Inverse:  x = U_φ X
+        Forward:  X = U_Ï†^T x
+        Inverse:  x = U_Ï† X
     """)
     output.append(f"    Eigenvalue range: [{eigenvalues[-1]:.4f}, {eigenvalues[0]:.4f}]")
     output.append(f"    Condition number: {eigenvalues[0]/eigenvalues[-1]:.2f}")
@@ -322,23 +322,23 @@ def generate_formal_proofs(N: int = 256) -> str:
     # Prove unitarity
     is_unitary, err_UhU, err_UUh = prove_unitarity(U_phi)
     output.append("\n" + "-" * 70)
-    output.append("THEOREM 3: U_φ is Unitary (Orthogonal for real case)")
+    output.append("THEOREM 3: U_Ï† is Unitary (Orthogonal for real case)")
     output.append("-" * 70)
     output.append("""
     Proof: Eigenvectors of Hermitian matrices form an orthonormal basis.
-           Therefore U_φ^H U_φ = I and U_φ U_φ^H = I.
+           Therefore U_Ï†^H U_Ï† = I and U_Ï† U_Ï†^H = I.
     """)
     output.append(f"    ||U^H U - I||_F = {err_UhU:.2e}")
     output.append(f"    ||U U^H - I||_F = {err_UUh:.2e}")
-    output.append(f"    Result: {'PASS ✓' if is_unitary else 'FAIL ✗'}")
+    output.append(f"    Result: {'PASS âœ“' if is_unitary else 'FAIL âœ—'}")
     
     # Perfect reconstruction
     output.append("\n" + "-" * 70)
     output.append("COROLLARY: Perfect Reconstruction")
     output.append("-" * 70)
     output.append("""
-    For any signal x ∈ ℝ^N:
-        x = U_φ (U_φ^T x) = U_φ U_φ^T x = I x = x
+    For any signal x âˆˆ â„^N:
+        x = U_Ï† (U_Ï†^T x) = U_Ï† U_Ï†^T x = I x = x
         
     Reconstruction is exact (up to numerical precision).
     """)
@@ -348,7 +348,7 @@ def generate_formal_proofs(N: int = 256) -> str:
     X = U_phi.T @ x
     x_rec = U_phi @ X
     rec_error = np.linalg.norm(x - x_rec) / np.linalg.norm(x)
-    output.append(f"    Empirical: ||x - U_φ U_φ^T x|| / ||x|| = {rec_error:.2e}")
+    output.append(f"    Empirical: ||x - U_Ï† U_Ï†^T x|| / ||x|| = {rec_error:.2e}")
     
     output.append("\n" + "=" * 70)
     output.append("END OF FORMAL PROOFS")

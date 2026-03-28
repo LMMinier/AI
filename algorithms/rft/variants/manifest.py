@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """Shared RFT variant manifest used by runtime and tests."""
 from __future__ import annotations
@@ -16,7 +16,7 @@ except Exception:  # pragma: no cover - bindings unavailable in pure-Python setu
 
 @dataclass(frozen=True)
 class VariantEntry:
-    """Single source of truth for a Φ-RFT variant."""
+    """Single source of truth for a Î¦-RFT variant."""
 
     code: str  # Short human readable label (STANDARD, HARMONIC, ...)
     registry_key: str  # Key inside algorithms.rft.variants.registry.VARIANTS
@@ -36,7 +36,7 @@ def _resolve_kernel_value(symbol: Optional[str]) -> Optional[int]:
     return getattr(_bindings, symbol, None)
 
 
-# Order matters – matches README/architecture docs and GUI exposure
+# Order matters â€“ matches README/architecture docs and GUI exposure
 _BASE_VARIANT_ROWS: Sequence[Tuple[str, str, Optional[str], bool]] = (
     ("STANDARD", "original", "RFT_VARIANT_STANDARD", False),
     ("HARMONIC", "harmonic_phase", "RFT_VARIANT_HARMONIC", False),

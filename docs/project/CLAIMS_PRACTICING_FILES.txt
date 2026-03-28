@@ -4,7 +4,10 @@
 #
 # Files that practice one or more claims of U.S. Patent Application 19/169,399
 # These files are licensed under LICENSE-CLAIMS-NC.md (research/education only).
-# Everything NOT listed here remains AGPL-3.0-or-later.
+# Files bearing SPDX `LicenseRef-quantoniumos-Claims-NC` or
+# `LicenseRef-SPX-Proprietary` are also claims-practicing even if this registry
+# has not yet been exhaustively refreshed.
+# AGPL applies only to the explicitly designated research-sandbox files.
 #
 # USPTO Patent Application: 19/169,399
 # Title: Hybrid Computational Framework for Quantum and Resonance Simulation
@@ -51,7 +54,9 @@
 #
 # 1. Search for your file path in this document
 # 2. If LISTED → Licensed under LICENSE-CLAIMS-NC.md (research only)
-# 3. If NOT LISTED → Licensed under LICENSE.md (AGPL-3.0-or-later)
+# 3. If NOT LISTED but bears `LicenseRef-quantoniumos-Claims-NC` or
+#    `LicenseRef-SPX-Proprietary` → Claims-practicing / non-commercial
+# 4. Otherwise check LICENSE-CLAIMS-NC.md for the explicit AGPL sandbox scope
 #
 # For commercial use of listed files, contact: luisminier79@gmail.com
 #

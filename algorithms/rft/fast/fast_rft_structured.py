@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Fast RFT via Structured Approximation - Approach 2
@@ -8,12 +8,12 @@ Fast RFT via Structured Approximation - Approach 2
 The naive circulant approximation fails (50-70% error).
 Let's try smarter approaches:
 
-1. Szegő theory: Eigenvectors of large Toeplitz converge to sinusoids
+1. SzegÅ‘ theory: Eigenvectors of large Toeplitz converge to sinusoids
 2. Conjugate gradient eigensolver with fast Toeplitz matvec  
 3. Randomized SVD with fast matvec
 4. Exploit that our kernel r(k) is a sum of cosines
 
-Key insight: Our r(k) = sum of cos(2π f_i k/n) terms.
+Key insight: Our r(k) = sum of cos(2Ï€ f_i k/n) terms.
 Each cosine contributes a rank-2 component to K.
 So K has special structure we can exploit.
 
@@ -52,16 +52,16 @@ def build_resonance_kernel(n: int, variant: str = 'golden') -> np.ndarray:
 
 
 # =============================================================================
-# APPROACH 1: Szegő Theory - Asymptotic Eigenvectors
+# APPROACH 1: SzegÅ‘ Theory - Asymptotic Eigenvectors
 # =============================================================================
 
 def szego_asymptotic_eigenvectors(r: np.ndarray) -> np.ndarray:
     """
-    Szegő theory: For Toeplitz T_n from symbol f(θ), eigenvectors 
+    SzegÅ‘ theory: For Toeplitz T_n from symbol f(Î¸), eigenvectors 
     asymptotically converge to sinusoids.
     
-    If f(θ) = Σ r[k] e^{ikθ}, then eigenvalues → f(πj/n) for j=0,...,n-1
-    and eigenvectors → sin/cos basis.
+    If f(Î¸) = Î£ r[k] e^{ikÎ¸}, then eigenvalues â†’ f(Ï€j/n) for j=0,...,n-1
+    and eigenvectors â†’ sin/cos basis.
     
     For our real symmetric Toeplitz, use DCT basis as approximation.
     """
@@ -79,8 +79,8 @@ def szego_asymptotic_eigenvectors(r: np.ndarray) -> np.ndarray:
 
 
 def test_szego_approximation(n: int = 256):
-    """Test how well Szegő asymptotic eigenvectors approximate true ones."""
-    print(f"\n=== Szegő Approximation Test (N={n}) ===")
+    """Test how well SzegÅ‘ asymptotic eigenvectors approximate true ones."""
+    print(f"\n=== SzegÅ‘ Approximation Test (N={n}) ===")
     
     r = build_resonance_kernel(n, 'golden')
     K = toeplitz(r)
@@ -89,13 +89,13 @@ def test_szego_approximation(n: int = 256):
     _, U_exact = eigh(K)
     U_exact = U_exact[:, ::-1]  # Descending order
     
-    # Szegő approximation (DCT basis)
+    # SzegÅ‘ approximation (DCT basis)
     U_szego = szego_asymptotic_eigenvectors(r)
     
     # Subspace overlap
     k = 20
     overlap = np.linalg.svd(U_exact[:, :k].T @ U_szego[:, :k], compute_uv=False)
-    print(f"  Szegő top-{k} subspace overlap: {np.min(overlap):.4f}")
+    print(f"  SzegÅ‘ top-{k} subspace overlap: {np.min(overlap):.4f}")
     print(f"  (1.0 = perfect, 0.0 = orthogonal)")
     
     # Per-vector correlation
@@ -165,7 +165,7 @@ def benchmark_fast_eigensolver():
         K = toeplitz(r)
         k = min(50, n // 2)
         
-        # Exact (O(N³))
+        # Exact (O(NÂ³))
         t0 = time.perf_counter()
         eig_exact, U_exact = eigh(K)
         t_exact = time.perf_counter() - t0
@@ -198,9 +198,9 @@ def benchmark_fast_eigensolver():
 def analyze_kernel_structure(n: int = 256):
     """
     Our kernel r(k) = sum of cosines.
-    Each cos(2π f k/n) contributes rank-2 to Toeplitz(r).
+    Each cos(2Ï€ f k/n) contributes rank-2 to Toeplitz(r).
     
-    This means K = Σ_i α_i K_i where each K_i is rank-2.
+    This means K = Î£_i Î±_i K_i where each K_i is rank-2.
     We can potentially decompose into sum of simple matrices.
     """
     print("\n" + "="*70)
@@ -210,7 +210,7 @@ def analyze_kernel_structure(n: int = 256):
     k_vec = np.arange(n)
     t = k_vec / n
     
-    # Golden kernel: cos(2π f₀ t) + cos(2π φf₀ t)
+    # Golden kernel: cos(2Ï€ fâ‚€ t) + cos(2Ï€ Ï†fâ‚€ t)
     f0 = 10.0
     r1 = np.cos(2 * np.pi * f0 * t)
     r2 = np.cos(2 * np.pi * f0 * PHI * t)
@@ -226,7 +226,7 @@ def analyze_kernel_structure(n: int = 256):
     print(f"    Top 5: {eig1[:5]}")
     print(f"    Effective rank (99% energy): {np.searchsorted(np.cumsum(eig1**2)/np.sum(eig1**2), 0.99)+1}")
     
-    print(f"\n  K2 (φ-shifted cosine) spectrum:")
+    print(f"\n  K2 (Ï†-shifted cosine) spectrum:")
     eig2 = np.linalg.eigvalsh(K2)[::-1]
     print(f"    Top 5: {eig2[:5]}")
     print(f"    Effective rank (99% energy): {np.searchsorted(np.cumsum(eig2**2)/np.sum(eig2**2), 0.99)+1}")
@@ -250,14 +250,14 @@ def randomized_eigenbasis(r: np.ndarray, k: int = 50, p: int = 10) -> Tuple[np.n
     Randomized algorithm for top-k eigenpairs.
     
     Algorithm:
-    1. Sample random matrix Ω (n × (k+p))
-    2. Compute Y = K @ Ω using fast matvec: O((k+p) * N log N)
-    3. Orthogonalize Y → Q
-    4. Form small matrix B = Q^T K Q: O((k+p)² * N log N)
-    5. Eigendecompose B: O((k+p)³)
+    1. Sample random matrix Î© (n Ã— (k+p))
+    2. Compute Y = K @ Î© using fast matvec: O((k+p) * N log N)
+    3. Orthogonalize Y â†’ Q
+    4. Form small matrix B = Q^T K Q: O((k+p)Â² * N log N)
+    5. Eigendecompose B: O((k+p)Â³)
     6. Recover eigenvectors: U = Q @ V_B
     
-    Total: O((k+p) * N log N + (k+p)³)
+    Total: O((k+p) * N log N + (k+p)Â³)
     """
     n = len(r)
     matvec = fast_toeplitz_matvec(r)
@@ -349,7 +349,7 @@ class FastRFT:
         self.r = build_resonance_kernel(n, variant)
         
         if build_full:
-            # Full O(N³) eigendecomposition
+            # Full O(NÂ³) eigendecomposition
             K = toeplitz(self.r)
             eigenvalues, U = eigh(K)
             self.eigenvalues = eigenvalues[::-1]

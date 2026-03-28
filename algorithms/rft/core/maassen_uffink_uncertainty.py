@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
-Maassen-Uffink Entropic Uncertainty Principle (Theorem 9 — correct formulation).
+Maassen-Uffink Entropic Uncertainty Principle (Theorem 9 â€” correct formulation).
 """
 from __future__ import annotations
 

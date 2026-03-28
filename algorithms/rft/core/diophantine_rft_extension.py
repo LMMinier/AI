@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Diophantine Irrational RFT Extension (Theorem 8 Universality).
@@ -80,7 +80,7 @@ def diophantine_frequency_grid(N: int, alpha: float) -> np.ndarray:
 def diophantine_basis_matrix(
     N: int, alpha: float, use_gram_normalization: bool = False
 ) -> np.ndarray:
-    """Build the N×N Vandermonde-like RFT basis matrix on the alpha grid."""
+    """Build the NÃ—N Vandermonde-like RFT basis matrix on the alpha grid."""
     freqs = diophantine_frequency_grid(N, alpha)
     n = np.arange(N, dtype=float)
     U = np.exp(2j * np.pi * np.outer(n, freqs)) / np.sqrt(N)
@@ -254,9 +254,9 @@ UniversalityResult = ScalingLawResult
 
 
 _ALPHAS = [
-    (PHI, 'golden ratio φ'),
-    (SQRT2, '√2'),
-    (SQRT3, '√3'),
+    (PHI, 'golden ratio Ï†'),
+    (SQRT2, 'âˆš2'),
+    (SQRT3, 'âˆš3'),
     (SILVER_RATIO, 'silver ratio'),
 ]
 

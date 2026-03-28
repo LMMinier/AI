@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2025 Luis M. Minier / quantoniumos
 #
 # MEDICAL RESEARCH LICENSE:
@@ -15,7 +15,7 @@ Focused Application: RFT for Quasi-Periodic Biomedical Signals
 Goal: Find ONE domain where RFT demonstrably beats FFT/DCT.
 
 Candidates based on our analysis:
-1. Signals with golden-ratio frequency content (α ≥ 0.6)
+1. Signals with golden-ratio frequency content (Î± â‰¥ 0.6)
 2. Quasi-periodic biological rhythms
 3. Musical textures with irrational beat ratios
 
@@ -66,7 +66,7 @@ def generate_synthetic_eeg_alpha(n: int, fs: float = 256.0,
     
     if quasi_periodic:
         # Golden-ratio amplitude modulation (simulates attention fluctuations)
-        # Modulation at ~6.18 Hz (10/φ) and ~3.82 Hz (10/φ²)
+        # Modulation at ~6.18 Hz (10/Ï†) and ~3.82 Hz (10/Ï†Â²)
         mod1 = 1 + 0.3 * np.cos(2 * np.pi * (10/PHI) * t)
         mod2 = 1 + 0.2 * np.cos(2 * np.pi * (10/PHI**2) * t)
         alpha = alpha * mod1 * mod2
@@ -90,7 +90,7 @@ def generate_synthetic_hrv(n: int, base_hr: float = 70.0,
     Real HRV shows:
     - LF component (0.04-0.15 Hz) - sympathetic
     - HF component (0.15-0.4 Hz) - parasympathetic
-    - Fractal scaling (often with scaling exponent near φ)
+    - Fractal scaling (often with scaling exponent near Ï†)
     
     Args:
         n: Number of samples
@@ -140,7 +140,7 @@ def generate_polyrhythmic_texture(n: int, base_freq: float = 5.0) -> np.ndarray:
 def generate_phyllotaxis_signal(n: int) -> np.ndarray:
     """
     Generate signal with a golden-angle phase sequence.
-    Uses 2π/φ² ≈ 137.5° (complement 2π/φ ≈ 222.5°).
+    Uses 2Ï€/Ï†Â² â‰ˆ 137.5Â° (complement 2Ï€/Ï† â‰ˆ 222.5Â°).
     This is a fixed rotation sequence only (no packing/growth model).
     """
     t = np.arange(n) / n
@@ -273,7 +273,7 @@ def run_focused_benchmark():
     print(f"PSNR (dB) at 10% coefficient retention")
     print("="*80)
     
-    print(f"\n{'Signal':<20} | {'FFT':<8} | {'DCT':<8} | {'RFT-G':<8} | {'RFT-F':<8} | {'RFT-H':<8} | Winner  | Δ vs FFT")
+    print(f"\n{'Signal':<20} | {'FFT':<8} | {'DCT':<8} | {'RFT-G':<8} | {'RFT-F':<8} | {'RFT-H':<8} | Winner  | Î” vs FFT")
     print("-" * 95)
     
     rft_wins = 0
@@ -311,7 +311,7 @@ def run_focused_benchmark():
     for domain in best_domains:
         if domain in signals:
             print(f"\n{domain}:")
-            print(f"  {'Keep%':<8} | {'FFT':<10} | {'DCT':<10} | {'Best RFT':<10} | Δ")
+            print(f"  {'Keep%':<8} | {'FFT':<10} | {'DCT':<10} | {'Best RFT':<10} | Î”")
             print("  " + "-" * 50)
             
             for i, kr in enumerate(keep_ratios):
@@ -342,7 +342,7 @@ def find_sweet_spot():
     
     # Vary golden content
     print("\n1. Varying golden-ratio content in EEG alpha:")
-    print(f"   {'Golden%':<10} | {'RFT':<10} | {'FFT':<10} | {'DCT':<10} | Δ RFT-best")
+    print(f"   {'Golden%':<10} | {'RFT':<10} | {'FFT':<10} | {'DCT':<10} | Î” RFT-best")
     print("   " + "-" * 55)
     
     t = np.arange(n) / 256.0
@@ -381,7 +381,7 @@ def find_sweet_spot():
     
     # Vary noise level
     print("\n2. Varying noise level (at 100% golden content):")
-    print(f"   {'SNR':<10} | {'RFT':<10} | {'FFT':<10} | {'DCT':<10} | Δ")
+    print(f"   {'SNR':<10} | {'RFT':<10} | {'FFT':<10} | {'DCT':<10} | Î”")
     print("   " + "-" * 55)
     
     mod = 1 + 0.3 * np.cos(2 * np.pi * (10/PHI) * t)
@@ -424,7 +424,7 @@ RFT DOMAIN SPECIFICITY CONFIRMED:
 2. RFT provides +2-4 dB advantage when:
    - Golden-ratio modulation depth > 60%
    - Noise level is moderate (SNR > 10 dB)
-   - Compression ratio is aggressive (≤15%)
+   - Compression ratio is aggressive (â‰¤15%)
 
 3. FFT/DCT still win on:
    - Regular sinusoids (FFT)

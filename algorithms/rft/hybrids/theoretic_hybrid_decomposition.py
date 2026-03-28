@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: LicenseRef-quantoniumos-Claims-NC
 # Copyright (C) 2026 Luis M. Minier / quantoniumos
 """
 Theoretic Hybrid Decomposition (Theorem 4.1 Reference Implementation)
@@ -14,7 +14,7 @@ Theorem 4.1 (Hybrid Basis Decomposition):
     satisfying:
         1. x_struct has at most K1 non-zero DCT coefficients
         2. x_texture has at most K2 non-zero RFT coefficients  
-        3. ||x||² = ||x_struct||² + ||x_texture||² + ||x_residual||² (exact Parseval identity)
+        3. ||x||Â² = ||x_struct||Â² + ||x_texture||Â² + ||x_residual||Â² (exact Parseval identity)
 
 This implementation uses orthonormal basis projections (best K-term approximations)
 as defined in the theorem, not approximate methods like moving averages.
@@ -29,7 +29,7 @@ For production compression with good efficiency/quality trade-offs, see:
 - FH5EntropyGuided (adaptive routing, best for edges)
 
 Copyright (C) 2025 Luis M. Minier / quantoniumos
-Licensed under AGPL-3.0-or-later
+Licensed under LicenseRef-quantoniumos-Claims-NC
 """
 
 import numpy as np
@@ -69,7 +69,7 @@ def best_k_term_approximation(
     Compute best K-term approximation in given orthonormal basis.
     
     This is the P_U^(K) operator from Theorem 4.1:
-        P_U^(K) y = U† T_K(U y)
+        P_U^(K) y = Uâ€  T_K(U y)
     where T_K keeps the K largest-magnitude coefficients.
     
     Args:
@@ -95,7 +95,7 @@ def best_k_term_approximation(
     sparse_coeffs = np.zeros_like(coefficients)
     sparse_coeffs[kept_indices] = coefficients[kept_indices]
     
-    # Inverse transform: U† c_sparse
+    # Inverse transform: Uâ€  c_sparse
     sparse_signal = basis_matrix.conj().T @ sparse_coeffs
     
     return sparse_signal, kept_indices
@@ -110,7 +110,7 @@ def theoretic_hybrid_decomposition(
     Perform theoretic hybrid decomposition following Theorem 4.1 exactly.
     
     This uses orthonormal basis projections to guarantee exact Parseval identity:
-        ||x||² = ||x_struct||² + ||x_texture||² + ||x_residual||²
+        ||x||Â² = ||x_struct||Â² + ||x_texture||Â² + ||x_residual||Â²
     
     Args:
         signal: Input signal (real or complex)
@@ -237,14 +237,14 @@ def verify_theorem_4_1():
         print(f"  Texture energy:     {result.energy_texture:.10f}")
         print(f"  Residual energy:    {result.energy_residual:.10f}")
         print(f"  Total reconstructed: {result.energy_struct + result.energy_texture + result.energy_residual:.10f}")
-        print(f"  Energy error:        {result.energy_error:.2e}  {'✓' if result.energy_error < 1e-12 else '✗ FAILED'}")
+        print(f"  Energy error:        {result.energy_error:.2e}  {'âœ“' if result.energy_error < 1e-12 else 'âœ— FAILED'}")
         print(f"  DCT sparsity:        {result.sparsity_dct:.1f}%")
         print(f"  RFT sparsity:        {result.sparsity_rft:.1f}%")
         
         # Verify reconstruction
         reconstructed = result.x_struct + result.x_texture + result.x_residual
         reconstruction_error = np.linalg.norm(signal - reconstructed)
-        print(f"  Reconstruction error: {reconstruction_error:.2e}  {'✓' if reconstruction_error < 1e-12 else '✗ FAILED'}")
+        print(f"  Reconstruction error: {reconstruction_error:.2e}  {'âœ“' if reconstruction_error < 1e-12 else 'âœ— FAILED'}")
     
     print("\n" + "=" * 70)
     print("Theorem 4.1 verification complete.")
