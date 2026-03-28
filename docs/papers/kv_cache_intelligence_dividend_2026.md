@@ -6,6 +6,8 @@ USPTO Patent Application 19/169,399
 
 **March 28, 2026**
 
+**Research timeline:** September 2025 — March 2026 (git-verified, see Appendix A)
+
 **Abstract.** We present a non-circular empirical benchmark demonstrating that compressing the key-value (KV) cache of GPT-2 language models along the head_dim axis using a variant-scheduled Resonant Fourier Transform (RFT) basis yields lower perplexity than the uncompressed baseline -- an effect we term the "intelligence dividend." On GPT-2 124M at 40% coefficient retention, the auto-selected golden-ratio operator basis (op_rft_golden) achieves PPL 29.85, a 10.2% improvement over the uncompressed baseline (PPL 33.26), while the industry-standard DCT degrades to PPL 35.51 (+6.8%). On GPT-2 Medium 355M, the effect persists at -5.4%. Testing against TinyLlama 1.1B (RoPE + GQA architecture) reveals a critical boundary: the phi-basis creates destructive frequency interference with rotary positional embeddings, causing DCT to win decisively. All code, models, and reproduction commands are provided. No RFT-derived data is used to train or fine-tune any model; the benchmark uses unmodified HuggingFace weights, eliminating circularity concerns.
 
 **Keywords:** KV-cache compression, Resonant Fourier Transform, golden ratio, perplexity, spectral regularization, GPT-2, TinyLlama, positional encoding, variant scheduling
@@ -355,6 +357,68 @@ The benchmark is non-circular: no model is trained or fine-tuned with RFT-derive
 [5] A. Steinhaus, "Anwendungen der Spiel- und Verbandstheorie," 1957 (Three-Distance Theorem, independently by V. T. Sos).
 
 [6] H. Weyl, "Uber die Gleichverteilung von Zahlen mod. Eins," Mathematische Annalen, 77(3):313-352, 1916.
+
+---
+
+---
+
+## Appendix A: Research Timeline (Git-Verified)
+
+All dates are from `git log` and can be independently verified from the public repository at https://github.com/LMMinier/quantoniumos.
+
+### Phase 1: Compression Infrastructure (September-December 2025)
+
+| Date | Commit Summary | Significance |
+|------|---------------|--------------|
+| Sep 26, 2025 | Implement lossy RFT codec pipeline with ANS fallback | First RFT compression codec with entropy coding |
+| Sep 27, 2025 | Implement hybrid RFT compression pipeline | Hybrid spectral+entropy compression architecture |
+| Nov 23, 2025 | Add Rate-Distortion Analysis & Boundary Proof (Theorem 10) | Formal R-D framework for deciding when RFT beats INT8+zlib |
+| Nov 23, 2025 | Validate RFT variants with honest tests | First rigorous variant validation |
+| Nov 24, 2025 | Implement and validate all 7 RFT variants in Assembly backend | Native acceleration of variant family |
+| Dec 1, 2025 | Complete 12-variant RFT stack with formal benchmarks | Expanded variant family with structured benchmarks |
+| Dec 4, 2025 | Fix RFT native Gram-Schmidt accuracy, sync 17 variants | Two-pass orthogonalization, 17 variants unified |
+| Dec 9, 2025 | Add comprehensive RFT variant benchmarks on real medical data | MIT-BIH ECG validation (non-synthetic) |
+| Dec 10, 2025 | Add wavelet-RFT hybrid compression to MIT-BIH test suite | Wavelet-RFT cascade for biosignal compression |
+| Dec 14, 2025 | Add Benchmark Protocol, Non-Claims, Canonical definitions | Methodological framework formalized |
+
+### Phase 2: Mathematical Grounding (January-February 2026)
+
+| Date | Commit Summary | Significance |
+|------|---------------|--------------|
+| Feb 2, 2026 | Engineering rigor: compression overhead accounting, limitations | Honest overhead measurement in compression pipeline |
+| Feb 9, 2026 | Theorem 8 Diophantine upgrade — Hurwitz/Steinhaus/Weyl | Analytical proof of spectral concentration grounded in classical number theory |
+
+### Phase 3: KV-Cache Application (March 2026)
+
+| Date | Commit Summary | Significance |
+|------|---------------|--------------|
+| Mar 21, 2026 | rftmw_core: cap canonical basis, Bluestein FFT, shared cache | Infrastructure for large-N transforms needed by KV-cache dimensions |
+| Mar 23, 2026 | Real transformer KV-cache STRT benchmark — GPT-2 activations | **First real-model KV-cache experiment** — no synthetic data |
+| Mar 23, 2026 | Reframe tests: deep V-layer STRT win + DCT K-routing | Discovery of layer-dependent routing (STRT wins deep V-cache) |
+| Mar 24, 2026 | Replace unverified compression claims with verified benchmarks | Corrected all claims to match empirical data |
+| Mar 24, 2026 | Add rft_forward_square aliases for rft_vertex_codec | Codec-KV integration scaffolding |
+| Mar 25, 2026 | KV-cache boundary error benchmark — 47% reduction at seq=4096 | Positional encoding geometry proof (no model weights) |
+| Mar 25, 2026 | RFTVertexCodec native backend + binary .rftb format | Efficient binary codec format (~6x smaller than JSON) |
+| Mar 26, 2026 | Unified RFT compression pipeline — rft_compress.py | Signal routing + variant selection + R-D check in one API |
+| Mar 26, 2026 | Perplexity + model weights fidelity proof tests | End-to-end perplexity validation on GPT-2 |
+| Mar 26, 2026 | Canonical RFT 47.7% leakage proof | Formal proof using canonical Gram-normalized basis |
+| Mar 27, 2026 | Add RFT variant scheduler and benchmark assets | 27-variant probe with K_90 concentration metric |
+| Mar 27, 2026 | Three-distance router (Decision 3) | Zone-aware coefficient allocation via Steinhaus-Sos gap structure |
+| Mar 27, 2026 | KV-cache perplexity benchmark — GPT-2 124M | **Intelligence dividend discovered:** RFT Auto PPL 29.85 vs baseline 33.26 (-10.2%) |
+| Mar 28, 2026 | GPT-2 Medium 355M benchmark | Dividend confirmed at larger scale: -5.4% |
+| Mar 28, 2026 | TinyLlama 1.1B benchmark | **Architectural boundary discovered:** RoPE+GQA causes +41.5% penalty |
+
+### Summary
+
+The KV-cache perplexity results reported in this paper are the culmination of 6 months of infrastructure development:
+
+- **Compression codec** (Sep 2025): lossy RFT pipeline with entropy coding
+- **Variant system** (Nov-Dec 2025): 7 -> 12 -> 17 -> 27 variants with benchmarks on real data
+- **Rate-distortion framework** (Nov 2025): formal R-D analysis for RFT vs classical fallback
+- **Theorem 8 proof** (Feb 2026): analytical spectral concentration result grounding the compression advantage
+- **KV-cache application** (Mar 21-28, 2026): applying the mature infrastructure to transformer inference
+
+The March 21 commit is when the KV-cache work began, but the variant scheduler, compression pipeline, and mathematical proofs it depends on were developed over the preceding 6 months. All commits are publicly visible in the git history.
 
 ---
 
