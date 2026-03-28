@@ -38,6 +38,7 @@
 |-----|---------|
 | **[../BENCHMARK_PROTOCOL.md](../BENCHMARK_PROTOCOL.md)** | Benchmark methodology |
 | **[benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md](benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md)** | GPT-2 KV-cache head-dim compression: RFT Auto **beats baseline by 10.2%**, beats DCT by 5.67 PPL (March 2026, verified) |
+| **[papers/kv_cache_intelligence_dividend_2026.md](papers/kv_cache_intelligence_dividend_2026.md)** | Zenodo paper: The Intelligence Dividend — non-circular KV-cache benchmark across 3 models, 2 architectures |
 | **[research/RESEARCH_SOURCES_AND_ANALYSIS_GUIDE.md](research/RESEARCH_SOURCES_AND_ANALYSIS_GUIDE.md)** | External validation sources |
 
 ---
