@@ -568,7 +568,8 @@ Implementation: [algorithms/rft/](algorithms/rft/) | Variant reference: [algorit
 | Biosignals (EEG, ECG) | Promising (quasi-periodic) | Active research |
 | LLM KV-Cache positional encoding | **47–80% leakage reduction vs RoPE** | [Canonical RFT proof](#canonical-rft-proof) — encoding geometry, 11/11 configs |
 | LLM KV-Cache compression (GPT-2) | **Parity with DCT** (+0.08% margin) | [Depth-gated routing](#depth-gated-kv-cache-routing) — real perplexity, real model weights |
-| LLM KV-Cache head-dim compression | **RFT Auto wins** (PPL 29.85 vs DCT 35.51, **-10.2% vs baseline**) | [Perplexity benchmark](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md) — variant-scheduled RFT + 3-distance router vs DCT/FFT |
+| LLM KV-Cache head-dim (GPT-2 family, absolute pos.) | **RFT Auto wins** — 124M: PPL 29.85 (-10.2%), Medium 355M: PPL 23.48 (-5.4%) | [Perplexity benchmark](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md) — phi-basis regularizes static positional structure |
+| LLM KV-Cache head-dim (TinyLlama, RoPE+GQA) | **DCT wins** (PPL 17.66 vs RFT Auto 20.48) | [Perplexity benchmark](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md) — RoPE frequency interference + GQA bottleneck |
 
 **Complexity:**
 * **Canonical ($\widetilde{\Phi}$):** $O(N^2)$ for matrix-vector multiplication (Initialization is $O(N^3)$).
@@ -776,7 +777,9 @@ All metrics below are independently reproducible via the commands in each table.
 | Binary↔Waveform roundtrip | PASS at 32B–1024B | `quantonium_os_src/engine/RFTMW.py::MiddlewareTransformEngine` |
 | Variants loaded | 27 across 3 backends (Python, C/ASM, C++) | `pytest tests/proofs/ -v` (variant unitarity checks) |
 | Variant auto-selection | Routes by data type + priority profile | `quantonium_os_src/engine/RFTMW.py::select_optimal_transform` |
-| KV-cache head-dim compression (GPT-2) | **RFT Auto PPL=29.85 vs DCT PPL=35.51 at 40% retain** — RFT beats baseline by 10.2%, DCT degrades by 6.8%. MSE: 3.87e-01 vs 3.84e-01 | `python benchmarks/kv_cache_perplexity_benchmark.py --retain 0.40` ([docs](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md)) |
+| KV-cache head-dim (GPT-2 124M, absolute pos.) | **RFT Auto PPL=29.85 vs DCT PPL=35.51 at 40% retain** — RFT beats baseline by 10.2%, DCT degrades by 6.8% | `python benchmarks/kv_cache_perplexity_benchmark.py --model gpt2 --retain 0.40` ([docs](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md)) |
+| KV-cache head-dim (GPT-2 Medium 355M, absolute pos.) | **RFT Auto PPL=23.48 vs DCT PPL=25.37 at 40% retain** — RFT beats baseline by 5.4%, dividend scales with model size | `python benchmarks/kv_cache_perplexity_benchmark.py --model gpt2-medium --retain 0.40` ([docs](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md)) |
+| KV-cache head-dim (TinyLlama 1.1B, RoPE+GQA) | **DCT wins** PPL=17.66 vs RFT Auto PPL=20.48 at 40% retain — RoPE interference + GQA bottleneck | `python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.40` ([docs](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md)) |
 
 ### Full Verification (one command)
 

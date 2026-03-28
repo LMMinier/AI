@@ -44,7 +44,7 @@ if hasattr(sys.stdout, "reconfigure"):
 try:
     import torch
     import torch.nn.functional as F
-    from transformers import DynamicCache, GPT2LMHeadModel, GPT2Tokenizer
+    from transformers import DynamicCache, AutoModelForCausalLM, AutoTokenizer
 except ImportError:
     print("ERROR: pip install torch transformers")
     sys.exit(1)
@@ -70,6 +70,14 @@ from quantonium_os_src.engine.three_distance_router import (
 CONTEXT_LEN = 80
 TARGET_LEN = 30
 RETAIN_FRACS = [0.20, 0.40, 0.60, 0.80]
+MODEL_NAMES = {
+    "gpt2": "GPT-2 (124M)",
+    "gpt2-medium": "GPT-2 Medium (355M)",
+    "gpt2-large": "GPT-2 Large (774M)",
+    "gpt2-xl": "GPT-2 XL (1.5B)",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0": "TinyLlama 1.1B Chat",
+    "microsoft/phi-2": "Phi-2 (2.7B)",
+}
 
 TEST_PASSAGE = (
     "The attention mechanism in transformer models computes queries, keys, "
@@ -188,10 +196,27 @@ def compress_kv_cache(past_kv, method_fn, retain_frac: float):
     """Compress all KV cache layers along the head_dim dimension."""
     new_cache = DynamicCache()
 
-    for layer_idx, layer in enumerate(past_kv.layers):
-        new_key = _compress_tensor(layer.keys, method_fn, retain_frac)
-        new_val = _compress_tensor(layer.values, method_fn, retain_frac)
-        new_cache.update(new_key, new_val, layer_idx)
+    # Handle both DynamicCache (has .layers) and tuple-of-tuples format
+    if hasattr(past_kv, 'key_cache'):
+        # Modern DynamicCache (transformers >= 4.38)
+        n_layers = len(past_kv.key_cache)
+        for layer_idx in range(n_layers):
+            key_tensor = past_kv.key_cache[layer_idx]
+            val_tensor = past_kv.value_cache[layer_idx]
+            new_key = _compress_tensor(key_tensor, method_fn, retain_frac)
+            new_val = _compress_tensor(val_tensor, method_fn, retain_frac)
+            new_cache.update(new_key, new_val, layer_idx)
+    elif hasattr(past_kv, 'layers'):
+        for layer_idx, layer in enumerate(past_kv.layers):
+            new_key = _compress_tensor(layer.keys, method_fn, retain_frac)
+            new_val = _compress_tensor(layer.values, method_fn, retain_frac)
+            new_cache.update(new_key, new_val, layer_idx)
+    else:
+        # Tuple-of-tuples fallback: ((k, v), (k, v), ...)
+        for layer_idx, (k, v) in enumerate(past_kv):
+            new_key = _compress_tensor(k, method_fn, retain_frac)
+            new_val = _compress_tensor(v, method_fn, retain_frac)
+            new_cache.update(new_key, new_val, layer_idx)
 
     return new_cache
 
@@ -223,13 +248,23 @@ def compute_perplexity(model, target_ids, past_kv) -> float:
     return math.exp(nll.item())
 
 
+def _get_kv_pairs(past_kv):
+    """Extract list of (key_tensor, val_tensor) from any cache format."""
+    if hasattr(past_kv, 'key_cache'):
+        return list(zip(past_kv.key_cache, past_kv.value_cache))
+    elif hasattr(past_kv, 'layers'):
+        return [(l.keys, l.values) for l in past_kv.layers]
+    else:
+        return list(past_kv)
+
+
 def compute_mse(past_kv_orig, past_kv_comp) -> float:
     """Mean squared error across all KV tensors."""
     total_mse = 0.0
     total_elements = 0
-    for orig_layer, comp_layer in zip(past_kv_orig.layers, past_kv_comp.layers):
-        for orig_t, comp_t in [(orig_layer.keys, comp_layer.keys),
-                               (orig_layer.values, comp_layer.values)]:
+    for (ok, ov), (ck, cv) in zip(_get_kv_pairs(past_kv_orig),
+                                   _get_kv_pairs(past_kv_comp)):
+        for orig_t, comp_t in [(ok, ck), (ov, cv)]:
             diff = (orig_t - comp_t).float()
             total_mse += (diff ** 2).sum().item()
             total_elements += diff.numel()
@@ -239,26 +274,31 @@ def compute_mse(past_kv_orig, past_kv_comp) -> float:
 # ── Main benchmark ───────────────────────────────────────────────────────────
 
 def run_benchmark(context_len=CONTEXT_LEN, target_len=TARGET_LEN,
-                  retain_fracs=None):
+                  retain_fracs=None, model_id="gpt2"):
     if retain_fracs is None:
         retain_fracs = RETAIN_FRACS
 
+    model_label = MODEL_NAMES.get(model_id, model_id)
     print("=" * 80)
     print("  KV-CACHE PERPLEXITY BENCHMARK")
-    print("  GPT-2 (124M) + Variant-Scheduled RFT vs DCT/FFT")
+    print(f"  {model_label} + Variant-Scheduled RFT vs DCT/FFT")
     print("=" * 80)
     print()
 
     # Load model
-    print("Loading GPT-2...")
+    print(f"Loading {model_label}...")
     t0 = time.perf_counter()
-    tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
-    model = GPT2LMHeadModel.from_pretrained("gpt2")
+    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id, torch_dtype=torch.float32, trust_remote_code=True,
+    )
     model.eval()
     print(f"  Loaded in {time.perf_counter() - t0:.1f}s")
 
     # Tokenize
-    ids = tokenizer.encode(TEST_PASSAGE, return_tensors="pt")
+    ids = tokenizer(TEST_PASSAGE, return_tensors="pt")["input_ids"]
     assert ids.shape[1] >= context_len + target_len, (
         f"Passage too short: {ids.shape[1]} tokens, need {context_len + target_len}"
     )
@@ -270,8 +310,9 @@ def run_benchmark(context_len=CONTEXT_LEN, target_len=TARGET_LEN,
     with torch.no_grad():
         ctx_out = model(context_ids, use_cache=True)
     past_kv = ctx_out.past_key_values
-    kv_shape = past_kv.layers[0].keys.shape
-    n_layers = len(past_kv.layers)
+    kv_pairs = _get_kv_pairs(past_kv)
+    kv_shape = kv_pairs[0][0].shape
+    n_layers = len(kv_pairs)
     head_dim = kv_shape[-1]
     print(f"  KV layers: {n_layers}, shape per layer: {kv_shape}")
     print(f"  head_dim: {head_dim} (compression target dimension)")
@@ -352,6 +393,10 @@ def run_benchmark(context_len=CONTEXT_LEN, target_len=TARGET_LEN,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="KV-Cache Perplexity Benchmark")
+    parser.add_argument("--model", type=str, default="gpt2",
+                        help="HuggingFace model ID (default: gpt2). "
+                             "Presets: gpt2, gpt2-medium, gpt2-large, gpt2-xl, "
+                             "TinyLlama/TinyLlama-1.1B-Chat-v1.0, microsoft/phi-2")
     parser.add_argument("--context", type=int, default=CONTEXT_LEN)
     parser.add_argument("--target", type=int, default=TARGET_LEN)
     parser.add_argument("--retain", type=float, nargs="*", default=None,
@@ -359,5 +404,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     retain = args.retain if args.retain else RETAIN_FRACS
-    run_benchmark(context_len=args.context, target_len=args.target,
-                  retain_fracs=retain)
+    run_benchmark(model_id=args.model, context_len=args.context,
+                  target_len=args.target, retain_fracs=retain)
