@@ -366,6 +366,21 @@ The benchmark is non-circular: no model is trained or fine-tuned with RFT-derive
 
 All dates are from `git log` and can be independently verified from the public repository at https://github.com/LMMinier/quantoniumos.
 
+### Phase 0: HuggingFace Model Compression Experiments (September 2025)
+
+The RFT was first applied to real HuggingFace transformer models in September 2025, compressing model **weights** (parameters) for storage — a distinct but related application to the inference-time **activation** compression reported in this paper.
+
+| Date | Commit Summary | Significance |
+|------|---------------|--------------|
+| Sep 7, 2025 | Add Llama 2-7B-hf integration tools | First HuggingFace model integration |
+| Sep 21, 2025 | Integrated Real Compressed HuggingFace Models into Chatbox | GPT-Neo 1.3B compressed: 1.355B -> 1.59M params (853:1 ratio) |
+| Sep 21, 2025 | Add Llama2-7B quantum-compressed streaming model | Llama2-7B weight compression (6.74B effective parameters) |
+| Sep 24, 2025 | REAL MODEL SUCCESS: CodeGen-350M quantum compression | 304M params -> 16K states (18,616:1 ratio, 7.3MB) |
+| Sep 24, 2025 | REAL DIALOGPT-SMALL SUCCESS | 124M params -> 13K states (9,403:1 ratio, 5.95MB) |
+| Sep 24, 2025 | REAL AI Model Compression Implementation | Phi-3 Mini 3.8B + GPT-Neo 1.3B compressed; 4 models total |
+
+**Relationship to this work:** The September experiments established that the RFT codec pipeline could handle real transformer weight tensors at scale (up to 3.8B parameters). The compression infrastructure, HuggingFace integration patterns, and tensor-handling code developed here were directly reused when the focus shifted from weight compression (storage) to KV-cache activation compression (inference) in March 2026.
+
 ### Phase 1: Compression Infrastructure (September-December 2025)
 
 | Date | Commit Summary | Significance |
@@ -380,6 +395,16 @@ All dates are from `git log` and can be independently verified from the public r
 | Dec 9, 2025 | Add comprehensive RFT variant benchmarks on real medical data | MIT-BIH ECG validation (non-synthetic) |
 | Dec 10, 2025 | Add wavelet-RFT hybrid compression to MIT-BIH test suite | Wavelet-RFT cascade for biosignal compression |
 | Dec 14, 2025 | Add Benchmark Protocol, Non-Claims, Canonical definitions | Methodological framework formalized |
+
+### Phase 1.5: RFTMW Engine Development (August 2025 - February 2026)
+
+| Date | Commit Summary | Significance |
+|------|---------------|--------------|
+| Aug 15, 2025 | Enhanced RFT cipher + C++ engine integration | First C++ RFT engine with validation suite |
+| Aug 18, 2025 | Complete QuantoniumOS with TRUE RFT engine | RFT engine operational end-to-end |
+| Nov 25, 2025 | Restore middleware wave-computing architecture | RFTMW Binary-Wave-Compute-Binary pipeline |
+| Feb 3, 2026 | Implement TRUE Gram-normalized canonical RFT | U = Phi(Phi^H Phi)^{-1/2} in RFTMW engine |
+| Feb 22, 2026 | RFTMW middleware engine, validation, provenance | Production middleware with license + provenance tracking |
 
 ### Phase 2: Mathematical Grounding (January-February 2026)
 
@@ -410,15 +435,17 @@ All dates are from `git log` and can be independently verified from the public r
 
 ### Summary
 
-The KV-cache perplexity results reported in this paper are the culmination of 6 months of infrastructure development:
+The KV-cache perplexity results reported in this paper are the culmination of **7 months** of infrastructure development:
 
+- **HuggingFace model experiments** (Sep 2025): RFT compression applied to real transformer weights (DialoGPT, CodeGen-350M, GPT-Neo 1.3B, Phi-3 Mini 3.8B, Llama2-7B)
 - **Compression codec** (Sep 2025): lossy RFT pipeline with entropy coding
-- **Variant system** (Nov-Dec 2025): 7 -> 12 -> 17 -> 27 variants with benchmarks on real data
+- **RFTMW engine** (Aug 2025 - Feb 2026): C++ engine, Binary-Wave-Compute-Binary pipeline, Gram-normalized canonical RFT
+- **Variant system** (Nov-Dec 2025): 7 -> 12 -> 17 -> 27 variants with benchmarks on real medical data
 - **Rate-distortion framework** (Nov 2025): formal R-D analysis for RFT vs classical fallback
 - **Theorem 8 proof** (Feb 2026): analytical spectral concentration result grounding the compression advantage
-- **KV-cache application** (Mar 21-28, 2026): applying the mature infrastructure to transformer inference
+- **KV-cache activation compression** (Mar 21-28, 2026): applying the mature infrastructure to inference-time KV-cache head_dim compression
 
-The March 21 commit is when the KV-cache work began, but the variant scheduler, compression pipeline, and mathematical proofs it depends on were developed over the preceding 6 months. All commits are publicly visible in the git history.
+The transition from weight compression (storage, September 2025) to activation compression (inference, March 2026) represents a natural evolution: the same phi-basis that compressed transformer parameters was applied to the intermediate representations those parameters produce during inference. The March 21 commit is when the KV-cache activation work began, but the codec, variant system, engine, HuggingFace integration, and mathematical proofs it depends on were developed over the preceding 7 months. All commits are publicly visible in the git history.
 
 ---
 
