@@ -37,6 +37,7 @@
 | Doc | Purpose |
 |-----|---------|
 | **[../BENCHMARK_PROTOCOL.md](../BENCHMARK_PROTOCOL.md)** | Benchmark methodology |
+| **[benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md](benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md)** | GPT-2 KV-cache head-dim compression: RFT Auto **beats baseline by 10.2%**, beats DCT by 5.67 PPL (March 2026, verified) |
 | **[research/RESEARCH_SOURCES_AND_ANALYSIS_GUIDE.md](research/RESEARCH_SOURCES_AND_ANALYSIS_GUIDE.md)** | External validation sources |
 
 ---
@@ -75,8 +76,9 @@
 
 #### Run Benchmarks
 1. Check [COMPETITIVE_BENCHMARK_RESULTS.md](COMPETITIVE_BENCHMARK_RESULTS.md) - Previous results
-2. Use [CLEANUP_COMMANDS.md](CLEANUP_COMMANDS.md) - Benchmark commands
-3. Follow [REPRODUCING_RESULTS.md](REPRODUCING_RESULTS.md) - Reproducibility
+2. Run `python benchmarks/kv_cache_perplexity_benchmark.py --retain 0.40` — KV-cache head-dim perplexity ([results](benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md))
+3. Run `python benchmarks/kv_cache_boundary_error.py` — Positional encoding leakage
+4. Follow [REPRODUCING_RESULTS.md](REPRODUCING_RESULTS.md) - Reproducibility
 
 #### Develop Features
 1. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Technical architecture
@@ -128,6 +130,7 @@
 
 ### Performance & Benchmarks
 - [COMPETITIVE_BENCHMARK_RESULTS.md](COMPETITIVE_BENCHMARK_RESULTS.md) - Industry comparison
+- [benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md](benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md) - **KV-cache perplexity: RFT Auto PPL=29.85, beats DCT (35.51) and baseline (33.26)**
 - [benchmarks/run_all_benchmarks.py](benchmarks/run_all_benchmarks.py) - Benchmark runner
 - [ROUTING_OPTIMIZATION.md](ROUTING_OPTIMIZATION.md) - Routing performance
 
@@ -153,8 +156,9 @@
 **Answer:** [SYSTEM_ARCHITECTURE_MAP.md](SYSTEM_ARCHITECTURE_MAP.md) → "Core Algorithm Components" → See `algorithms/rft/core/rft_optimized.py`
 
 ### Benchmark Results
-**Question:** How does Φ-RFT compare to FFT?  
-**Answer:** [COMPETITIVE_BENCHMARK_RESULTS.md](COMPETITIVE_BENCHMARK_RESULTS.md) → "Class B: Transform & DSP"  
+**Question:** How does Φ-RFT compare to FFT/DCT?
+**Answer:** [COMPETITIVE_BENCHMARK_RESULTS.md](COMPETITIVE_BENCHMARK_RESULTS.md) → "Class B: Transform & DSP"
+Or [benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md](benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md) → GPT-2 KV-cache perplexity (RFT Auto wins, -10.2% vs baseline)
 Or [SYSTEM_STATUS_SUMMARY.md](SYSTEM_STATUS_SUMMARY.md) → "Performance Summary"
 
 ### Known Issues
