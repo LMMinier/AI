@@ -56,6 +56,7 @@ from algorithms.rft.core.resonant_fourier_transform import (
     PHI,
     rft_basis_matrix,
 )
+from algorithms.rft.variants.registry import VARIANTS
 from algorithms.rft.variants.variant_scheduler import (
     variant_probe,
     build_variant_basis,
@@ -70,6 +71,7 @@ from quantonium_os_src.engine.three_distance_router import (
 CONTEXT_LEN = 80
 TARGET_LEN = 30
 RETAIN_FRACS = [0.20, 0.40, 0.60, 0.80]
+_VARIANT_OVERRIDE = None  # set via --variant CLI flag (str or None)
 MODEL_NAMES = {
     "gpt2": "GPT-2 (124M)",
     "gpt2-medium": "GPT-2 Medium (355M)",
@@ -105,14 +107,21 @@ def _get_rft_canonical_basis(n: int) -> np.ndarray:
     return _basis_cache[key]
 
 
-def _get_variant_basis_cached(n: int) -> tuple:
-    """Variant-scheduled basis — probes once per dimension size."""
-    key = ("auto", n)
+def _get_variant_basis_cached(n: int, override_variant=None) -> tuple:
+    """Variant-scheduled basis — probes once per dimension size.
+
+    If *override_variant* is set, skip probing and use that variant directly.
+    """
+    key = ("auto", n, override_variant)
     if key not in _basis_cache:
-        # Probe with a representative signal (sweep of frequencies)
-        probe_signal = np.sin(2 * np.pi * np.arange(n) * PHI / n)
-        variant_id, _, _ = variant_probe(probe_signal)
-        basis = build_variant_basis(variant_id, n)
+        if override_variant:
+            variant_id = override_variant
+            basis = build_variant_basis(variant_id, n)
+        else:
+            # Probe with a representative signal (sweep of frequencies)
+            probe_signal = np.sin(2 * np.pi * np.arange(n) * PHI / n)
+            variant_id, _, _ = variant_probe(probe_signal)
+            basis = build_variant_basis(variant_id, n)
         _basis_cache[key] = (variant_id, basis)
     return _basis_cache[key]
 
@@ -155,7 +164,7 @@ def compress_rft_canonical(signal: np.ndarray, retain_frac: float) -> np.ndarray
 def compress_rft_auto(signal: np.ndarray, retain_frac: float) -> np.ndarray:
     """RFT variant-scheduled top-k compression."""
     n = len(signal)
-    variant_id, basis = _get_variant_basis_cached(n)
+    variant_id, basis = _get_variant_basis_cached(n, _VARIANT_OVERRIDE)
     c = basis.conj().T @ signal.astype(complex)
     c = _top_k_retain(c, retain_frac)
     return np.real(basis @ c)
@@ -175,7 +184,7 @@ def compress_rft_3dist(signal: np.ndarray, retain_frac: float) -> np.ndarray:
     retention during head-dim compression.
     """
     n = len(signal)
-    variant_id, basis = _get_variant_basis_cached(n)
+    variant_id, basis = _get_variant_basis_cached(n, _VARIANT_OVERRIDE)
     gap_info = analyze_gap_structure(n)
     reconstructed, _ = three_distance_compress(signal, basis, retain_frac, gap_info)
     return reconstructed
@@ -318,8 +327,11 @@ def run_benchmark(context_len=CONTEXT_LEN, target_len=TARGET_LEN,
     print(f"  head_dim: {head_dim} (compression target dimension)")
 
     # Pre-probe variant for head_dim
-    print(f"\n  Probing 27 RFT variants for head_dim={head_dim}...")
-    variant_id, _ = _get_variant_basis_cached(head_dim)
+    if _VARIANT_OVERRIDE:
+        print(f"\n  Variant override: {_VARIANT_OVERRIDE}")
+    else:
+        print(f"\n  Probing {len(VARIANTS)} RFT variants for head_dim={head_dim}...")
+    variant_id, _ = _get_variant_basis_cached(head_dim, _VARIANT_OVERRIDE)
     print(f"  Selected variant: {variant_id}")
 
     # Baseline perplexity (deepcopy so past_kv is not mutated)
@@ -401,7 +413,13 @@ if __name__ == "__main__":
     parser.add_argument("--target", type=int, default=TARGET_LEN)
     parser.add_argument("--retain", type=float, nargs="*", default=None,
                         help="Retention fractions (e.g. 0.20 0.40 0.60)")
+    parser.add_argument("--variant", type=str, default=None,
+                        help="Override RFT variant for rft_auto/rft_3dist "
+                             "(e.g. pat_rft_phase_coherent, op_rft_geometric)")
     args = parser.parse_args()
+
+    if args.variant:
+        _VARIANT_OVERRIDE = args.variant  # noqa: F841 — module-level already
 
     retain = args.retain if args.retain else RETAIN_FRACS
     run_benchmark(model_id=args.model, context_len=args.context,

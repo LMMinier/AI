@@ -11,7 +11,15 @@ from scipy.linalg import toeplitz, eigh
 import numpy as np
 
 from .golden_ratio_unitary import GoldenRatioUnitary
-from .patent_variants import generate_rft_manifold_projection
+from .patent_variants import (
+    generate_rft_manifold_projection,
+    generate_rft_complex_exp,
+    generate_rft_phase_coherent,
+    generate_rft_kuramoto,
+    generate_rft_torus_parametric,
+    generate_rft_spiral_golden,
+    generate_rft_mobius,
+)
 
 PHI = (1.0 + np.sqrt(5.0)) / 2.0
 
@@ -500,6 +508,43 @@ VARIANTS: Dict[str, VariantInfo] = {
         generator=lambda n: __import__('algorithms.rft.variants.operator_variants', fromlist=['generate_rft_hybrid_dct']).generate_rft_hybrid_dct(n),
         innovation="Split DCT/RFT basis with orthonormalization",
         use_case="Mixed content, noise resilience (wins on white noise)",
+    ),
+    # ---- Patent variants: phase-aware candidates for RoPE models ----
+    "pat_rft_complex_exp": VariantInfo(
+        name="RFT-Complex-Exp (Patent)",
+        generator=generate_rft_complex_exp,
+        innovation="Complex exponentials at golden-ratio frequencies Re(e^(iφk)+e^(iφ²k))",
+        use_case="RoPE-compatible: complex rotation structure matches rotary embeddings",
+    ),
+    "pat_rft_phase_coherent": VariantInfo(
+        name="RFT-Phase-Coherent (Patent)",
+        generator=generate_rft_phase_coherent,
+        innovation="Coupled phase oscillators with golden ratio coupling",
+        use_case="RoPE-compatible: phase coherence retention across dimension pairs",
+    ),
+    "pat_rft_kuramoto": VariantInfo(
+        name="RFT-Kuramoto (Patent)",
+        generator=generate_rft_kuramoto,
+        innovation="Kuramoto-model synchronization with golden natural frequencies",
+        use_case="RoPE-compatible: phase synchronization across coupled oscillators",
+    ),
+    "pat_rft_torus": VariantInfo(
+        name="RFT-Torus (Patent)",
+        generator=generate_rft_torus_parametric,
+        innovation="Torus parametric surface with golden winding ratio",
+        use_case="RoPE-compatible: torus rotation topology matches rotary structure",
+    ),
+    "pat_rft_spiral": VariantInfo(
+        name="RFT-Spiral-Golden (Patent)",
+        generator=generate_rft_spiral_golden,
+        innovation="Golden logarithmic spiral: r=e^(bθ), b=ln(φ)/(π/2)",
+        use_case="RoPE-compatible: continuous rotation with golden pitch",
+    ),
+    "pat_rft_mobius": VariantInfo(
+        name="RFT-Möbius (Patent)",
+        generator=generate_rft_mobius,
+        innovation="Möbius transformation (φz+1)/(z+φ) on unit circle",
+        use_case="RoPE-compatible: conformal (angle-preserving) transformation",
     ),
 }
 
