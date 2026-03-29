@@ -53,5 +53,11 @@ The RFTMW `MiddlewareTransformEngine` is the core of Claim 4:
 - **Three Backends:** Python, C/ASM, C++ native (AVX2)
 - **Compression:** Rate-distortion routing with INT8+zlib fallback
 
+The engine also includes an opt-in experimental variant, `wave_fibonacci_pruned`.
+Unlike the registry-backed unitary transforms, it uses FFT plus a sparse Fibonacci/golden
+candidate-bin mask inferred from RFTMW wave-space probes. This makes it useful for
+acceleration experiments on phi-structured signals, but it remains approximate and should
+not be treated as an exact round-trip transform.
+
 The algorithm library in [`algorithms/rft/`](../algorithms/rft/) is also part of the Claims-NC / proprietary RFT stack.
 For formal proofs, see [`tests/proofs/`](../tests/proofs/).

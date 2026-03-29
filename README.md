@@ -223,6 +223,13 @@ python benchmarks/probe_rope_variants.py  # Full 35-variant K_90 probe on TinyLl
 | KV-cache (TinyLlama 40%) | `pat_rft_rope_pure` PPL=**17.63** vs DCT 17.66 | `python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.40 --variant pat_rft_rope_pure` |
 | KV-cache (TinyLlama 60%) | `pat_rft_phase_coherent` PPL=**14.49** vs DCT 14.75 | `python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.60 --variant pat_rft_phase_coherent` |
 
+RFTMW also exposes an experimental engine-level variant, `wave_fibonacci_pruned`, for
+structure-discovery work. It is not part of the fixed unitary registry: it uses the
+engine's observed wave-space concentration to keep a sparse Fibonacci/golden-indexed
+coefficient set with an FFT-backed `O(N log N)` projection. This path is approximate and
+is intended for fast exploratory transforms on phi-structured signals, not as an exact
+replacement for canonical RFT or the registered unitary variants.
+
 ---
 
 ## System Architecture

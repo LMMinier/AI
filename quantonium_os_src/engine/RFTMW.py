@@ -24,6 +24,7 @@ The middleware automatically selects the best RFT transform variant based on:
 
 import time
 import numpy as np
+from functools import lru_cache
 from typing import Optional, Tuple, Dict, Any, List, Union
 from dataclasses import dataclass
 from algorithms.rft.variants.registry import VARIANTS, VariantInfo
@@ -78,6 +79,14 @@ class MiddlewareTransformEngine:
     
     def __init__(self):
         self.variants = VARIANTS
+        self.experimental_variants: Dict[str, VariantInfo] = {
+            "wave_fibonacci_pruned": VariantInfo(
+                name="Wave-Fibonacci Pruned",
+                generator=lambda n: np.empty((0, 0), dtype=np.complex128),
+                innovation="RFTMW-discovered sparse golden-bin projection",
+                use_case="Experimental O(N log N) approximate wave transform",
+            ),
+        }
         self.selected_variant = "original"  # Default
         self.phi = PHI
         
@@ -136,6 +145,8 @@ class MiddlewareTransformEngine:
             signal = np.pad(signal, (0, next_pow2 - n), mode='constant')
         if self.selected_variant == "original":
             waveform = rft_forward(signal)
+        elif self.selected_variant == "wave_fibonacci_pruned":
+            waveform = self._wave_fibonacci_pruned_forward(signal)
         else:
             variant_matrix = self.variants[self.selected_variant].generator(len(signal))
             waveform = variant_matrix @ signal
@@ -150,6 +161,8 @@ class MiddlewareTransformEngine:
         """
         if self.selected_variant == "original":
             signal = rft_inverse(waveform).real
+        elif self.selected_variant == "wave_fibonacci_pruned":
+            signal = self._wave_fibonacci_pruned_inverse(waveform).real
         else:
             variant_matrix = self.variants[self.selected_variant].generator(len(waveform))
             signal = np.conj(variant_matrix).T @ waveform
@@ -297,10 +310,46 @@ class MiddlewareTransformEngine:
         }
     
     def get_variant_info(self, variant_name: str) -> Optional[VariantInfo]:
-        return self.variants.get(variant_name)
+        return self.variants.get(variant_name) or self.experimental_variants.get(variant_name)
     
     def list_all_variants(self) -> Dict[str, VariantInfo]:
-        return self.variants.copy()
+        return {**self.variants, **self.experimental_variants}
+
+    @staticmethod
+    @lru_cache(maxsize=64)
+    def _wave_fibonacci_candidate_bins(n: int) -> np.ndarray:
+        bins = {0}
+        a, b = 1, 1
+        while a < n:
+            bins.add(a)
+            bins.add((n - a) % n)
+            a, b = b, a + b
+        if n > 1:
+            bins.add(n // 2)
+        return np.array(sorted(bins), dtype=np.int64)
+
+    @staticmethod
+    @lru_cache(maxsize=64)
+    def _wave_fibonacci_phase(n: int) -> np.ndarray:
+        idx = np.arange(n, dtype=np.float64)
+        frac = np.modf((idx + 1.0) * PHI)[0]
+        return np.exp(2j * np.pi * frac).astype(np.complex128)
+
+    def _wave_fibonacci_pruned_forward(self, signal: np.ndarray) -> np.ndarray:
+        # The probe showed most energy landing on a small Fibonacci/golden bin set.
+        n = len(signal)
+        phase = self._wave_fibonacci_phase(n)
+        bins = self._wave_fibonacci_candidate_bins(n)
+        dense = np.fft.fft(signal, norm="ortho").astype(np.complex128) * phase
+        sparse = np.zeros(n, dtype=np.complex128)
+        sparse[bins] = dense[bins]
+        return sparse
+
+    def _wave_fibonacci_pruned_inverse(self, waveform: np.ndarray) -> np.ndarray:
+        n = len(waveform)
+        phase = self._wave_fibonacci_phase(n)
+        coeffs = np.asarray(waveform, dtype=np.complex128) / phase
+        return np.fft.ifft(coeffs, norm="ortho").astype(np.complex128)
 
 
 class QuantumEngine:
