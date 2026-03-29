@@ -19,6 +19,8 @@ from .patent_variants import (
     generate_rft_torus_parametric,
     generate_rft_spiral_golden,
     generate_rft_mobius,
+    generate_rft_rope_complement,
+    generate_rft_rope_pure,
 )
 
 PHI = (1.0 + np.sqrt(5.0)) / 2.0
@@ -545,6 +547,19 @@ VARIANTS: Dict[str, VariantInfo] = {
         generator=generate_rft_mobius,
         innovation="Möbius transformation (φz+1)/(z+φ) on unit circle",
         use_case="RoPE-compatible: conformal (angle-preserving) transformation",
+    ),
+    # ---- RoPE-complementary variants: designed to close the RoPE gap ----
+    "pat_rft_rope_complement": VariantInfo(
+        name="RFT-RoPE-Complement (Patent)",
+        generator=generate_rft_rope_complement,
+        innovation="Phi-basis in spectral gaps of RoPE theta_i=10000^(-2i/d) + phase-coherent coupling",
+        use_case="RoPE models (LLaMA, Mistral, TinyLlama): complementary frequency placement avoids interference",
+    ),
+    "pat_rft_rope_pure": VariantInfo(
+        name="RFT-RoPE-Pure (Patent)",
+        generator=generate_rft_rope_pure,
+        innovation="Pure complementary basis without phase-coherent blending (ablation)",
+        use_case="RoPE models: ablation control isolates complementary placement vs oscillator coupling",
     ),
 }
 

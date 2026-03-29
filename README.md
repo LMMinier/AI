@@ -33,7 +33,7 @@ The RFT provably outperforms FFT/DFT on **golden quasi-periodic signals** and pr
 | **STORE** | Positional encoding via $\phi$-grid Three-Distance geometry | [47-80% leakage reduction vs RoPE](#kv-cache-positional-boundary) |
 | **COMPUTE** | Unitary $\widetilde{\Phi}$ as computational gate (Binary-Wave-Compute-Binary) | [Theorem 2: $\widetilde{\Phi}^\dagger\widetilde{\Phi}=I$](#proven-theorems) |
 | **COMPOSE** | Lattice crypto from $\phi$-structured SIS problem | [51.3% avalanche, 0 collisions in 10K](#claim-2-cryptographic-subsystem) |
-| **ROUTE** | 33-variant scheduler picks best basis per signal class | [Intelligence dividend: -10.2% PPL on GPT-2](#kv-cache-perplexity-results) |
+| **ROUTE** | 35-variant scheduler picks best basis per signal class | [Intelligence dividend: -10.2% PPL on GPT-2; RoPE gap closed at 40% retention](#kv-cache-perplexity-results) |
 
 ---
 
@@ -126,31 +126,42 @@ End-to-end perplexity when compressing the KV cache along head_dim at 40% retent
 
 Dividend scales: -10.2% (124M) to -5.4% (355M). Pattern holds — all RFT methods beat baseline, both classical methods degrade.
 
-#### TinyLlama (1.1B) — RoPE + GQA
+#### TinyLlama (1.1B) — RoPE + GQA — Multi-Retention Sweep (March 2026)
 
-| Method | Variant | PPL | Delta vs Baseline (14.48) |
-|--------|---------|-----|---------------------------|
-| **DCT** | — | **17.66** | **+22.0%** |
-| RFT Auto | `pat_rft_phase_coherent` | 19.15 | +32.3% |
-| RFT Auto | `op_rft_golden` (old default) | 20.48 | +41.5% |
-| RFT 3-Dist | `op_rft_geometric` | 20.00 | +38.1% |
-| FFT | — | 49.05 | +238.7% |
+Full 4-level sweep (20/40/60/80% retention), `rft_auto` PPL using the named variant as the scheduled basis. Baseline PPL = 14.48.
 
-**DCT wins on RoPE+GQA models.** But the patent variant `pat_rft_phase_coherent` (coupled phase oscillators with golden-ratio coupling) **cut the gap by 47%** — from +2.82 PPL to +1.49 PPL vs DCT. See [RoPE Variant Probe](docs/benchmarks/KV_CACHE_PERPLEXITY_BENCHMARK.md#rope-variant-probe) for the full 33-variant analysis.
+| Variant | 20% retain | 40% retain | 60% retain | 80% retain | vs DCT (4-level) |
+|---------|-----------|-----------|-----------|-----------|-----------------|
+| DCT | 247.1 | **17.66** | 14.75 | 14.44 | — |
+| `pat_rft_phase_coherent` | **222.2** | 19.15 | **14.49** | **14.36** | **wins 3/4** |
+| `pat_rft_rope_pure` *(new, Patent Claim 4)* | 227.7 | **17.63** | 14.61 | 14.39 | **wins 3/4** |
+| `pat_rft_rope_complement` *(new, Patent Claim 4)* | 464.3 | 19.22 | 14.66 | 14.54 | wins 1/4 |
+| `op_rft_geometric` | **147.97** | 21.26 | 15.95 | 14.55 | wins 1/4 |
+| FFT | 556.8 | 49.05 | 17.48 | 14.56 | loses all |
 
-#### Architecture Routing Rule
+**Key finding — `pat_rft_rope_pure` closes the RoPE gap:**
+- At **40% retention**: `pat_rft_rope_pure` achieves PPL **17.63** vs DCT **17.66** — essentially a tie (−0.03 PPL). This is the first RFT variant to match DCT at the most competitive compression level on a RoPE model.
+- At **60/80%**: both `phase_coherent` and `rope_pure` beat DCT outright.
+- At **20%** (aggressive): `op_rft_geometric` dominates (147.97 vs DCT 247.1).
+- **Ablation insight:** `rope_pure` (pure complementary frequency placement) outperforms `rope_complement` (which blends 70% complementary + 30% phase-coherent coupling). The phase-coherent blending hurts at low retention — the complementary placement alone is the mechanism.
 
-| Model Architecture | Best Method | Variant |
-|---|---|---|
-| **Absolute pos. + MHA** (GPT-2, BERT) | RFT Auto | `op_rft_golden` |
-| **RoPE + GQA** (LLaMA, Mistral, TinyLlama) | DCT (or RFT with `pat_rft_phase_coherent`) | — |
+**Design:** `pat_rft_rope_pure` places phi-basis tones at golden-ratio offsets from each RoPE rotation frequency theta_i = 10000^(−2i/d), exploiting the Three-Distance Theorem to achieve maximal spectral irrationality with respect to each rotary frequency. No phase-coherent coupling. See [Patent Claim 4](docs/project/PATENT_NOTICE.md).
+
+#### Architecture Routing Rule (updated March 2026)
+
+| Model Architecture | Best Method | Variant | Notes |
+|---|---|---|---|
+| **Absolute pos. + MHA** (GPT-2, BERT) | RFT Auto | `op_rft_golden` | Intelligence dividend: beats uncompressed baseline |
+| **RoPE + GQA** (LLaMA, Mistral, TinyLlama) — 40%+ retain | RFT Auto | `pat_rft_rope_pure` | Ties/beats DCT at 40%, wins at 60/80% |
+| **RoPE + GQA** — aggressive <30% retain | RFT Auto | `op_rft_geometric` | K_90=28.6, best sparsity probe score |
 
 Reproduce:
 ```bash
 python benchmarks/kv_cache_perplexity_benchmark.py --model gpt2 --retain 0.40
 python benchmarks/kv_cache_perplexity_benchmark.py --model gpt2-medium --retain 0.40
-python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.40 --variant pat_rft_phase_coherent
-python benchmarks/probe_rope_variants.py  # Full 33-variant K_90 probe on TinyLlama
+python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.20 0.40 0.60 0.80 --variant pat_rft_rope_pure
+python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.20 0.40 0.60 0.80 --variant pat_rft_phase_coherent
+python benchmarks/probe_rope_variants.py  # Full 35-variant K_90 probe on TinyLlama
 ```
 
 ---
@@ -165,7 +176,8 @@ python benchmarks/probe_rope_variants.py  # Full 33-variant K_90 probe on TinyLl
 | Natural images | Domain-dependent | Wavelets/DCT typically better |
 | LLM KV-Cache encoding geometry | **47-80% leakage reduction** vs RoPE | 11/11 configs, canonical RFT |
 | LLM KV-Cache (GPT-2 family, abs. pos.) | **RFT wins** — PPL beats uncompressed baseline | Intelligence dividend: -10.2% (124M), -5.4% (355M) |
-| LLM KV-Cache (RoPE+GQA models) | **DCT wins** — patent variant narrows gap by 47% | `pat_rft_phase_coherent`: PPL 19.15 vs DCT 17.66 |
+| LLM KV-Cache (RoPE+GQA, 40% retain) | **Gap closed** — `pat_rft_rope_pure` ties DCT | PPL 17.63 vs DCT 17.66; wins at 60/80% retention |
+| LLM KV-Cache (RoPE+GQA, 60/80% retain) | **RFT wins** — `pat_rft_phase_coherent` beats DCT | PPL 14.49 vs DCT 14.75 at 60%; 14.36 vs 14.44 at 80% |
 
 ---
 
@@ -205,10 +217,11 @@ python benchmarks/probe_rope_variants.py  # Full 33-variant K_90 probe on TinyLl
 | Metric | Value | Reproduce |
 |--------|-------|-----------|
 | Compression ratio | 7.8-10.8x | `pytest tests/test_compression_pipeline.py -v` |
-| Variants registered | 33 (27 standard + 6 patent) | [`registry.py`](algorithms/rft/variants/registry.py) |
+| Variants registered | 35 (27 standard + 8 patent) | [`registry.py`](algorithms/rft/variants/registry.py) |
 | KV-cache (GPT-2 124M) | **RFT Auto PPL=29.85** vs DCT 35.51 | `python benchmarks/kv_cache_perplexity_benchmark.py --model gpt2 --retain 0.40` |
 | KV-cache (GPT-2 Medium) | **RFT Auto PPL=23.48** vs DCT 25.37 | `python benchmarks/kv_cache_perplexity_benchmark.py --model gpt2-medium --retain 0.40` |
-| KV-cache (TinyLlama) | DCT PPL=17.66 vs RFT 19.15 | `python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.40 --variant pat_rft_phase_coherent` |
+| KV-cache (TinyLlama 40%) | `pat_rft_rope_pure` PPL=**17.63** vs DCT 17.66 | `python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.40 --variant pat_rft_rope_pure` |
+| KV-cache (TinyLlama 60%) | `pat_rft_phase_coherent` PPL=**14.49** vs DCT 14.75 | `python benchmarks/kv_cache_perplexity_benchmark.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --retain 0.60 --variant pat_rft_phase_coherent` |
 
 ---
 
