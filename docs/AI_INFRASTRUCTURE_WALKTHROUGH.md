@@ -1,623 +1,681 @@
-# AI Infrastructure & RFT Engine — Full Technical Walkthrough
+# AI Infrastructure Walkthrough
 
-> **Status:** March 25, 2026  
-> **Scope:** Everything built at the intersection of RFT signal processing and LLM AI — compressed inference, memory abstraction, chatbox, benchmarks, and image compression.  
-> **Patent:** USPTO Application 19/169,399 — Claims 1 & 4 practiced by files in this walkthrough.
+> Status: April 3, 2026
+> Scope: The current local AI stack in this repo: chat runtime, model routing, model loading, RFTMW memory/compression, training, and the distinction between live runtime code and legacy or stubbed paths.
 
----
+## Purpose
 
-## Table of Contents
+This document explains how the AI system in this repository actually works today.
 
-1. [System Overview](#1-system-overview)
-2. [RFT Core — The Mathematical Foundation](#2-rft-core--the-mathematical-foundation)
-3. [RFTMW Memory Layer (`rftmw_memory.py`)](#3-rftmw-memory-layer-rftmw_memorypy)
-4. [Compressed Inference Engine (`rftmw_inference.py`)](#4-compressed-inference-engine-rftmw_inferencepy)
-5. [RFTMW Engine (`RFTMW.py`)](#5-rftmw-engine-rftmwpy)
-6. [Apps Layer — Chatbox & Validator](#6-apps-layer--chatbox--validator)
-7. [Benchmark Results — What Has Been Verified](#7-benchmark-results--what-has-been-verified)
-8. [End-to-End Data Flow](#8-end-to-end-data-flow)
-9. [Running Everything Locally](#9-running-everything-locally)
-10. [What Is Still Pending](#10-what-is-still-pending)
+The short version is:
+
+- The user-facing AI is a local-first chat system.
+- The main runtime lives under `src/apps/`.
+- The main compression and memory engine lives under `quantonium_os_src/engine/`.
+- The desktop launcher lives under `quantonium_os_src/frontend/`.
+- The primary inference path is not a custom foundation model. It is a local model router that selects among locally available HuggingFace checkpoints and optionally applies RFT-based KV-cache or weight compression.
+
+The repo also contains older "quantum AI" naming and modules. In the current checkout, those imports resolve to lightweight stubs and are not the main intelligence layer.
 
 ---
 
-## 1. System Overview
+## 1. High-Level Architecture
 
-The RFTMW AI infrastructure is a **three-layer stack** that applies the Resonant Fourier Transform
-(RFT) — a golden-ratio φ-grid unitary basis — as a middleware compression layer between a standard
-HuggingFace LLM and the CPU/GPU memory subsystem.
+The live AI stack is best understood as five layers:
 
-```
-┌───────────────────────────────────────────────────────────────────┐
-│                       User / Application                          │
-│           (chatbox UI, coherence tests, CLI prompts)              │
-└───────────────────────────┬───────────────────────────────────────┘
-                            │
-┌───────────────────────────▼───────────────────────────────────────┐
-│               CompressedInferenceEngine                           │
-│                  (rftmw_inference.py)                             │
-│                                                                   │
-│   Wraps any HuggingFace causal-LM.  Loads model weights into     │
-│   the RFTMW Memory Layer at startup; decompresses on demand       │
-│   for each forward pass; re-compresses KV-cache between steps.    │
-└───────────────────────────┬───────────────────────────────────────┘
-                            │
-┌───────────────────────────▼───────────────────────────────────────┐
-│                  RFTMWMemoryLayer                                 │
-│                   (rftmw_memory.py)                               │
-│                                                                   │
-│   Spectral-entropy router per tensor:                             │
-│     H < 0.40  AND  size ≤ 2M elements  →  RFT compression        │
-│     H ≥ 0.40  OR   near-constant       →  INT8 + zlib            │
-│     size < 512 elements                →  raw (no compression)   │
-│                                                                   │
-│   Persistence: .rftmwpk binary pack (magic "RFTMWPK1")           │
-│   KV-cache:    per-layer compress_kv() / decompress_kv()         │
-└───────────────────────────┬───────────────────────────────────────┘
-                            │
-┌───────────────────────────▼───────────────────────────────────────┐
-│               RFT Core (algorithms/rft/core/)                     │
-│                                                                   │
-│   canonical_true_rft.py  — O(N²) exact unitary basis             │
-│   resonant_fourier_transform.py  — rft_basis_matrix()            │
-│   rft_basis_matrix(N, N, use_gram_normalization=True)             │
-│   → Φ̃ = Φ(Φ†Φ)^{-1/2} via Löwdin polar orthogonalization       │
-└───────────────────────────────────────────────────────────────────┘
-```
+1. UI and entrypoints
+2. Prompt routing and backend selection
+3. Local model loading and generation
+4. RFTMW memory/compression infrastructure
+5. Data preparation and LoRA fine-tuning
 
-**Key design principle:** The RFT is only applied where it wins — tensors with low spectral entropy
-(structured, quasi-periodic patterns). Standard INT8+zlib handles everything else. This is not a
-claim that RFT is universally better than existing codecs; it is a claim that RFT is provably
-optimal for the specific signal class S_φ(K) (golden quasi-periodic signals).
+```text
+Desktop Launcher / CLI
+    |
+    v
+Chatbox UI (PyQt)
+    |
+    +--> ModelRouter (primary path)
+    |       |
+    |       +--> task classification
+    |       +--> local model selection
+    |       +--> background preload
+    |       +--> optional RFT KV-cache compression
+    |
+    +--> legacy fallback chain
+            |
+            +--> "quantum" stub manager
+            +--> direct HF wrapper / Ollama / RFTMW backend
+            +--> pattern fallback
 
----
+Direct model runtime
+    |
+    +--> local HF cache / in-repo model dirs
+    +--> tokenizer + model load
+    +--> optional LoRA adapter
+    +--> optional JSON-based "quantum/RFT weights" reconstruction
 
-## 2. RFT Core — The Mathematical Foundation
+RFTMW engine
+    |
+    +--> per-tensor compression routing
+    +--> weight packs (.rftmwpk)
+    +--> decompression for inference
+    +--> provenance hashing
 
-**Files:** `algorithms/rft/core/canonical_true_rft.py`, `algorithms/rft/core/resonant_fourier_transform.py`
-
-### What Is the RFT
-
-The Resonant Fourier Transform is a unitary basis matrix built from golden-ratio φ frequency spacing:
-
-```
-Φ_{n,k} = (1/√N) · exp(j·2π·frac((k+1)φ)·n)
-Φ̃ = Φ(Φ†Φ)^{-1/2}          ← Löwdin polar orthogonalization
-RFT(x) = Φ̃† x               ← analysis (forward transform)
-x = Φ̃ x̂                     ← synthesis (inverse transform)
-```
-
-φ = (1+√5)/2 ≈ 1.6180339887... (the golden ratio)
-
-### Why φ-Grid Frequencies
-
-The irrational φ-grid satisfies the **Three-Distance Theorem** (Steinhaus–Sós 1957):
-consecutive fractional parts {(k+1)φ} are maximally spread on the unit circle — there are
-never two gaps of the same size simultaneously. This property is what gives the RFT its
-spectral concentration advantage on φ-structured signals.
-
-### What Has Been Formally Proven
-
-| Theorem | Statement | Method |
-|---------|-----------|--------|
-| Theorem 1 | Φ is full rank for all N | Vandermonde + irrational nodes |
-| Theorem 2 | Φ̃ is unitary (Φ̃†Φ̃ = I) | Gram normalization, verified: max off-diag = 4.66e-15 |
-| Theorem 6 | RFT ≠ DFT/LCT up to phases | φ irrational → frequencies never rational |
-| Theorem 8 | K₀.₉₉(U) = O(log N), gap ∝ N^{1.04} | Weyl equidistribution + Hurwitz + Steinhaus-Sós |
-| Theorem E | δ₈ = 0.1603 < 0.2929 (Candès-Tao threshold) | Empirical RIP over 2,000 Monte-Carlo trials |
-| Theorem 15 | Exact sparsity on S_φ(K); DFT is dense on same signals | Frame theory + Diophantine |
-
-**Theorem E is why the memory layer uses RFT on structured tensors:** the RIP constant δ₈ = 0.1603
-proves that 8-sparse φ-grid signals can be recovered exactly from compressed RFT measurements.
-Embedding matrices and KV-cache tensors with positional structure are exactly this class.
-
----
-
-## 3. RFTMW Memory Layer (`rftmw_memory.py`)
-
-**File:** `quantonium_os_src/engine/rftmw_memory.py` (36 KB)  
-**License:** LicenseRef-quantoniumos-Claims-NC (practices Claims 1 & 4 of USPTO 19/169,399)
-
-### Core Classes
-
-#### `RFTMWMemoryLayer`
-
-The main orchestration class. Holds all compressed weights in a `Dict[str, TensorSlot]`.
-
-```python
-from quantonium_os_src.engine.rftmw_memory import RFTMWMemoryLayer, CompressionMethod
-
-mem = RFTMWMemoryLayer(
-    entropy_threshold=0.40,   # RFT if spectral entropy H < this
-    weight_keep_ratio=0.30,   # keep top-30% RFT coefficients
-    kv_keep_ratio=0.30,       # same for KV-cache
-    max_rft_error=0.08,       # fall back to INT8 if RFT error > 8%
-    max_rft_elements=2_000_000,  # cap tensor size eligible for O(N²) RFT
-)
-```
-
-#### `TensorSlot` (dataclass)
-
-Every compressed weight lives in a `TensorSlot`:
-
-```python
-@dataclass
-class TensorSlot:
-    name: str                    # e.g. "transformer.wte.weight"
-    original_shape: tuple        # e.g. (50257, 768)
-    original_dtype: str          # "float32"
-    original_bytes: int          # uncompressed byte count
-    method: CompressionMethod    # RFT | INT8_ZLIB | NONE
-    compressed_data: bytes       # the actual compressed blob
-    compressed_bytes: int        # compressed byte count
-    spectral_entropy: float      # H value that triggered routing
-    reconstruction_error: float  # relative Frobenius error after decompress
-```
-
-#### `KVCacheSlot` (dataclass)
-
-One per transformer layer when KV-cache compression is enabled:
-
-```python
-@dataclass
-class KVCacheSlot:
-    layer_idx: int
-    seq_len: int
-    num_heads: int
-    head_dim: int
-    key_data: bytes       # compressed K tensor
-    value_data: bytes     # compressed V tensor
-    key_bytes: int
-    value_bytes: int
-    original_bytes: int
-    method: CompressionMethod
-```
-
-### Compression Routing Decision Tree
-
-```
-ingest_tensor(name, w)
-    │
-    ├── w.size < 512?  ─────────────────────────────► NONE (store raw)
-    │
-    ├── is_near_constant? (var/max² < 1e-8) ─────────► INT8_ZLIB
-    │   (catches LayerNorm weights = all-ones)
-    │
-    ├── spectral_entropy(w) < 0.40? ───────────────► Try RFT
-    │       │
-    │       ├── w.size > 2M? ─────────────────────► INT8_ZLIB (O(N²) too slow)
-    │       │
-    │       ├── RFT compression error > 8%? ──────► fallback INT8_ZLIB
-    │       │
-    │       └── else ─────────────────────────────► RFT ✓
-    │
-    └── else ──────────────────────────────────────► INT8_ZLIB
-```
-
-### Spectral Entropy Computation
-
-```python
-def _spectral_entropy(w: np.ndarray) -> float:
-    flat = w.flatten().astype(np.float64)
-    flat = flat / flat.max()               # normalize to prevent overflow
-    fft = np.fft.rfft(flat)
-    power = np.abs(fft) ** 2
-    p = power / power.sum()
-    H = -sum(p * log2(p))                 # Shannon entropy of power spectrum
-    return H / log2(len(fft))             # normalized to [0, 1]
-```
-
-Low entropy = power concentrated in few frequency bins = structured = RFT candidate.
-
-### RFT Compression Format (`_compress_rft`)
-
-The RFT compression pipeline per block:
-
-```
-w (float64 array)
-    │
-    ├── Reshape into blocks of size BLOCK=1024
-    │
-    ├── For each block:
-    │       Φ̃† @ block  →  complex coefficients
-    │       Keep top-k coefficients (k = BLOCK × keep_ratio)
-    │       Zero out the rest (thresholding)
-    │       Quantize magnitudes   → uint16 (12-bit range)
-    │       Quantize phases       → uint16 (10-bit range)
-    │
-    ├── Serialize: RFTB magic + v2 header + block peaks + payload
-    └── zlib.compress(payload, level=9)
-```
-
-Binary blob format (v2):
-```
-Offset  Size  Field
-0       4     Magic: "RFTB"
-4       1     Version: 2
-5       1     impl_id: 0=canonical, 1=hybrid
-6       12    N (uint32) + BLOCK (uint32) + n_blocks (uint32)
-18      10    mag_bits (uint8) + phase_bits (uint8) + keep_ratio (float64)
-28      8×n   block_peaks[n_blocks] (float64 each)
-...     4     compressed_payload_length (uint32)
-...     var   zlib-compressed uint16 magnitudes + phases
-```
-
-### INT8 Compression Format (`_compress_int8_zlib`)
-
-Group-wise INT8 quantization (same methodology as GPTQ/AWQ):
-
-```
-For each group of 128 consecutive elements:
-    min_val = group.min()
-    scale   = (group.max() - min_val) / 255.0
-    q[i]    = round((x[i] - min_val) / scale)   ← uint8
-```
-
-This prevents outliers in one region from destroying precision in others — industry standard.
-
-### Pack File Format (`.rftmwpk`)
-
-For fast reloads without re-running O(N²) compression:
-
-```
-Offset  Size   Field
-0       8      Magic: "RFTMWPK1"
-8       8      JSON header length (uint64 little-endian)
-16      N      UTF-8 JSON (index of all tensors with offsets + metadata)
-16+N    var    Concatenated compressed blobs (one per tensor, seekable by offset)
+Training path
+    |
+    +--> corpus build
+    +--> guardrail sanitization
+    +--> local LoRA fine-tuning
+    +--> optional RFTMW pre-stage
 ```
 
 ---
 
-## 4. Compressed Inference Engine (`rftmw_inference.py`)
+## 2. Main Entry Points
 
-**File:** `quantonium_os_src/engine/rftmw_inference.py` (26 KB)  
-**License:** LicenseRef-quantoniumos-Claims-NC (practices Claims 1 & 4 of USPTO 19/169,399)
+### Desktop app
 
-### What It Does
+The graphical desktop is in:
 
-`CompressedInferenceEngine` wraps any HuggingFace causal language model so that:
+- `quantonium_os_src/frontend/quantonium_desktop.py`
 
-1. **Model weights are stored compressed** in the `RFTMWMemoryLayer` (not in FP32 RAM)
-2. **On-demand decompression** happens just before each forward pass layer
-3. **KV-cache optionally compressed** between generation steps
-4. **Cryptographic provenance** proves the same real model checkpoint was used
+This launcher registers and opens the chatbox app. It is the top-level GUI shell for the local workstation experience.
 
-### Quick Start
+### Chatbox
 
-```python
-from quantonium_os_src.engine.rftmw_inference import CompressedInferenceEngine
+The main AI application is:
 
-engine = CompressedInferenceEngine(
-    model_name_or_path="microsoft/DialoGPT-small",
-    entropy_threshold=0.40,
-    weight_keep_ratio=0.30,
-    kv_keep_ratio=0.30,
-    compress_kv=False,    # enable for KV-cache compression (experimental)
-    device="cpu",
-)
-engine.compress_model()                          # compress all weights
-reply = engine.restore_and_generate("Hello!")   # decompress → forward → generate
-engine.print_stats()                             # timing + compression + provenance
-```
+- `src/apps/qshll_chatbox.py`
 
-### Provenance System
+This file owns:
 
-Before any compression, the engine computes SHA-256 fingerprints of the original weights:
+- backend selection
+- model picker UI
+- safety badge UI
+- transcript logging
+- inference worker thread
+- router startup
+- optional restricted agent loop
 
-```python
-{
-    "model_name": "microsoft/DialoGPT-small",
-    "config_hash_sha256": "abc123...",      # hash of model config JSON
-    "state_dict_hash_sha256": "def456...", # hash over sorted state_dict in FP32
-    "parameter_count": 124439808,
-    "fp32_size_bytes": 497759232,
-    "torch_version": "2.2.0",
-    "transformers_version": "4.38.0",
-    "timestamp_utc": "2026-03-25T12:00:00Z"
-}
-```
+### CLI
 
-**Verification:** Anyone can load the same HuggingFace checkpoint, hash sorted `state_dict`
-in FP32 byte order, and compare `state_dict_hash_sha256` — a matching hash is cryptographic
-proof that the same model was used.
+There is also a simple CLI front end:
 
-### Cache Acceleration
+- `src/apps/cli_chat.py`
 
-Set `QUANTONIUM_RFTMW_CACHE_DIR` to avoid recompressing on every run:
-
-```bash
-export QUANTONIUM_RFTMW_CACHE_DIR=~/.cache/rftmw
-python -m quantonium_os_src.engine.rftmw_inference
-```
-
-On first run: loads model, compresses, saves `DialoGPT-small.rftmwpk`.  
-On subsequent runs: loads pack directly — skips all O(N²) RFT computation.
-
-### Offline Mode
-
-```bash
-export QUANTONIUM_LOCAL_ONLY=1
-```
-
-Sets `TRANSFORMERS_OFFLINE=1` and `HF_HUB_OFFLINE=1` — never attempts network downloads.
-
-### Coherence Test
-
-Built-in battery to verify the compressed model still generates coherent English:
-
-```python
-results = engine.coherence_test(prompts=[
-    "Hello, how are you?",
-    "What is machine learning?",
-    "Tell me a joke.",
-    "The weather today is",
-])
-# Returns: {"prompts_tested": 4, "coherent": N, "pass_rate": N/4, "results": [...]}
-```
-
-Coherence heuristic: checks that >25% of output words are common English words AND
-that >15% of words are unique (catches degenerate repetition loops).
-
-### Honest Limitations (from docstring)
-
-- Decompression on every forward pass is **slower** than dense inference — this trades
-  compute for RAM. Useful when memory is the bottleneck, not when latency matters.
-- RFT transform is O(N²) per block. For production, the fast O(N log N) surrogate
-  or the C++ native engine is required.
-- Reconstruction error from INT8/RFT quantization causes ~0.1–2% relative error per layer,
-  which accumulates through the model depth.
+This is a thin wrapper around the direct local model runtime in `ai_model_wrapper.py`.
 
 ---
 
-## 5. RFTMW Engine (`RFTMW.py`)
+## 3. What Happens When a User Sends a Message
 
-**File:** `quantonium_os_src/engine/RFTMW.py` (22 KB)
+The real prompt lifecycle in the chatbox is:
 
-This is the primary RFTMW computation engine — the bridge between the Python inference stack
-and the C++ native layer in `src/rftmw_native/`. It exposes the RFT forward/inverse transform
-pipeline with the same API as the canonical Python implementation but with optional acceleration
-through the compiled native module.
+1. The user types into `qshll_chatbox.py`.
+2. The chatbox starts an inference worker so the UI stays responsive.
+3. `_non_agentic_reply()` is called for the normal mode.
+4. The chatbox tries the `ModelRouter` first.
+5. The router classifies the task and picks the best locally available model.
+6. The selected model generates a reply.
+7. For supported models and long enough prompts, the router can compress the KV cache with an RFT basis before decode.
+8. The reply comes back to the chatbox, gets logged, and is shown in the UI.
 
-When `src/rftmw_native/build/` exists and `rftmw_native` can be imported, transforms
-automatically route through the C++ engine (3–10× faster for large N). Otherwise falls
-back cleanly to NumPy.
+If the router fails or is unavailable, the chatbox falls back through older paths. In the current checkout, that first fallback is a stubbed "quantum conversation manager", not the main local model path.
 
----
+This means the intended production path is:
 
-## 6. Apps Layer — Chatbox & Validator
+`Chatbox -> ModelRouter -> local model -> optional RFT KV compression`
 
-**Directory:** `quantonium_os_src/apps/`
+not:
 
-### Apps Inventory
-
-| App | Directory | Purpose |
-|-----|-----------|---------|
-| **RFT Validator** | `apps/rft_validator/` | Validates RFT transform correctness — roundtrip tests, unitarity checks, Theorem E verification |
-| **RFT Visualizer** | `apps/rft_visualizer/` | Plots RFT basis functions, spectral concentration vs DFT, compression ratio curves |
-| **Symbolic Simulator** | `apps/symbolic_simulator/` | Quantum-inspired classical simulation of amplitude vectors (QuantumSymbolicCompressor) |
-| **System Monitor** | `apps/system_monitor/` | Memory utilization tracking during inference — shows compressed vs uncompressed RAM |
-| **Q Notes** | `apps/q_notes/` | Research notes app |
-| **Q Vault** | `apps/q_vault/` | Secure storage for research data |
-| **Quantum Crypto** | `apps/quantum_inspired_crypto/` | RFT-SIS hash — research only, NOT for production |
-
-### The Chatbox Pattern
-
-The chatbox in this system is the `coherence_test()` battery in `CompressedInferenceEngine`
-combined with a `restore_and_generate()` call loop. The full interaction pattern:
-
-```
-User types prompt
-    │
-    ▼
-engine.restore_and_generate(prompt, max_new_tokens=50, temperature=0.7)
-    │
-    ├── memory.get_state_dict()     ← decompress all weights from RFT/INT8 blobs
-    ├── AutoConfig.from_pretrained()  ← load empty model shell (no weights)
-    ├── model.load_state_dict(sd)   ← inject decompressed weights
-    ├── tokenizer(prompt + eos)     ← tokenize with attention mask
-    ├── model.generate(...)         ← standard HF generation
-    ├── decode + stop-token cleanup ← remove <|user|>, </s> etc.
-    └── del model, gc.collect()     ← free RAM immediately after use
-    │
-    ▼
-Reply returned as plain string
-```
-
-**The key insight:** the full FP32 model only exists in RAM during the single forward pass.
-Between turns, only the compressed representation is held — this is what makes inference
-feasible on memory-constrained hardware.
+`Chatbox -> quantum manager`
 
 ---
 
-## 7. Benchmark Results — What Has Been Verified
+## 4. The Chatbox Layer
 
-All results verified as of March 25, 2026.
+File:
 
-### A. KV-Cache Positional Boundary Benchmark
+- `src/apps/qshll_chatbox.py`
 
-**Script:** `benchmarks/kv_cache_boundary_error.py`  
-**Results:** `benchmarks/results/kv_boundary_results.csv`
+### What it configures
 
-Measures cross-window leakage (positional confusion across attention window boundary)
-and spectral tail energy for RFT vs RoPE positional encodings.
+At startup the chatbox:
 
-| Metric | Configs | Mean Reduction | At seq=4096, win=128 |
-|--------|---------|----------------|----------------------|
-| Cross-window leakage | 11/11 | **63.5%** | **47.7%** |
-| Spectral tail energy | 11/11 | **86.2%** | **87.8%** |
+- checks safe mode
+- checks whether local LLM mode is enabled
+- picks a backend with `QUANTONIUM_LOCAL_BACKEND`
+- starts the router if available
+- exposes a model dropdown built from locally discoverable models
 
-The **47% figure** cited in the patent and LinkedIn post = seq=4096, window=128.
+### Supported backends
 
-> **Scope:** Encoding geometry only — no model weights, no attention computation,
-> no perplexity. The φ-grid Three-Distance Theorem property drives this result.
+The backend selector currently supports:
 
-### B. Image / Signal Compression Benchmark
+- `hf`
+- `ollama`
+- `rftmw`
 
-Measured March 25, 2026. Three random seeds (42, 43, 44), 8 threshold levels each.
+The default is `hf`.
 
-| Threshold | BPP | PSNR (dB) | SSIM | Compression Ratio |
-|-----------|-----|-----------|------|-------------------|
-| 5 | 7.64 | 47.85 | 0.9998 | ~1:1 (near-lossless) |
-| 20 | 0.86 | 35.34 | 0.9950 | ~9:1 |
-| 75 | 0.059 | 32.75 | 0.9908 | ~136:1 |
-| 150 | 0.025 | **31.93** | **0.9889** | **~319:1** |
+### Primary path
 
-- **SSIM > 0.988 at 319:1 compression** — perceptually near-perfect retention
-- **31.93 dB at 0.025 BPP** — broadcast-acceptable quality (>30 dB threshold)
-- PSNR standard deviation across seeds: < 0.05 dB — fully reproducible
+The primary path is the router:
 
-### C. Theorem E — RIP Validation (March 23, 2026)
+- `get_router(use_rft_kv=True, rft_retain=0.60)`
 
-```
-RIP delta_8 = 0.1603 < 0.2929 (Candès-Tao threshold)  → THEOREM E PROVEN
-E[K_0.99(RFT)] = 33.57 ± 6.25
-E[K_0.99(DFT)] = 49.28 ± 13.31
-Ratio = 0.6812  (RFT needs 32% fewer coefficients to capture 99% of signal energy)
-Support recovery = 89.5%
-101 tests passing
-```
+That means the chatbox prefers the task-routed local model system instead of one fixed model.
 
-### D. Unitarity Verification
+### Agent mode
 
-```
-N=  16  max off-diag(U†U) = 3.66e-15
-N=  32  max off-diag(U†U) = 3.11e-15
-N=  64  max off-diag(U†U) = 7.33e-15
-N= 128  max off-diag(U†U) = 4.66e-15  ← working N for DialoGPT compression
-N= 256  max off-diag(U†U) = 2.53e-14
-```
+If `QUANTONIUM_AGENT_MODE=1`, the chatbox can enter a restricted local tool loop. This is not a general shell agent. It only exposes three repo-scoped tools:
 
-Machine-epsilon unitarity error confirms the Gram normalization is numerically stable
-(κ(Φ̃) = 1.00 empirically).
+- `search_repo`
+- `read_file`
+- `list_files`
+
+Those tools are implemented in:
+
+- `src/apps/local_agent_tools.py`
+
+They are deliberately restricted to the repository root and do not allow network access or arbitrary command execution.
+
+### Safe mode
+
+If `QUANTONIUM_SAFE_MODE=1`, the UI runs in a more constrained mode. The chatbox also reads local safety report files and displays a badge, but that badge is only as meaningful as the local report generation around it.
 
 ---
 
-## 8. End-to-End Data Flow
+## 5. The Model Router
 
-Here is exactly what happens when you call `engine.restore_and_generate("Hello!")`:
+File:
 
-```
-Step 1: compress_model() was called at startup
-────────────────────────────────────────────────
-for name, param in model.named_parameters():
-    w = param.to(float32).cpu().numpy()
-    entropy = _spectral_entropy(w)          # H ∈ [0, 1]
-    if entropy < 0.40 and w.size ≤ 2M:
-        blob, err = _compress_rft(w, keep_ratio=0.30)
-        if err > 0.08: fallback to INT8
-    else:
-        blob, err = _compress_int8_zlib(w)  # group-wise, G=128
-    store TensorSlot(name, shape, method, blob, entropy, err)
-del model                                   # FREE FP32 RAM
+- `src/apps/model_router.py`
 
-Step 2: restore_and_generate("Hello!") is called
-────────────────────────────────────────────────
-sd = {}
-for name, slot in memory._weights.items():
-    if slot.method == RFT:
-        flat = _decompress_rft_blob(slot.compressed_data)
-        sd[name] = torch.from_numpy(flat.reshape(slot.shape))
-    elif slot.method == INT8_ZLIB:
-        flat = _decompress_int8_blob(slot.compressed_data)
-        sd[name] = torch.from_numpy(flat.reshape(slot.shape))
-    else:
-        sd[name] = torch.frombuffer(slot.compressed_data, dtype=slot.dtype)
+This is the core of the live AI wiring.
 
-config = AutoConfig.from_pretrained("microsoft/DialoGPT-small")
-model = AutoModelForCausalLM.from_config(config)  # empty shell, no weights
-model.load_state_dict(sd, strict=False)            # inject decompressed weights
-model.eval().to(device)
+### What it does
 
-tokens = tokenizer("Hello!" + eos_token, return_tensors="pt")
-outputs = model.generate(tokens.input_ids, max_new_tokens=50, ...)
-reply = tokenizer.decode(outputs[0][input_len:], skip_special_tokens=True)
+The router is responsible for:
 
-del model, sd
-gc.collect()                                        # FREE decompressed RAM again
-return reply
-```
+- classifying the prompt into a task type
+- selecting the best local model for that task
+- preloading models in the background
+- generating the prompt in the right format for the chosen model
+- optionally applying RFT KV-cache compression
 
----
+### Task types
 
-## 9. Running Everything Locally
+The classifier sorts prompts into:
 
-### Prerequisites
+- `code`
+- `math`
+- `chat`
+- `reasoning`
+- `science`
+- `writing`
+- `general`
 
-```bash
-git clone https://github.com/LMMinier/quantoniumos.git
-cd quantoniumos
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e .
-pip install torch transformers   # for inference engine
-```
+The classification is heuristic and keyword-based, not learned.
 
-### Run Inference Engine (full end-to-end)
+### Model priority
 
-```bash
-# Default: DialoGPT-small, coherence battery, print stats + provenance
-python -m quantonium_os_src.engine.rftmw_inference
+The router has a static priority table for tasks. The preferred models are:
 
-# Single prompt
-python -m quantonium_os_src.engine.rftmw_inference \
-    --prompt "What is the golden ratio?" \
-    --model microsoft/DialoGPT-small
+- Code: `Salesforce/codegen-350M-mono`
+- Reasoning, math, science, writing, general: `Qwen/Qwen3-1.7B` first
+- Chat: `DialoGPT-small` first
+- TinyLlama and GPT-Neo serve as additional local fallbacks
 
-# With cache (fast second run)
-QUANTONIUM_RFTMW_CACHE_DIR=~/.cache/rftmw \
-    python -m quantonium_os_src.engine.rftmw_inference
-```
+Important: the router only registers models that actually exist locally, either:
 
-### Run All Proofs
+- in `ai/models/huggingface/...`
+- or inside the local HuggingFace cache under `ai/hf_cache`
 
-```bash
-pytest tests/proofs/ -v                              # 101 tests
-python theorem_e_proof_test.py                       # Theorem E standalone
-pytest tests/proofs/test_theorem_e_rip_proof.py -v  # Theorem E RIP
-```
+So the registry is aspirational, but the runtime only uses what is physically available on disk.
 
-### Run KV-Cache Benchmark
+### Prompt formatting
 
-```bash
-python benchmarks/kv_cache_boundary_error.py
-# → benchmarks/results/kv_boundary_results.csv
-```
+The router formats prompts differently based on model family:
 
-### Run RFT Core Quickstart
+- Qwen chat template when available
+- TinyLlama ChatML-style prompt
+- plain `System:/User:/Assistant:` prompt for models like GPT-Neo, DialoGPT, and CodeGen
 
-```python
-from algorithms.rft.core.canonical_true_rft import CanonicalTrueRFT
-import numpy as np
+### Background loading
 
-rft = CanonicalTrueRFT(256)
-x = np.random.randn(256)
-y = rft.forward_transform(x)
-x_rec = rft.inverse_transform(y)
-print(f"Roundtrip error: {np.linalg.norm(x - x_rec) / np.linalg.norm(x):.2e}")
-# Expected: ~1e-14 (machine epsilon)
-```
+The router starts background preload threads for a small number of high-value models. This improves first-response latency in the GUI.
+
+### RFT KV-cache compression
+
+For supported models and prompts longer than a small threshold, the router uses a two-phase generate flow:
+
+1. prefill the context and build `past_key_values`
+2. compress the KV cache with an RFT basis
+3. continue decode from the compressed cache
+
+This happens in `_compress_kv_rft()`.
+
+The implementation:
+
+- probes or builds an RFT basis per head dimension
+- transforms each key/value vector
+- keeps only the largest fraction of coefficients
+- reconstructs a compressed `DynamicCache`
+
+This is the main place where RFT is integrated directly into modern LLM inference in the live stack.
 
 ---
 
-## 10. What Is Still Pending
+## 6. The Direct Local Model Runtime
 
-These results exist in code but have not been run and saved as verifiable output files:
+File:
 
-| Gap | What is needed | Estimated effort |
-|-----|----------------|------------------|
-| **LLM end-to-end stats** | Run `engine.compress_model()` + `print_stats()` on DialoGPT-small locally, save output to `benchmarks/results/dialogpt_compression_stats.txt` | 10 minutes |
-| **Provenance SHA-256** | The `print_stats()` output includes SHA-256 of real model weights — save once, publish, becomes permanent cryptographic proof | Same run |
-| **Coherence pass rate** | Run `engine.coherence_test()`, record pass_rate and representative replies | Same run |
-| **C++ native benchmark** | Build `src/rftmw_native/`, measure speedup over Python at N=128,256 | 30 minutes |
+- `src/apps/ai_model_wrapper.py`
 
-Once the first item is done, the valuation range moves from $20K–$150K into the $100K–$500K
-LLM infrastructure buyer tier — because the claim becomes fully verifiable with real model weights.
+This file is the direct HuggingFace runtime and is used by:
+
+- the CLI chat
+- fallback chat paths
+- local generation outside the router
+
+### What it does
+
+`ai_model_wrapper.py` handles:
+
+- local model discovery
+- local compatibility checks
+- model/tokenizer loading
+- prompt building
+- generation
+- optional LoRA adapter loading
+- optional JSON weight reconstruction
+
+### Model discovery
+
+Models are discovered from two places:
+
+1. In-repo HuggingFace-style directories:
+   - `ai/models/huggingface/...`
+2. Local HF cache snapshots:
+   - `ai/hf_cache/hub/models--.../snapshots/...`
+
+This lets the system run entirely from local artifacts once the model is cached.
+
+### Compatibility checks
+
+Before loading, the wrapper checks:
+
+- that the model directory exists
+- that `config.json` exists
+- that tokenizer files exist
+- whether the checkpoint format is compatible with the local Torch runtime
+
+This is a practical stability layer so the UI does not crash on partially cached or incompatible models.
+
+### Model load path
+
+`get_model()` then:
+
+1. resolves the chosen local model path
+2. loads tokenizer and model
+3. sets pad tokens if needed
+4. moves the model to the chosen device
+5. optionally loads special weights
+6. optionally merges a LoRA adapter
+
+### Optional "quantum/RFT weights" path
+
+The wrapper also supports a JSON-based special weight path:
+
+- `QUANTONIUM_QUANTUM_WEIGHTS_JSON`
+
+If present, it tries to reconstruct or inject weights using:
+
+- `fast_quantum_loader.py`
+- or the slower `apply_quantum_weights()` path
+
+This is not the primary runtime for day-to-day chat. It is an experimental weight-reconstruction path layered on top of a standard model shell.
+
+### Transformers runtime prep
+
+The helper:
+
+- `src/apps/transformers_runtime.py`
+
+stubs some SciPy and sklearn imports when needed so text generation can run in Windows environments where those optional dependencies are broken. This is a practical runtime stabilization layer, not part of the model logic itself.
 
 ---
 
-## Author
+## 7. RFTMW: The Memory and Compression Engine
 
-**Luis M. Minier** — independent, self-funded researcher.  
-Built with AI coding assistants (Copilot, Gemini, GPT-4) under human architectural direction.  
-For commercial licensing: luisminier79@gmail.com  
-USPTO Application 19/169,399
+Files:
+
+- `quantonium_os_src/engine/rftmw_memory.py`
+- `quantonium_os_src/engine/rftmw_inference.py`
+- `quantonium_os_src/engine/RFTMW.py`
+- optional native extension: `src/rftmw_native/...`
+
+This is the engineering layer that applies RFT as a memory/compression middleware.
+
+### 7.1 `RFTMWMemoryLayer`
+
+`RFTMWMemoryLayer` is the per-tensor compression router.
+
+Its job is to decide, tensor by tensor, whether to use:
+
+- RFT compression
+- INT8 + zlib
+- or no compression
+
+#### Main routing rules
+
+The defaults in the current code are:
+
+- `ENTROPY_THRESHOLD = 0.40`
+- `KV_KEEP_RATIO = 0.30`
+- `MAX_RFT_ERROR = 0.08`
+
+In plain English:
+
+- small tensors are not worth compressing
+- low-entropy, structured tensors are candidates for RFT compression
+- if RFT reconstruction error is too high, the system falls back to standard quantized compression
+
+### 7.2 What RFT compression means here
+
+For tensors selected for RFT compression, the memory layer:
+
+1. flattens or blocks the tensor
+2. transforms the block into an RFT domain
+3. keeps the top-magnitude coefficients
+4. quantizes magnitude and phase
+5. compresses the payload with zlib
+
+This is the practical engineering interpretation of RFT in the LLM stack.
+
+### 7.3 Pack files
+
+The memory layer can persist compressed weights into:
+
+- `.rftmwpk`
+
+These packs let the system avoid recompressing the same model every startup.
+
+That pack path is used by:
+
+- `src/apps/build_rftmw_cache.py`
+
+and by the compressed inference engine.
+
+### 7.4 `CompressedInferenceEngine`
+
+`quantonium_os_src/engine/rftmw_inference.py` wraps a standard HuggingFace causal LM with a compressed-memory workflow:
+
+1. load the original model
+2. compress and store weights through `RFTMWMemoryLayer`
+3. save or load a pack file
+4. reconstruct weights into a fresh model shell when generating
+
+It also records provenance:
+
+- config hash
+- state dict hash
+- parameter count
+- library versions
+
+This is useful when you want reproducibility and proof that a compressed pack came from a real checkpoint.
+
+### 7.5 `RFTMW.py`
+
+`quantonium_os_src/engine/RFTMW.py` is the broader middleware transform engine for the repo's "binary -> wave -> compute -> binary" concept.
+
+It is part of the broader RFT research and patent-practicing stack, but it is not the main chat routing file. For the AI runtime, the most relevant pieces are `rftmw_memory.py` and `rftmw_inference.py`.
+
+### 7.6 Native acceleration
+
+The repo also includes:
+
+- `src/rftmw_native/`
+
+This is a C++/SIMD extension intended to accelerate RFTMW operations and some reconstruction paths.
+
+In the Python code, the native module is optional:
+
+- if present, it is used
+- if not present, the Python/Numpy path remains available
+
+---
+
+## 8. Training and Adaptation
+
+Files:
+
+- `src/apps/train_local_chat_lora.py`
+- `src/apps/train_rft_science_ai.py`
+- `src/apps/build_domain_corpus.py`
+- `src/apps/build_open_science_corpus.py`
+- `src/apps/training_guardrails.py`
+- `src/apps/prepare_open_model.py`
+- `src/apps/open_model_registry.py`
+
+### LoRA training
+
+The repo's practical fine-tuning path is LoRA, not full foundation-model retraining.
+
+The local training script can learn from:
+
+- chat transcripts in `logs/chat_*.jsonl`
+- or a prepared corpus in `ai/training/datasets/*.jsonl`
+
+The output is a LoRA adapter under:
+
+- `ai/training/models/...`
+
+### Corpus building
+
+The corpus builders extract text from:
+
+- repo docs
+- RFT code and docs
+- optional open-science or arXiv data
+
+The data is stored in:
+
+- `ai/training/datasets/...`
+
+### Guardrails for training data
+
+`training_guardrails.py` removes or redacts:
+
+- secrets
+- PII
+- tool-instruction-heavy content
+
+The important design goal here is to keep the fine-tuned model non-agentic by default. The guardrail layer explicitly drops strongly toolish or shell-oriented examples.
+
+### RFTMW pre-stage during training
+
+`train_local_chat_lora.py` also supports an RFTMW pre-stage, where the frozen base model is compressed before or during the training workflow for reproducibility and memory experiments.
+
+### Model prep workflow
+
+`prepare_open_model.py` gives a practical workflow for:
+
+- selecting a curated open-weight model
+- caching it locally
+- optionally benchmarking it
+- optionally building an RFTMW cache pack
+- then pointing LoRA training at that model
+
+This is the repo's cleanest end-to-end path for adopting a new local model.
+
+---
+
+## 9. Real Runtime vs Stubbed or Legacy Paths
+
+This part matters.
+
+### The live path
+
+The real AI runtime today is:
+
+`Chatbox -> ModelRouter -> local model -> optional RFT KV compression`
+
+plus the direct wrapper path for CLI and fallback generation.
+
+### The stubbed "quantum" path
+
+The chatbox still imports:
+
+- `quantum_safety_system`
+- `quantum_conversation_manager`
+- `quantum_rlhf_system`
+- `quantum_domain_fine_tuner`
+
+In this checkout those modules resolve to lightweight files under:
+
+- `.venv/src/quantoniumos/`
+
+They are placeholders:
+
+- the safety system is a simple counter
+- the conversation manager returns a fallback echo-style response
+- the RLHF system returns a simple heuristic score
+- the domain fine tuner is a no-op
+
+So these modules are not the main intelligence layer. They are compatibility shims that let the GUI keep running.
+
+### Why this matters
+
+If the router works, the system uses the real local model stack.
+
+If the router is unavailable or crashes, the chatbox currently falls into the stubbed path before it reaches older HF or Ollama fallback code.
+
+That means:
+
+- the router path is the important path to maintain
+- the "quantum AI" names in the GUI should not be confused with the actual model runtime
+
+---
+
+## 10. Models in the Current Stack
+
+The current system is built around standard local model families, not one custom proprietary LLM.
+
+Examples referenced directly by the code:
+
+- `Qwen/Qwen3-1.7B`
+- `TinyLlama/TinyLlama-1.1B-Chat-v1.0`
+- `ai/models/huggingface/Salesforce_codegen-350M-mono`
+- `ai/models/huggingface/DialoGPT-small`
+- `ai/models/huggingface/EleutherAI_gpt-neo-1.3B`
+
+The curated registry in `open_model_registry.py` also references newer models for future preparation workflows, but only locally available models can be routed at runtime.
+
+So the repo's AI identity is:
+
+- local open-weight models
+- task-based routing
+- optional LoRA adaptation
+- RFT-based memory and KV compression
+
+not:
+
+- one single in-house foundation model
+
+---
+
+## 11. Important Directories
+
+### Runtime assets
+
+- `ai/hf_cache/` - local HuggingFace cache
+- `ai/models/huggingface/` - in-repo local model directories
+- `ai/cache/rftmw/` - compressed RFTMW pack files
+- `logs/` - chat transcripts, feedback, crash logs
+
+### Training assets
+
+- `ai/training/datasets/` - corpora
+- `ai/training/models/` - LoRA outputs
+- `ai/training/reports/` - training and guardrail reports
+
+### Core code
+
+- `src/apps/qshll_chatbox.py`
+- `src/apps/model_router.py`
+- `src/apps/ai_model_wrapper.py`
+- `quantonium_os_src/engine/rftmw_memory.py`
+- `quantonium_os_src/engine/rftmw_inference.py`
+
+---
+
+## 12. Important Environment Variables
+
+The most important switches are:
+
+- `QUANTONIUM_LOCAL_BACKEND=hf|ollama|rftmw`
+- `QUANTONIUM_MODEL_ID=<model>`
+- `QUANTONIUM_LORA_PATH=<adapter_dir>`
+- `QUANTONIUM_LOCAL_ONLY=1`
+- `QUANTONIUM_AGENT_MODE=1`
+- `QUANTONIUM_SAFE_MODE=1`
+
+RFTMW-specific controls:
+
+- `QUANTONIUM_RFTMW_MODEL_ID`
+- `QUANTONIUM_RFTMW_CACHE_PATH`
+- `QUANTONIUM_RFTMW_CACHE_DIR`
+- `QUANTONIUM_RFTMW_LOAD_DTYPE`
+- `QUANTONIUM_RFTMW_RFT_IMPL`
+- `QUANTONIUM_RFTMW_KEEP_RATIO`
+- `QUANTONIUM_RFTMW_ENTROPY_THRESHOLD`
+
+Runtime stability controls:
+
+- `QUANTONIUM_DISABLE_SCIPY_IMPORTS`
+- `QUANTONIUM_DISABLE_SKLEARN_IMPORTS`
+- `QUANTONIUM_TORCH_HEALTHCHECK`
+
+---
+
+## 13. End-to-End Summary
+
+If you want the cleanest mental model, think of the AI system this way:
+
+### What it is
+
+A local LLM workbench with:
+
+- a PyQt chat UI
+- a task-aware model router
+- a HuggingFace-based local runtime
+- an experimental RFT memory/compression engine
+- a LoRA training pipeline for repo-specific adaptation
+
+### What RFT is doing
+
+RFT is not replacing the transformer architecture.
+
+RFT is acting as:
+
+- a KV-cache compression method in the router
+- a per-tensor memory compression method in `RFTMWMemoryLayer`
+- a pack-and-restore mechanism in compressed inference
+
+### What the "AI system" really consists of
+
+From a practical engineering point of view, your AI system is:
+
+1. `qshll_chatbox.py` for the user interface and orchestration
+2. `model_router.py` for intelligent model dispatch
+3. `ai_model_wrapper.py` for direct local model execution
+4. `rftmw_memory.py` and `rftmw_inference.py` for RFT-based compression infrastructure
+5. the training scripts under `src/apps/` for LoRA and corpus generation
+
+That is the real wiring.
+
+The old "quantum AI" naming survives in some compatibility modules and UI language, but the actual live system is a local routed model stack with RFT-powered memory experiments layered around it.
+

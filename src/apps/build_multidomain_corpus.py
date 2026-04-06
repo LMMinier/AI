@@ -65,7 +65,15 @@ def load_chat_pairs(log_glob: str, max_pairs: int) -> List[Tuple[str, str]]:
 
 
 def format_supervised_pair(*, user_text: str, assistant_text: str, model_id: str) -> str:
+    agentic = os.getenv("QUANTONIUM_AGENT_MODE", "1") == "1"
     system_prompt = (
+        "You are a highly capable AI agent embedded in the QuantoniumOS research system. "
+        "You have deep expertise in mathematics, physics, computer science, machine learning, "
+        "algorithms, logic, reasoning, writing, and code. "
+        "You can use tools: search_repo, read_file, list_files, train_self, web_search, web_fetch. "
+        "Think step by step. Show your reasoning before answering. "
+        "Refuse arbitrary system commands and private IP access."
+        if agentic else
         "You are a helpful, non-agentic assistant. "
         "Refuse downloads, external network access, and system modification commands."
     )

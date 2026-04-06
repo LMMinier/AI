@@ -15,7 +15,7 @@ project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
-from src.apps.ai_model_wrapper import format_prompt_auto, generate_response, get_configured_model_id
+from src.apps.ai_model_wrapper import generate_chat_response, get_configured_model_id
 
 def main():
     print("quantoniumos CLI Chat")
@@ -30,12 +30,12 @@ def main():
         user_text = sys.stdin.read().strip()
         if not user_text:
             return
-        full_prompt = format_prompt_auto(
+        response = generate_chat_response(
             user_text,
             history=None,
             system_prompt="You are a helpful assistant running locally on quantoniumos.",
+            max_tokens=200,
         )
-        response = generate_response(full_prompt, max_tokens=200)
         print(response.strip())
         return
 
@@ -57,14 +57,13 @@ def main():
             
             # Let's use the wrapper's format_chat_prompt if available, 
             # but I'll just construct it here to be safe and simple for the CLI.
-            full_prompt = format_prompt_auto(
+            response = generate_chat_response(
                 user_input,
                 history=history,
-                system_prompt="You are a helpful assistant running locally on quantoniumos."
+                system_prompt="You are a helpful assistant running locally on quantoniumos.",
+                max_tokens=200,
             )
-            
-            response = generate_response(full_prompt, max_tokens=200)
-            
+
             print(response.strip())
             print()
             

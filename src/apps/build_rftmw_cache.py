@@ -12,11 +12,57 @@ import argparse
 import os
 import re
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
+
+from src.apps.model_defaults import get_rftmw_model_id
 
 
 def safe_model_name(model_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", model_id).strip("_")
+
+
+PRUNABLE_WEIGHT_PATTERNS = (
+    "pytorch_model.bin",
+    "model.safetensors",
+    "model-*.safetensors",
+    "tf_model.h5",
+    "flax_model.msgpack",
+    "rust_model.ot",
+)
+
+
+def list_prunable_base_weights(model_dir: Path) -> List[Path]:
+    seen: dict[str, Path] = {}
+    for pattern in PRUNABLE_WEIGHT_PATTERNS:
+        for path in model_dir.glob(pattern):
+            if path.is_file():
+                seen[str(path.resolve())] = path
+    return sorted(seen.values(), key=lambda p: p.name.lower())
+
+
+def _make_writable(path: Path) -> None:
+    try:
+        mode = path.stat().st_mode
+        path.chmod(mode | 0o200)
+    except Exception:
+        pass
+
+
+def prune_base_weights(model_dir: Path, *, cache_path: Path) -> List[Path]:
+    if not cache_path.is_file():
+        raise SystemExit(f"--prune-base-weights requires an existing cache pack: {cache_path}")
+    if not model_dir.is_dir():
+        raise SystemExit(
+            "--prune-base-weights only supports local model directories "
+            "(for example ai/models/huggingface/<model>)."
+        )
+
+    removed: List[Path] = []
+    for path in list_prunable_base_weights(model_dir):
+        _make_writable(path)
+        path.unlink()
+        removed.append(path)
+    return removed
 
 
 def main() -> None:
@@ -49,16 +95,17 @@ def main() -> None:
         default="",
         help="Optional PEFT LoRA adapter dir to merge into the base model before compression.",
     )
+    ap.add_argument(
+        "--prune-base-weights",
+        action="store_true",
+        help="After a successful pack build, delete only the heavy base weight files from a local model directory.",
+    )
     ap.add_argument("--force", action="store_true", help="Delete any existing cache first.")
     args = ap.parse_args()
 
     model_id = args.model.strip()
     if not model_id:
-        # Prefer in-repo recovered HF model dir if present.
-        if Path("ai/models/huggingface/DialoGPT-small").is_dir():
-            model_id = "ai/models/huggingface/DialoGPT-small"
-        else:
-            model_id = "microsoft/DialoGPT-small"
+        model_id = get_rftmw_model_id()
 
     cache_dir = Path(args.cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -78,11 +125,21 @@ def main() -> None:
 
     # Tell the engine exactly where to store/read the cache.
     os.environ["QUANTONIUM_RFTMW_CACHE_PATH"] = str(cache_path)
+    # This cache-builder never uses the scipy/sklearn-backed utilities that
+    # Transformers imports opportunistically on Windows.
+    os.environ.setdefault("QUANTONIUM_DISABLE_SCIPY_IMPORTS", "1")
+    os.environ.setdefault("QUANTONIUM_DISABLE_SKLEARN_IMPORTS", "1")
     if args.local_only:
         os.environ["QUANTONIUM_LOCAL_ONLY"] = "1"
         # Force truly offline behavior (Transformers can otherwise attempt HEAD requests).
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         os.environ["HF_HUB_OFFLINE"] = "1"
+
+    from src.apps.ai_model_wrapper import inspect_local_model_compatibility
+
+    compat = inspect_local_model_compatibility(model_id, local_only=args.local_only)
+    if not compat.supported:
+        raise SystemExit(f"Model compatibility check failed: {compat.reason}")
 
     from quantonium_os_src.engine.rftmw_inference import CompressedInferenceEngine
 
@@ -141,6 +198,14 @@ def main() -> None:
     print(f"Cache pack: {cache_path}")
     if prov.get("state_dict_hash_sha256") not in (None, "model_not_loaded", "unavailable"):
         print(f"Model SHA-256: {prov['state_dict_hash_sha256']}")
+    if args.prune_base_weights:
+        removed = prune_base_weights(Path(model_id), cache_path=cache_path)
+        if removed:
+            print("Pruned base weights:")
+            for path in removed:
+                print(f"  {path}")
+        else:
+            print("No prunable base weights found.")
 
 
 if __name__ == "__main__":

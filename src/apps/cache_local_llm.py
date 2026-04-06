@@ -38,15 +38,46 @@ def main() -> None:
         action="store_true",
         help="Use huggingface_hub.snapshot_download (no model load, low RAM).",
     )
+    ap.add_argument(
+        "--local-dir",
+        default="",
+        help="Download the snapshot into a normal local directory instead of the HF cache layout.",
+    )
+    ap.add_argument(
+        "--no-symlinks",
+        action="store_true",
+        help="Disable symlinks when using --local-dir on Windows.",
+    )
+    ap.add_argument(
+        "--disable-xet",
+        action="store_true",
+        help="Disable Xet-backed chunk caching during download.",
+    )
+    ap.add_argument(
+        "--allow-patterns",
+        nargs="*",
+        default=[],
+        help="Optional glob patterns to include in snapshot mode.",
+    )
+    ap.add_argument(
+        "--ignore-patterns",
+        nargs="*",
+        default=[],
+        help="Optional glob patterns to exclude in snapshot mode.",
+    )
     args = ap.parse_args()
 
     if args.cache_dir:
         os.makedirs(args.cache_dir, exist_ok=True)
         os.environ["HF_HOME"] = args.cache_dir
+    if args.disable_xet:
+        os.environ["HF_HUB_DISABLE_XET"] = "1"
 
     print(f"Caching model locally: {args.model}")
     if args.cache_dir:
         print(f"HF_HOME set to: {os.environ['HF_HOME']}")
+    if args.local_dir:
+        print(f"Local snapshot dir: {args.local_dir}")
 
     if args.snapshot:
         try:
@@ -65,12 +96,24 @@ def main() -> None:
         if cache_dir:
             cache_dir = os.path.join(cache_dir, "hub")
             os.makedirs(cache_dir, exist_ok=True)
-        snapshot_download(
-            repo_id=args.model,
-            cache_dir=cache_dir,
-            local_files_only=False,
-        )
+        snapshot_kwargs = {
+            "repo_id": args.model,
+            "local_files_only": False,
+            "resume_download": True,
+        }
+        if args.allow_patterns:
+            snapshot_kwargs["allow_patterns"] = args.allow_patterns
+        if args.ignore_patterns:
+            snapshot_kwargs["ignore_patterns"] = args.ignore_patterns
+        if args.local_dir:
+            os.makedirs(args.local_dir, exist_ok=True)
+            snapshot_kwargs["local_dir"] = args.local_dir
+            snapshot_kwargs["local_dir_use_symlinks"] = False if args.no_symlinks else "auto"
+        else:
+            snapshot_kwargs["cache_dir"] = cache_dir
+        out = snapshot_download(**snapshot_kwargs)
         print("Snapshot download complete.")
+        print(f"Snapshot path: {out}")
         print("Tip: set HF_HOME to your cache dir for offline runs.")
         return
 

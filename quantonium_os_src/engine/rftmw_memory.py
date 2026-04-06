@@ -60,7 +60,7 @@ import time
 import zlib
 from dataclasses import dataclass, field, asdict
 from enum import Enum, auto
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
 
@@ -72,7 +72,6 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PROJECT_ROOT))
 
 from algorithms.rft.core.resonant_fourier_transform import PHI, rft_basis_matrix
-from algorithms.rft.routing import classify_signal, TransformType
 
 PHI = (1 + np.sqrt(5)) / 2
 
@@ -117,6 +116,18 @@ def _get_rft_impl() -> str:
     if impl not in {"canonical", "hybrid"}:
         impl = "canonical"
     return impl
+
+
+def _kv_prefers_rft(keys: np.ndarray) -> bool:
+    """Lazy-load routing so weight-pack builds do not import SciPy at startup."""
+    from algorithms.rft.routing import TransformType, classify_signal
+
+    sig_type, _ = classify_signal(keys.flatten())
+    return sig_type in (
+        TransformType.RFT_GOLDEN,
+        TransformType.RFT_HARMONIC,
+        TransformType.RFT_FIBONACCI,
+    )
 
 
 # ===================================================================
@@ -380,37 +391,95 @@ def _decompress_rft_blob(blob: bytes) -> np.ndarray:
 # This prevents outliers in one region from destroying precision elsewhere.
 # Industry standard is 128 (GPTQ, AWQ); we match that.
 _INT8_GROUP_SIZE = 128
+_INT8_STREAM_CHUNK_ELEMS = 4_194_304
 
 
-def _compress_int8_zlib(w: np.ndarray) -> Tuple[bytes, float]:
-    """Group-wise INT8 + zlib.  Returns (blob, reconstruction_error).
-
-    Each group of 128 elements is quantized independently with its own
-    (min, scale) pair.  This prevents outliers in one group from
-    stretching the quantization range of other groups — the same
-    technique used by GPTQ and AWQ.
-    """
-    flat = w.flatten().astype(np.float32)
-    N = len(flat)
+def _compress_int8_zlib_chunks(
+    chunks: Iterable[np.ndarray],
+    total_elems: int,
+) -> Tuple[bytes, float]:
+    """Stream group-wise INT8 + zlib over float32 chunks."""
+    N = int(total_elems)
     G = _INT8_GROUP_SIZE
     n_groups = (N + G - 1) // G
 
-    # Pad to multiple of G
-    if N % G != 0:
-        padded = np.zeros(n_groups * G, dtype=np.float32)
-        padded[:N] = flat
-    else:
-        padded = flat
+    gmins = np.empty(n_groups, dtype=np.float64)
+    scales = np.empty(n_groups, dtype=np.float64)
 
-    groups = padded.reshape(n_groups, G)
-    gmins = groups.min(axis=1).astype(np.float64)
-    gmaxs = groups.max(axis=1).astype(np.float64)
-    scales = (gmaxs - gmins) / 255.0
-    scales[scales == 0] = 1.0
+    compression_level = 9
+    if N >= 50_000_000:
+        compression_level = 1
+    elif N >= 5_000_000:
+        compression_level = 3
+    compressor = zlib.compressobj(level=compression_level)
+    compressed_parts: list[bytes] = []
+    sq_err = 0.0
+    sq_norm = 0.0
+    group_offset = 0
+    carry = np.empty(0, dtype=np.float32)
+    measure_error = N < 20_000_000
 
-    # Quantize all groups at once (vectorized)
-    q = np.clip(np.round((groups - gmins[:, None]) / scales[:, None]), 0, 255).astype(np.uint8)
-    compressed = zlib.compress(q.tobytes(), 9)
+    def _consume(chunk_valid: np.ndarray) -> None:
+        nonlocal sq_err, sq_norm, group_offset
+        valid = int(chunk_valid.size)
+        if valid <= 0:
+            return
+        if valid % G != 0:
+            padded = np.zeros(((valid + G - 1) // G) * G, dtype=np.float32)
+            padded[:valid] = chunk_valid
+            work = padded
+        else:
+            work = chunk_valid
+
+        groups = work.reshape(-1, G)
+        local_gmins = groups.min(axis=1).astype(np.float64)
+        local_gmaxs = groups.max(axis=1).astype(np.float64)
+        local_scales = (local_gmaxs - local_gmins) / 255.0
+        local_scales[local_scales == 0] = 1.0
+        local_gmins32 = local_gmins.astype(np.float32)
+        local_scales32 = local_scales.astype(np.float32)
+
+        q = np.clip(
+            np.round((groups - local_gmins32[:, None]) / local_scales32[:, None]),
+            0,
+            255,
+        ).astype(np.uint8)
+        compressed_parts.append(compressor.compress(q.tobytes()))
+
+        local_group_count = groups.shape[0]
+        gmins[group_offset:group_offset + local_group_count] = local_gmins
+        scales[group_offset:group_offset + local_group_count] = local_scales
+        group_offset += local_group_count
+
+        recon = (
+            q.astype(np.float32) * local_scales32[:, None]
+            + local_gmins32[:, None]
+        ).reshape(-1)[:valid]
+        if measure_error:
+            delta = chunk_valid.astype(np.float64) - recon.astype(np.float64)
+            sq_err += float(np.dot(delta, delta))
+            chunk_valid64 = chunk_valid.astype(np.float64)
+            sq_norm += float(np.dot(chunk_valid64, chunk_valid64))
+
+    for raw_chunk in chunks:
+        chunk = np.asarray(raw_chunk, dtype=np.float32).reshape(-1)
+        if chunk.size == 0:
+            continue
+        if carry.size:
+            chunk = np.concatenate((carry, chunk))
+            carry = np.empty(0, dtype=np.float32)
+        remainder = int(chunk.size % G)
+        if remainder:
+            carry = chunk[-remainder:].copy()
+            chunk = chunk[:-remainder]
+        if chunk.size:
+            _consume(chunk)
+
+    if carry.size:
+        _consume(carry)
+
+    compressed_parts.append(compressor.flush())
+    compressed = b"".join(part for part in compressed_parts if part)
 
     # Serialize: header + group params + compressed payload
     buf = io.BytesIO()
@@ -423,12 +492,29 @@ def _compress_int8_zlib(w: np.ndarray) -> Tuple[bytes, float]:
     buf.write(compressed)
     blob = buf.getvalue()
 
-    # Reconstruction error (measured against original, not padded)
-    recon = (q.astype(np.float32) * scales[:, None].astype(np.float32)
-             + gmins[:, None].astype(np.float32)).flatten()[:N]
-    err = float(np.linalg.norm(flat - recon) / (np.linalg.norm(flat) + 1e-15))
+    err = float(np.sqrt(sq_err) / (np.sqrt(sq_norm) + 1e-15)) if measure_error else 0.0
 
     return blob, err
+
+
+def _compress_int8_zlib(w: np.ndarray) -> Tuple[bytes, float]:
+    """Group-wise INT8 + zlib.  Returns (blob, reconstruction_error).
+
+    Each group of 128 elements is quantized independently with its own
+    (min, scale) pair.  This prevents outliers in one group from
+    stretching the quantization range of other groups — the same
+    technique used by GPTQ and AWQ.
+    """
+    flat = np.asarray(w).reshape(-1)
+    N = len(flat)
+    chunk_elems = max(G := _INT8_GROUP_SIZE, (_INT8_STREAM_CHUNK_ELEMS // G) * G)
+
+    def _iter_chunks():
+        for start in range(0, N, chunk_elems):
+            end = min(start + chunk_elems, N)
+            yield np.asarray(flat[start:end], dtype=np.float32)
+
+    return _compress_int8_zlib_chunks(_iter_chunks(), N)
 
 
 def _decompress_int8_blob(blob: bytes) -> np.ndarray:
@@ -664,21 +750,33 @@ class RFTMWMemoryLayer:
             self._report.skip_layers += 1
             return slot
 
-        entropy = _spectral_entropy(w)
+        force_int8 = force_method == CompressionMethod.INT8_ZLIB
+        oversize_for_rft = (
+            force_method is None
+            and self.max_rft_elements is not None
+            and numel > int(self.max_rft_elements)
+        )
 
-        # Detect near-constant tensors (e.g. LayerNorm weight = all-ones).
-        # Normalize first to avoid overflow in variance on very large tensors.
-        # These tensors have no useful phi-structure and should avoid RFT.
-        flat64 = w.reshape(-1).astype(np.float64)
-        amax = float(np.max(np.abs(flat64))) if flat64.size else 0.0
-        if amax < 1e-30:
-            is_near_constant = True
-        else:
-            variance_norm = float(np.var(flat64 / amax))
-            is_near_constant = variance_norm < 1e-8
+        entropy = 1.0
+        is_near_constant = False
+        if not force_int8 and not oversize_for_rft:
+            entropy = _spectral_entropy(w)
+
+            # Detect near-constant tensors (e.g. LayerNorm weight = all-ones).
+            # Normalize first to avoid overflow in variance on very large tensors.
+            # These tensors have no useful phi-structure and should avoid RFT.
+            flat64 = w.reshape(-1).astype(np.float64)
+            amax = float(np.max(np.abs(flat64))) if flat64.size else 0.0
+            if amax < 1e-30:
+                is_near_constant = True
+            else:
+                variance_norm = float(np.var(flat64 / amax))
+                is_near_constant = variance_norm < 1e-8
 
         if force_method is not None:
             method = force_method
+        elif oversize_for_rft:
+            method = CompressionMethod.INT8_ZLIB
         elif is_near_constant:
             method = CompressionMethod.INT8_ZLIB
         elif entropy < self.entropy_threshold:
@@ -723,6 +821,44 @@ class RFTMWMemoryLayer:
             reconstruction_error=err,
         )
         self._weights[name] = slot
+        self._report.total_original_bytes += original_bytes
+        self._report.total_compressed_bytes += len(blob)
+        return slot
+
+    def ingest_streamed_tensor(
+        self,
+        name: str,
+        chunks: Iterable[np.ndarray],
+        *,
+        original_shape: Tuple[int, ...],
+        original_dtype: str,
+        original_bytes: int,
+    ) -> TensorSlot:
+        """
+        Compress a tensor from streamed float32 chunks without materializing it.
+
+        This path is intentionally INT8+zlib only. It exists for huge safetensors
+        payloads that cannot be memory-mapped or promoted in one shot on Windows.
+        """
+        numel = int(np.prod(original_shape))
+        if numel < self.MIN_COMPRESS_SIZE:
+            arr = np.concatenate([np.asarray(chunk, dtype=np.float32).reshape(-1) for chunk in chunks], axis=0)
+            return self.ingest_tensor(name, arr.reshape(original_shape), force_method=CompressionMethod.NONE)
+
+        blob, err = _compress_int8_zlib_chunks(chunks, numel)
+        slot = TensorSlot(
+            name=name,
+            original_shape=original_shape,
+            original_dtype=original_dtype,
+            original_bytes=original_bytes,
+            method=CompressionMethod.INT8_ZLIB,
+            compressed_data=blob,
+            compressed_bytes=len(blob),
+            spectral_entropy=1.0,
+            reconstruction_error=err,
+        )
+        self._weights[name] = slot
+        self._report.int8_layers += 1
         self._report.total_original_bytes += original_bytes
         self._report.total_compressed_bytes += len(blob)
         return slot
@@ -832,8 +968,7 @@ class RFTMWMemoryLayer:
         if method is None:
             # Use RFT for KV-cache — temporal sequences along seq_len axis
             # tend to have periodic structure from positional embeddings
-            sig_type, _ = classify_signal(keys.flatten())
-        method = CompressionMethod.RFT if sig_type in (TransformType.RFT_GOLDEN, TransformType.RFT_HARMONIC, TransformType.RFT_FIBONACCI) else CompressionMethod.INT8_ZLIB
+            method = CompressionMethod.RFT if _kv_prefers_rft(keys) else CompressionMethod.INT8_ZLIB
 
         k_blob, _ = _compress_kv_tensor(keys, method, keep_ratio=self.kv_keep_ratio)
         v_blob, _ = _compress_kv_tensor(values, method, keep_ratio=self.kv_keep_ratio)

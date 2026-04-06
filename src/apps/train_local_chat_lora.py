@@ -12,14 +12,18 @@ Output
 - A LoRA adapter directory (default: ai/training/models/local_chat_lora)
 
 Usage
-- python src/apps/train_local_chat_lora.py --model TinyLlama/TinyLlama-1.1B-Chat-v1.0 --out ai/training/models/local_chat_lora
+- python src/apps/train_local_chat_lora.py --model ai/models/huggingface/Salesforce_codegen-350M-mono --out ai/training/models/local_chat_lora
 
 After training, run chatbox with:
-- QUANTONIUM_LORA_PATH=ai/training/models/local_chat_lora QUANTONIUM_MODEL_ID=TinyLlama/TinyLlama-1.1B-Chat-v1.0 python src/apps/qshll_chatbox.py
+- QUANTONIUM_LORA_PATH=ai/training/models/local_chat_lora QUANTONIUM_MODEL_ID=ai/models/huggingface/Salesforce_codegen-350M-mono python src/apps/qshll_chatbox.py
 
 Notes
 - Training is local and can be slow on CPU.
 - Keep prompts non-agentic; this script does not add tool use.
+- Best results come from curated project data: repo docs, architecture walkthroughs,
+  benchmark/debug explanations, theorem notes, preferred response style, and
+  code reasoning examples from this codebase.
+- Avoid low-signal junk chats or noisy logs.
 """
 
 from __future__ import annotations
@@ -37,6 +41,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from src.apps.ai_model_wrapper import inspect_local_model_compatibility
+from src.apps.model_defaults import DEFAULT_CHATBOX_MODEL_ID
+from src.apps.transformers_runtime import (
+    build_model_load_kwargs,
+    prepare_text_generation_runtime,
+    torch_import_healthcheck,
+)
 from src.apps.training_guardrails import (
     GuardrailPolicy,
     GuardrailStats,
@@ -66,15 +77,73 @@ def load_chat_pairs(log_glob: str, max_pairs: int = 2000) -> List[Tuple[str, str
     return pairs
 
 
-def format_example(user_text: str, assistant_text: str) -> str:
+def load_corpus_texts(corpus_path: str) -> List[str]:
+    texts: List[str] = []
+    with open(corpus_path, "r", encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            text = row.get("text")
+            if isinstance(text, str) and text.strip():
+                texts.append(text)
+    return texts
+
+
+def format_example(user_text: str, assistant_text: str, tokenizer=None) -> str:
     model_id = os.getenv("QUANTONIUM_MODEL_ID", "")
     mid = (model_id or "").lower()
-    system_prompt = (
-        "You are a helpful, non-agentic assistant. "
-        "Refuse downloads, external network access, and system modification commands."
-    )
+    agentic = os.getenv("QUANTONIUM_AGENT_MODE", "0") == "1"
+    if agentic:
+        web_note = (
+            " web_search (query the web via DuckDuckGo), web_fetch (retrieve a page by URL),"
+            if os.getenv("QUANTONIUM_WEB_ACCESS", "0") == "1"
+            else ""
+        )
+        system_prompt = (
+            "You are a helpful local AI agent for the QuantoniumOS repository. "
+            f"You can use tools: search_repo, read_file, list_files, train_self,{web_note} "
+            "by responding with a JSON object: "
+            '{"tool":"<name>","args":{...}}. '
+            "Web access is limited to an approved domain allowlist. "
+            "Never access private IPs, localhost, or file:// URLs. "
+            "Refuse arbitrary system commands outside the repo. "
+            "When asked to improve yourself, use train_self to schedule a LoRA training run."
+        )
+    else:
+        system_prompt = (
+            "You are a helpful, non-agentic assistant. "
+            "Refuse downloads, external network access, and system modification commands."
+        )
+    if tokenizer is not None and getattr(tokenizer, "chat_template", None):
+        try:
+            rendered = tokenizer.apply_chat_template(
+                [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_text.strip()},
+                    {"role": "assistant", "content": assistant_text.strip()},
+                ],
+                tokenize=False,
+                add_generation_prompt=False,
+            )
+            if isinstance(rendered, str) and rendered.strip():
+                return rendered
+        except Exception:
+            pass
     if "tinyllama" in mid and "chat" in mid:
         # Provide a full supervised ChatML turn (prompt + target answer).
+        return "\n".join(
+            [
+                f"<|system|>\n{system_prompt}</s>",
+                f"<|user|>\n{user_text.strip()}</s>",
+                f"<|assistant|>\n{assistant_text.strip()}</s>",
+            ]
+        )
+    if any(tag in mid for tag in ("qwen", "phi")) and any(tag in mid for tag in ("chat", "instruct", "reasoning")):
         return "\n".join(
             [
                 f"<|system|>\n{system_prompt}</s>",
@@ -95,22 +164,8 @@ def format_example(user_text: str, assistant_text: str) -> str:
 TORCH_AVAILABLE: Optional[bool] = None
 
 
-def _torch_import_healthcheck(timeout_s: float = 8.0) -> tuple[bool, str]:
-    try:
-        proc = subprocess.run(
-            [sys.executable, "-c", "import torch; print(getattr(torch,'__version__','ok'))"],
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-        )
-        if proc.returncode == 0:
-            return True, (proc.stdout or "").strip()
-        msg = (proc.stderr or proc.stdout or "").strip()
-        return False, msg or f"torch import failed (exit {proc.returncode})"
-    except subprocess.TimeoutExpired:
-        return False, "torch import timed out"
-    except Exception as e:
-        return False, str(e)
+def _torch_import_healthcheck(timeout_s: Optional[float] = None) -> tuple[bool, str]:
+    return torch_import_healthcheck(timeout_s=timeout_s)
 
 
 def _lazy_import_training_stack():
@@ -128,10 +183,11 @@ def _lazy_import_training_stack():
     if not ok:
         TORCH_AVAILABLE = False
         raise SystemExit(
-            "PyTorch failed to import safely (subprocess check failed). "
+            "PyTorch healthcheck failed. "
             f"Details: {detail}"
         )
 
+    prepare_text_generation_runtime()
     import torch  # noqa: PLC0415
     from datasets import Dataset  # noqa: PLC0415
     from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
@@ -140,6 +196,26 @@ def _lazy_import_training_stack():
 
     TORCH_AVAILABLE = True
     return torch, Dataset, AutoModelForCausalLM, AutoTokenizer, LoraConfig, get_peft_model, SFTTrainer, SFTConfig
+
+
+def _pick_training_device(torch_module):
+    forced = os.getenv("QUANTONIUM_TRAIN_DEVICE", "").strip().lower()
+    if forced:
+        return torch_module.device(forced)
+    if torch_module.cuda.is_available():
+        return torch_module.device("cuda")
+    if getattr(torch_module.backends, "mps", None) is not None and torch_module.backends.mps.is_available():
+        return torch_module.device("mps")
+    return torch_module.device("cpu")
+
+
+def _bf16_supported(torch_module) -> bool:
+    if not torch_module.cuda.is_available():
+        return False
+    try:
+        return bool(getattr(torch_module.cuda, "is_bf16_supported", lambda: False)())
+    except Exception:
+        return False
 
 
 def resolve_target_modules(model, mode: str) -> List[str]:
@@ -155,6 +231,14 @@ def resolve_target_modules(model, mode: str) -> List[str]:
             "q_proj", "k_proj", "v_proj", "o_proj",
             "gate_proj", "up_proj", "down_proj",
         ]
+
+    # Phi / hybrid attention families.
+    if any(name.endswith("Wqkv") for name in module_names):
+        return ["Wqkv", "out_proj", "fc1", "fc2"]
+    if any(name.endswith("qkv_proj") for name in module_names):
+        return ["qkv_proj", "o_proj", "gate_up_proj", "down_proj"]
+    if any(name.endswith("gate_up_proj") for name in module_names):
+        return ["q_proj", "k_proj", "v_proj", "o_proj", "gate_up_proj", "down_proj"]
 
     # GPT-2/DialoGPT family.
     if any(name.endswith("c_attn") for name in module_names):
@@ -179,6 +263,16 @@ def count_parameters(model) -> Tuple[int, int]:
     total = sum(p.numel() for p in model.parameters())
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     return total, trainable
+
+
+def _write_optional_json_report(path: str, payload: Dict[str, object], *, label: str) -> None:
+    target = Path(path)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        print(f"Saved {label}: {target}")
+    except OSError as exc:
+        print(f"Warning: could not write {label} to {target}: {exc}")
 
 
 def run_rft_prestage(
@@ -272,13 +366,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--model",
-        default=os.getenv("QUANTONIUM_MODEL_ID", "TinyLlama/TinyLlama-1.1B-Chat-v1.0"),
+        default=os.getenv("QUANTONIUM_MODEL_ID", DEFAULT_CHATBOX_MODEL_ID),
     )
     ap.add_argument("--logs", default="logs/chat_*.jsonl")
     ap.add_argument("--corpus", default=None, help="Path to a JSONL corpus with {'text': ...} rows")
     ap.add_argument("--out", default="ai/training/models/local_chat_lora")
     ap.add_argument("--max_pairs", type=int, default=2000)
-    ap.add_argument("--epochs", type=int, default=1)
+    ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--max_steps", type=int, default=-1, help="If >0, override epochs with a fixed number of optimizer steps.")
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--batch", type=int, default=1)
@@ -290,9 +384,12 @@ def main():
         default="auto",
         help="LoRA target modules. Use 'auto' or comma-separated names (e.g., q_proj,v_proj,o_proj).",
     )
-    ap.add_argument("--lora_r", type=int, default=8)
-    ap.add_argument("--lora_alpha", type=int, default=16)
+    ap.add_argument("--lora_r", type=int, default=16)
+    ap.add_argument("--lora_alpha", type=int, default=32)
     ap.add_argument("--lora_dropout", type=float, default=0.05)
+    ap.add_argument("--warmup_ratio", type=float, default=0.03)
+    ap.add_argument("--weight_decay", type=float, default=0.01)
+    ap.add_argument("--lr_scheduler", default="cosine")
     ap.add_argument(
         "--rft_prestage",
         action="store_true",
@@ -329,12 +426,39 @@ def main():
         action="store_true",
         help="Apply RFTMW compression+decompression to base weights before LoRA training (trains in the same lossy space as RFTMW inference).",
     )
+    ap.add_argument(
+        "--float16",
+        action="store_true",
+        default=True,
+        help="Load model in float16 to halve RAM usage on CPU (default: True). Use --no_float16 to disable.",
+    )
+    ap.add_argument("--no_float16", dest="float16", action="store_false")
     args = ap.parse_args()
+
+    # Force float16 loading to halve RAM: 3.4GB -> 1.7GB for Qwen3-1.7B on CPU.
+    if args.float16:
+        os.environ["QUANTONIUM_LOCAL_LOAD_DTYPE"] = "float16"
 
     # Ensure prompt formatting matches the model being trained.
     os.environ["QUANTONIUM_MODEL_ID"] = args.model
 
     torch, Dataset, AutoModelForCausalLM, AutoTokenizer, LoraConfig, get_peft_model, SFTTrainer, SFTConfig = _lazy_import_training_stack()
+    compat = inspect_local_model_compatibility(args.model, local_only=args.local_only)
+    if not compat.supported:
+        raise SystemExit(compat.reason)
+    load_target = compat.resolved_path or args.model
+
+    if args.local_only:
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
+    train_device = _pick_training_device(torch)
+    use_cuda = train_device.type == "cuda"
+    use_bf16 = _bf16_supported(torch)
+
+    tokenizer = AutoTokenizer.from_pretrained(load_target, local_files_only=args.local_only)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
 
     if args.corpus:
         # Train on a multi-domain corpus (plain causal LM text)
@@ -361,16 +485,17 @@ def main():
             corpus_path = str(sanitized)
             print(f"Sanitized corpus -> {corpus_path} (report: {corpus_report})")
 
-        ds = Dataset.from_json(corpus_path)
-        if "text" not in ds.column_names:
-            raise SystemExit("Corpus JSONL must contain a 'text' field")
+        texts = load_corpus_texts(corpus_path)
+        if not texts:
+            raise SystemExit("Corpus JSONL must contain at least one non-empty 'text' row")
+        ds = Dataset.from_dict({"text": texts})
         print(f"Loaded corpus: {corpus_path} rows={len(ds)}")
     else:
         # Train on your chat logs as instruction-style pairs
         pairs = load_chat_pairs(args.logs, max_pairs=args.max_pairs)
         if not pairs:
             raise SystemExit(f"No training pairs found in {args.logs}. Chat a bit first to create logs/chat_*.jsonl")
-        texts = [format_example(u, a) for (u, a) in pairs]
+        texts = [format_example(u, a, tokenizer=tokenizer) for (u, a) in pairs]
         if args.no_guardrails:
             ds = Dataset.from_dict({"text": texts})
             print(f"Loaded chat pairs: {len(texts)}")
@@ -384,42 +509,39 @@ def main():
             cleaned, stats = _guardrails_filter_texts(texts, policy)
             ds = Dataset.from_dict({"text": cleaned})
             print(f"Loaded chat pairs: {len(cleaned)} (from {len(texts)}; dropped={len(texts)-len(cleaned)})")
-            Path(args.guardrails_report).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.guardrails_report).write_text(
-                json.dumps(
-                    {
-                        "policy": {
-                            "drop_secrets": policy.drop_secrets,
-                            "redact_pii": policy.redact_pii,
-                            "drop_tool_instructions": policy.drop_tool_instructions,
-                            "max_chars": policy.max_chars,
-                        },
-                        "stats": {
-                            "rows_in": stats.rows_in,
-                            "rows_out": stats.rows_out,
-                            "dropped_secrets": stats.dropped_secrets,
-                            "dropped_tool_instructions": stats.dropped_tool_instructions,
-                            "truncated": stats.truncated,
-                            "redacted_emails": stats.redacted_emails,
-                            "redacted_phones": stats.redacted_phones,
-                            "redacted_ssn": stats.redacted_ssn,
-                            "redacted_private_keys": stats.redacted_private_keys,
-                        },
+            _write_optional_json_report(
+                args.guardrails_report,
+                {
+                    "policy": {
+                        "drop_secrets": policy.drop_secrets,
+                        "redact_pii": policy.redact_pii,
+                        "drop_tool_instructions": policy.drop_tool_instructions,
+                        "max_chars": policy.max_chars,
                     },
-                    indent=2,
-                ),
-                encoding="utf-8",
+                    "stats": {
+                        "rows_in": stats.rows_in,
+                        "rows_out": stats.rows_out,
+                        "dropped_secrets": stats.dropped_secrets,
+                        "dropped_tool_instructions": stats.dropped_tool_instructions,
+                        "truncated": stats.truncated,
+                        "redacted_emails": stats.redacted_emails,
+                        "redacted_phones": stats.redacted_phones,
+                        "redacted_ssn": stats.redacted_ssn,
+                        "redacted_private_keys": stats.redacted_private_keys,
+                    },
+                },
+                label="guardrails report",
             )
-            print(f"Saved guardrails report: {args.guardrails_report}")
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=args.local_only)
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
-
-    model = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=args.local_only)
+    model = AutoModelForCausalLM.from_pretrained(
+        load_target,
+        **build_model_load_kwargs(torch, train_device, local_files_only=args.local_only),
+    )
     model.config.use_cache = False
     try:
-        if hasattr(model, "gradient_checkpointing_disable"):
+        if use_cuda and hasattr(model, "gradient_checkpointing_enable"):
+            model.gradient_checkpointing_enable()
+        elif hasattr(model, "gradient_checkpointing_disable"):
             model.gradient_checkpointing_disable()
     except Exception:
         pass
@@ -461,32 +583,32 @@ def main():
     pct = 100.0 * trainable_params / max(total_params, 1)
     print(f"Model parameters: total={total_params:,} trainable={trainable_params:,} ({pct:.3f}%)")
 
-    train_report_path = Path(args.train_report)
-    train_report_path.parent.mkdir(parents=True, exist_ok=True)
-    train_report_path.write_text(
-        json.dumps(
-            {
-                "model": args.model,
-                "target_modules": target_modules,
-                "total_parameters": total_params,
-                "trainable_parameters": trainable_params,
-                "trainable_percent": pct,
-                "dataset_rows": len(ds),
-                "max_seq_len": args.max_seq_len,
-                "epochs": args.epochs,
-                "max_steps": args.max_steps,
-                "batch": args.batch,
-                "grad_accum": args.grad_accum,
-                "learning_rate": args.lr,
-                "local_only": args.local_only,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    _write_optional_json_report(
+        args.train_report,
+        {
+            "model": args.model,
+            "load_target": load_target,
+            "target_modules": target_modules,
+            "total_parameters": total_params,
+            "trainable_parameters": trainable_params,
+            "trainable_percent": pct,
+            "dataset_rows": len(ds),
+            "max_seq_len": args.max_seq_len,
+            "epochs": args.epochs,
+            "max_steps": args.max_steps,
+            "batch": args.batch,
+            "grad_accum": args.grad_accum,
+            "learning_rate": args.lr,
+            "warmup_ratio": args.warmup_ratio,
+            "weight_decay": args.weight_decay,
+            "lr_scheduler": args.lr_scheduler,
+            "device": str(train_device),
+            "bf16": use_bf16,
+            "local_only": args.local_only,
+        },
+        label="trainability report",
     )
-    print(f"Saved trainability report: {train_report_path}")
 
-    use_cuda = bool(torch.cuda.is_available())
     training_args = SFTConfig(
         output_dir=args.out,
         num_train_epochs=args.epochs,
@@ -497,10 +619,16 @@ def main():
         logging_steps=10,
         save_steps=100,
         save_total_limit=2,
-        use_cpu=not use_cuda,
+        use_cpu=(train_device.type == "cpu"),
         optim="adamw_torch",
-        fp16=use_cuda,
-        gradient_checkpointing=False,
+        # On CPU with float16 weights: enable fp16 training so the optimizer
+        # keeps fp16 master weights instead of upcasting to fp32 (saves ~800MB).
+        fp16=(use_cuda and not use_bf16) or (train_device.type == "cpu" and args.float16),
+        bf16=use_bf16,
+        gradient_checkpointing=use_cuda,
+        warmup_ratio=args.warmup_ratio,
+        weight_decay=args.weight_decay,
+        lr_scheduler_type=args.lr_scheduler,
         report_to=[],
         dataset_text_field="text",
         max_length=args.max_seq_len,

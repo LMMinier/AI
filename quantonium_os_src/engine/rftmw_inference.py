@@ -47,7 +47,7 @@ Usage::
 
     from quantonium_os_src.engine.rftmw_inference import CompressedInferenceEngine
 
-    engine = CompressedInferenceEngine("microsoft/DialoGPT-small")
+    engine = CompressedInferenceEngine(DEFAULT_RESEARCH_MODEL_ID)
     engine.compress_model()
     reply = engine.generate("Hello, how are you?")
     engine.print_stats()
@@ -67,6 +67,7 @@ import hashlib
 import json as _json
 import os
 import re
+import struct
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -85,29 +86,223 @@ from pathlib import Path
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PROJECT_ROOT))
 
+from src.apps.transformers_runtime import (
+    prepare_generation_batch,
+    prepare_text_generation_runtime,
+    torch_import_healthcheck,
+)
+from src.apps.model_defaults import DEFAULT_RESEARCH_MODEL_ID
 from quantonium_os_src.engine.rftmw_memory import (
     RFTMWMemoryLayer,
     CompressionMethod,
 )
 from quantonium_os_src.engine.rft_compress import compress, decompress
 
-def _torch_import_healthcheck(*, timeout_s: float = 8.0) -> tuple[bool, str]:
-    """Check torch import in a subprocess (torch DLL issues can terminate the process)."""
-    try:
-        proc = subprocess.run(
-            [_sys.executable, "-c", "import torch; print(getattr(torch,'__version__','ok'))"],
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
+
+_SAFETENSORS_DTYPE_INFO: Dict[str, Tuple[int, str]] = {
+    "BF16": (2, "bfloat16"),
+    "F16": (2, "float16"),
+    "F32": (4, "float32"),
+    "F64": (8, "float64"),
+    "I8": (1, "int8"),
+    "U8": (1, "uint8"),
+    "I16": (2, "int16"),
+    "U16": (2, "uint16"),
+    "I32": (4, "int32"),
+    "U32": (4, "uint32"),
+    "I64": (8, "int64"),
+    "U64": (8, "uint64"),
+    "BOOL": (1, "bool"),
+}
+
+
+def _read_safetensors_header(path: str) -> Tuple[int, Dict[str, Any]]:
+    with open(path, "rb") as fh:
+        raw = fh.read(8)
+        if len(raw) != 8:
+            raise ValueError(f"Invalid safetensors header in {path}")
+        header_len = struct.unpack("<Q", raw)[0]
+        header = _json.loads(fh.read(header_len).decode("utf-8"))
+    return 8 + int(header_len), header
+
+
+def _safetensors_itemsize(dtype_name: str) -> int:
+    info = _SAFETENSORS_DTYPE_INFO.get(dtype_name.upper())
+    if info is None:
+        raise ValueError(f"Unsupported safetensors dtype: {dtype_name}")
+    return int(info[0])
+
+
+def _safetensors_dtype_name(dtype_name: str) -> str:
+    info = _SAFETENSORS_DTYPE_INFO.get(dtype_name.upper())
+    if info is None:
+        raise ValueError(f"Unsupported safetensors dtype: {dtype_name}")
+    return str(info[1])
+
+
+def _decode_safetensors_chunk(raw: bytes, dtype_name: str) -> np.ndarray:
+    dtype_upper = dtype_name.upper()
+    if dtype_upper == "BF16":
+        u16 = np.frombuffer(raw, dtype=np.uint16)
+        u32 = u16.astype(np.uint32) << 16
+        return u32.view(np.float32)
+    if dtype_upper == "F16":
+        return np.frombuffer(raw, dtype=np.float16).astype(np.float32)
+    if dtype_upper == "F32":
+        return np.frombuffer(raw, dtype=np.float32)
+    if dtype_upper == "F64":
+        return np.frombuffer(raw, dtype=np.float64).astype(np.float32)
+    np_dtype = np.dtype(_safetensors_dtype_name(dtype_upper))
+    return np.frombuffer(raw, dtype=np_dtype).astype(np.float32)
+
+
+def _iter_safetensors_tensor_chunks(
+    shard_path: str,
+    *,
+    data_base: int,
+    tensor_info: Dict[str, Any],
+    chunk_elems: int = 4_194_304,
+):
+    dtype_name = str(tensor_info.get("dtype", "")).upper()
+    itemsize = _safetensors_itemsize(dtype_name)
+    offsets = tensor_info.get("data_offsets") or [0, 0]
+    start = int(offsets[0])
+    end = int(offsets[1])
+    shape = tuple(int(x) for x in (tensor_info.get("shape") or []))
+    remaining = int(np.prod(shape, dtype=np.int64)) if shape else 0
+    if remaining <= 0:
+        return
+    with open(shard_path, "rb") as fh:
+        fh.seek(int(data_base) + start)
+        while remaining > 0:
+            take = min(int(chunk_elems), remaining)
+            raw = fh.read(int(take) * itemsize)
+            if len(raw) != int(take) * itemsize:
+                raise ValueError(
+                    f"Short read while streaming safetensors tensor from {shard_path}: "
+                    f"expected {int(take) * itemsize} bytes, got {len(raw)}"
+                )
+            yield _decode_safetensors_chunk(raw, dtype_name)
+            remaining -= int(take)
+        final_pos = fh.tell()
+    expected_end = int(data_base) + end
+    if final_pos < expected_end:
+        return
+
+
+def _read_safetensors_tensor_array(
+    shard_path: str,
+    *,
+    data_base: int,
+    tensor_info: Dict[str, Any],
+) -> np.ndarray:
+    dtype_name = str(tensor_info.get("dtype", "")).upper()
+    itemsize = _safetensors_itemsize(dtype_name)
+    offsets = tensor_info.get("data_offsets") or [0, 0]
+    start = int(offsets[0])
+    end = int(offsets[1])
+    shape = tuple(int(x) for x in (tensor_info.get("shape") or []))
+    with open(shard_path, "rb") as fh:
+        fh.seek(int(data_base) + start)
+        raw = fh.read(end - start)
+    if len(raw) != end - start:
+        raise ValueError(
+            f"Short read while loading safetensors tensor from {shard_path}: "
+            f"expected {end - start} bytes, got {len(raw)}"
         )
-        if proc.returncode == 0:
-            return True, (proc.stdout or "").strip()
-        msg = (proc.stderr or proc.stdout or "").strip()
-        return False, msg or f"torch import failed (exit {proc.returncode})"
-    except subprocess.TimeoutExpired:
-        return False, "torch import timed out"
-    except Exception as e:
-        return False, str(e)
+    arr = _decode_safetensors_chunk(raw, dtype_name)
+    return arr.reshape(shape)
+
+
+def _install_sklearn_stub() -> None:
+    """Optionally stub sklearn so Transformers skips broken SciPy-backed imports."""
+    if os.getenv("QUANTONIUM_DISABLE_SKLEARN_IMPORTS", "0") != "1":
+        return
+    if "sklearn.metrics" in _sys.modules:
+        return
+
+    import importlib.machinery  # noqa: PLC0415
+    import types  # noqa: PLC0415
+
+    def _unsupported(*args, **kwargs):
+        raise RuntimeError(
+            "scikit-learn imports are disabled via QUANTONIUM_DISABLE_SKLEARN_IMPORTS"
+        )
+
+    sklearn_mod = types.ModuleType("sklearn")
+    sklearn_mod.__package__ = "sklearn"
+    sklearn_mod.__path__ = []
+    sklearn_mod.__spec__ = importlib.machinery.ModuleSpec(
+        "sklearn",
+        loader=None,
+        is_package=True,
+    )
+
+    metrics_mod = types.ModuleType("sklearn.metrics")
+    metrics_mod.__package__ = "sklearn"
+    metrics_mod.__spec__ = importlib.machinery.ModuleSpec(
+        "sklearn.metrics",
+        loader=None,
+    )
+    metrics_mod.roc_curve = _unsupported
+
+    sklearn_mod.metrics = metrics_mod
+    _sys.modules.setdefault("sklearn", sklearn_mod)
+    _sys.modules.setdefault("sklearn.metrics", metrics_mod)
+
+
+def _install_scipy_stub() -> None:
+    """Optionally stub scipy so Transformers avoids broken native SciPy wheels."""
+    if os.getenv("QUANTONIUM_DISABLE_SCIPY_IMPORTS", "0") != "1":
+        return
+    if "scipy.optimize" in _sys.modules:
+        return
+
+    import importlib.machinery  # noqa: PLC0415
+    import types  # noqa: PLC0415
+
+    def _unsupported(*args, **kwargs):
+        raise RuntimeError(
+            "scipy imports are disabled via QUANTONIUM_DISABLE_SCIPY_IMPORTS"
+        )
+
+    def _make_module(name: str, *, is_package: bool = False):
+        mod = types.ModuleType(name)
+        mod.__package__ = name if is_package else name.rsplit(".", 1)[0]
+        mod.__spec__ = importlib.machinery.ModuleSpec(
+            name,
+            loader=None,
+            is_package=is_package,
+        )
+        if is_package:
+            mod.__path__ = []
+        def _missing_attr(attr: str):
+            if attr.startswith("__"):
+                raise AttributeError(attr)
+            return _unsupported
+        mod.__getattr__ = _missing_attr
+        return mod
+
+    scipy_mod = _make_module("scipy", is_package=True)
+    submodules = {
+        "optimize": _make_module("scipy.optimize"),
+        "stats": _make_module("scipy.stats"),
+        "special": _make_module("scipy.special"),
+        "linalg": _make_module("scipy.linalg"),
+        "ndimage": _make_module("scipy.ndimage"),
+        "fft": _make_module("scipy.fft"),
+        "signal": _make_module("scipy.signal"),
+        "interpolate": _make_module("scipy.interpolate"),
+    }
+
+    _sys.modules.setdefault("scipy", scipy_mod)
+    for short_name, module in submodules.items():
+        full_name = f"scipy.{short_name}"
+        setattr(scipy_mod, short_name, module)
+        _sys.modules.setdefault(full_name, module)
+
+def _torch_import_healthcheck(*, timeout_s: Optional[float] = None) -> tuple[bool, str]:
+    return torch_import_healthcheck(timeout_s=timeout_s)
 
 
 def _lazy_import_torch_transformers() -> None:
@@ -122,10 +317,13 @@ def _lazy_import_torch_transformers() -> None:
     if not ok:
         TORCH_AVAILABLE = False
         raise RuntimeError(
-            "PyTorch failed to import safely (subprocess check failed). "
+            "PyTorch healthcheck failed. "
             f"Details: {detail}"
         )
 
+    prepare_text_generation_runtime()
+    _install_scipy_stub()
+    _install_sklearn_stub()
     import torch as _torch  # noqa: PLC0415
     from transformers import AutoModelForCausalLM as _AutoModelForCausalLM  # noqa: PLC0415
     from transformers import AutoTokenizer as _AutoTokenizer  # noqa: PLC0415
@@ -145,7 +343,7 @@ class CompressedInferenceEngine:
 
     def __init__(
         self,
-        model_name_or_path: str = "microsoft/DialoGPT-small",
+        model_name_or_path: str = DEFAULT_RESEARCH_MODEL_ID,
         entropy_threshold: float = 0.40,
         weight_keep_ratio: float = 0.30,
         kv_keep_ratio: float = 0.30,
@@ -201,7 +399,7 @@ class CompressedInferenceEngine:
         Returns a dict like::
 
             {
-                "model_name": "microsoft/DialoGPT-small",
+                "model_name": DEFAULT_RESEARCH_MODEL_ID,
                 "config_hash_sha256": "abc123...",
                 "state_dict_hash_sha256": "def456...",
                 "parameter_count": 124439808,
@@ -240,10 +438,11 @@ class CompressedInferenceEngine:
         if self._model is not None:
             h = hashlib.sha256()
             shapes: Dict[str, list] = {}
-            for name in sorted(self._model.state_dict()):
-                tensor = self._model.state_dict()[name]
+            state_dict = self._model.state_dict()
+            for name in sorted(state_dict):
+                tensor = state_dict[name]
                 # Torch can store weights in bf16; convert before numpy.
-                arr = tensor.detach().to(dtype=torch.float32).cpu().numpy()
+                arr = tensor.detach().to(dtype=torch.float32, device="cpu").contiguous().numpy()
                 h.update(name.encode())
                 h.update(arr.tobytes())
                 shapes[name] = list(arr.shape)
@@ -298,9 +497,16 @@ class CompressedInferenceEngine:
         if self._tokenizer.pad_token is None:
             self._tokenizer.pad_token = self._tokenizer.eos_token
 
+        # Allow bfloat16/float16 loading to halve peak RAM on large models.
+        # Set QUANTONIUM_RFTMW_LOAD_DTYPE=bfloat16 or float16 to enable.
+        _load_dtype_str = os.getenv("QUANTONIUM_RFTMW_LOAD_DTYPE", "float32").strip().lower()
+        _dtype_map = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}
+        _load_dtype = _dtype_map.get(_load_dtype_str, torch.float32)
         self._model = AutoModelForCausalLM.from_pretrained(
             self.model_name,
             local_files_only=self.local_files_only,
+            dtype=_load_dtype,
+            low_cpu_mem_usage=True,
         )
         self._model.eval()
         self._model.to(self.device)
@@ -312,7 +518,8 @@ class CompressedInferenceEngine:
         print(f"  Parameters: {total_params:,}")
         print(f"  FP32 size:  {self._original_size_bytes / 1024 / 1024:.1f} MB")
 
-        # Collect cryptographic provenance before any compression
+        # Collect cryptographic provenance before any compression.
+        print("  Hashing state_dict for provenance...")
         self._provenance = self._collect_provenance()
         print(f"  Provenance SHA-256: {self._provenance.get('state_dict_hash_sha256', '?')[:16]}...")
         print(f"  Config SHA-256:     {self._provenance.get('config_hash_sha256', '?')[:16]}...")
@@ -344,13 +551,20 @@ class CompressedInferenceEngine:
             self._compressed = True
             return
 
-        if self._model is None:
-            self._load_model()
+        # Streaming path: read safetensors shards one tensor at a time so we never
+        # materialise the full model in RAM.  Falls back to the full _load_model()
+        # path if safetensors is unavailable or the shards cannot be found.
+        streamed = self._try_compress_streaming(
+            layer_limit=layer_limit, verbose=verbose
+        )
+        if not streamed:
+            if self._model is None:
+                self._load_model()
+            t0 = time.perf_counter()
+            self.memory.ingest_model(self._model, layer_limit=layer_limit,
+                                     verbose=verbose)
+            self._compress_time = time.perf_counter() - t0
 
-        t0 = time.perf_counter()
-        self.memory.ingest_model(self._model, layer_limit=layer_limit,
-                                 verbose=verbose)
-        self._compress_time = time.perf_counter() - t0
         self._compressed = True
 
         if cache_path:
@@ -366,6 +580,111 @@ class CompressedInferenceEngine:
             except Exception:
                 # Cache is optional; never fail model build because persistence failed.
                 pass
+
+    def _try_compress_streaming(
+        self,
+        *,
+        layer_limit: Optional[int] = None,
+        verbose: bool = True,
+    ) -> bool:
+        """
+        Compress model weights by reading safetensors shards one tensor at a time.
+
+        This avoids ever loading the full model into RAM — peak memory is one tensor
+        at a time (a few hundred MB at most vs ~3-4 GB for the full model).
+
+        Returns True if streaming succeeded, False if fallback to full load is needed.
+        """
+        # Resolve model path
+        model_path = self.model_name
+        if not os.path.isdir(model_path):
+            # Try HF cache
+            try:
+                from huggingface_hub import snapshot_download  # type: ignore[import]
+                model_path = snapshot_download(
+                    self.model_name,
+                    local_files_only=self.local_files_only,
+                )
+            except Exception:
+                return False
+
+        # Find safetensors shards (sorted so shard-00001 comes before shard-00002)
+        shard_files = sorted(
+            f for f in os.listdir(model_path)
+            if f.endswith(".safetensors")
+        )
+        if not shard_files:
+            return False
+
+        # Load tokenizer (needs no weights, always succeeds)
+        self._load_tokenizer()
+
+        if verbose:
+            print("=" * 72)
+            print(f"RFTMW STREAMING COMPRESSION — {len(shard_files)} shard(s)")
+            print("Peak RAM = one tensor at a time (no full model materialisation)")
+            print("=" * 72)
+
+        t0 = time.perf_counter()
+        total_bytes = 0
+        count = 0
+        import numpy as np
+
+        for shard_name in shard_files:
+            shard_path = os.path.join(model_path, shard_name)
+            if verbose:
+                print(f"  Shard: {shard_name}")
+            data_base, header = _read_safetensors_header(shard_path)
+            tensor_items = [
+                (key, info)
+                for key, info in header.items()
+                if key != "__metadata__" and isinstance(info, dict) and "data_offsets" in info
+            ]
+            for key, info in tensor_items:
+                if layer_limit is not None and count >= layer_limit:
+                    break
+                shape = tuple(int(x) for x in (info.get("shape") or []))
+                numel = int(np.prod(shape, dtype=np.int64)) if shape else 0
+                offsets = info.get("data_offsets") or [0, 0]
+                nbytes = int(offsets[1]) - int(offsets[0])
+                dtype_name = _safetensors_dtype_name(str(info.get("dtype", "")))
+
+                if (
+                    self.memory.max_rft_elements is not None
+                    and numel > int(self.memory.max_rft_elements)
+                ):
+                    self.memory.ingest_streamed_tensor(
+                        key,
+                        _iter_safetensors_tensor_chunks(
+                            shard_path,
+                            data_base=data_base,
+                            tensor_info=info,
+                        ),
+                        original_shape=shape,
+                        original_dtype=dtype_name,
+                        original_bytes=nbytes,
+                    )
+                else:
+                    tensor = _read_safetensors_tensor_array(
+                        shard_path,
+                        data_base=data_base,
+                        tensor_info=info,
+                    )
+                    self.memory.ingest_tensor(key, tensor)
+                    del tensor
+                total_bytes += nbytes
+                count += 1
+                gc.collect()                             # prompt Windows to reclaim VA
+
+        self._original_size_bytes = total_bytes
+        self._compress_time = time.perf_counter() - t0
+
+        if verbose:
+            print(f"  Tensors compressed: {count}")
+            print(f"  FP32 total:         {total_bytes / 1024 / 1024:.1f} MB")
+            print(f"  Time:               {self._compress_time:.1f}s")
+
+        return True
 
     def _load_tokenizer(self) -> None:
         if self._tokenizer is not None:
@@ -418,16 +737,20 @@ class CompressedInferenceEngine:
         model.to(self.device)
 
         # Tokenize with attention mask to avoid generate() warning when pad==eos.
-        tokenized = self._tokenizer(
-            prompt + self._tokenizer.eos_token,
-            return_tensors="pt",
+        tokenized, gen_meta = prepare_generation_batch(
+            self._tokenizer,
+            prompt,
+            config=config,
+            device=self.device,
+            max_new_tokens=max_new_tokens,
             padding=False,
-            truncation=False,
+            append_eos_token=True,
         )
         input_ids = tokenized["input_ids"].to(self.device)
         attention_mask = tokenized.get("attention_mask")
         if attention_mask is not None:
             attention_mask = attention_mask.to(self.device)
+        max_new_tokens = int(gen_meta["max_new_tokens"])
 
         # Generate
         t_gen_start = time.perf_counter()
@@ -529,9 +852,9 @@ class CompressedInferenceEngine:
         """Print timing, compression, and provenance stats."""
         self.memory.print_report()
         print()
-        print("─" * 72)
+        print("-" * 72)
         print("INFERENCE TIMING")
-        print("─" * 72)
+        print("-" * 72)
         print(f"  Compression:     {self._compress_time:.2f}s")
         if self._decompress_times:
             print(f"  Decompression:   {np.mean(self._decompress_times):.2f}s avg "
@@ -539,14 +862,14 @@ class CompressedInferenceEngine:
         if self._generate_times:
             print(f"  Generation:      {np.mean(self._generate_times):.2f}s avg "
                   f"({len(self._generate_times)} calls)")
-        print("─" * 72)
+        print("-" * 72)
 
         # Provenance block
         if self._provenance:
             print()
-            print("─" * 72)
-            print("PROVENANCE — PROOF OF REAL MODEL (not synthetic)")
-            print("─" * 72)
+            print("-" * 72)
+            print("PROVENANCE - PROOF OF REAL MODEL (not synthetic)")
+            print("-" * 72)
             prov = self._provenance
             print(f"  Model:              {prov.get('model_name', '?')}")
             print(f"  Config SHA-256:     {prov.get('config_hash_sha256', '?')}")
@@ -559,8 +882,8 @@ class CompressedInferenceEngine:
             print(f"  Transformers ver:   {prov.get('transformers_version', '?')}")
             print(f"  Timestamp (UTC):    {prov.get('timestamp_utc', '?')}")
             print(f"  Verification:       Load the same HF checkpoint, hash sorted")
-            print(f"                      state_dict in FP32 → must match above SHA-256.")
-            print("─" * 72)
+            print(f"                      state_dict in FP32 -> must match above SHA-256.")
+            print("-" * 72)
 
 
 # ===================================================================
@@ -571,8 +894,8 @@ def main():
     """Run the compressed inference demo."""
     import argparse
     parser = argparse.ArgumentParser(description="RFTMW Compressed Inference")
-    parser.add_argument("--model", default="microsoft/DialoGPT-small",
-                        help="HuggingFace model name (default: DialoGPT-small)")
+    parser.add_argument("--model", default=DEFAULT_RESEARCH_MODEL_ID,
+                        help="HuggingFace model name or local path (default: research DialoGPT-small)")
     parser.add_argument("--layer-limit", type=int, default=None,
                         help="Max layers to compress (None = all)")
     parser.add_argument("--prompt", type=str, default=None,
