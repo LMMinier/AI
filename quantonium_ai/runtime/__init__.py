@@ -1,3 +1,2 @@
-# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
-# Copyright (C) 2025 Luis M. Minier / quantoniumos
-"""Model loading, routing, and inference runtime."""
+# SPDX-License-Identifier: AGPL-3.0-only
+# quantonium_ai.runtime

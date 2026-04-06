@@ -1,3 +1,2 @@
-# SPDX-License-Identifier: LicenseRef-SPX-Proprietary
-# Copyright (C) 2025 Luis M. Minier / quantoniumos
-"""LoRA fine-tuning and training guardrails."""
+# SPDX-License-Identifier: AGPL-3.0-only
+# quantonium_ai.training
