@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# migrated from src/apps/transformers_runtime.py
+# Copyright (C) 2026 Luis M. Minier / quantoniumos
 from __future__ import annotations
 
 import importlib.machinery
@@ -20,23 +20,22 @@ def _unsupported_factory(env_var: str):
 def _make_stub_module(name: str, *, env_var: str, is_package: bool = False):
     mod = types.ModuleType(name)
     mod.__package__ = name if is_package else name.rsplit(".", 1)[0]
-    mod.__spec__ = importlib.machinery.ModuleSpec(
-        name,
-        loader=None,
-        is_package=is_package,
-    )
+    mod.__spec__ = importlib.machinery.ModuleSpec(name, loader=None, is_package=is_package)
     if is_package:
         mod.__path__ = []
     unsupported = _unsupported_factory(env_var)
+
     def _missing_attr(attr: str):
         if attr.startswith("__"):
             raise AttributeError(attr)
         return unsupported
+
     mod.__getattr__ = _missing_attr
     return mod
 
 
 def prepare_text_generation_runtime() -> None:
+    """Keep Transformers on the text-only path in environments with broken SciPy/sklearn."""
     os.environ.setdefault("QUANTONIUM_DISABLE_SCIPY_IMPORTS", "1")
     os.environ.setdefault("QUANTONIUM_DISABLE_SKLEARN_IMPORTS", "1")
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -84,7 +83,6 @@ def torch_import_healthcheck(
     version = getattr(torch_mod, "__version__", None) if torch_mod is not None else None
     if version:
         return True, str(version)
-
     if python_executable is None:
         os.environ.setdefault("OMP_NUM_THREADS", "1")
         os.environ.setdefault("MKL_NUM_THREADS", "1")
@@ -98,14 +96,12 @@ def torch_import_healthcheck(
             return True, str(ver)
         except Exception as exc:
             return False, str(exc)
-
     if timeout_s is None:
         raw_timeout = os.getenv("QUANTONIUM_TORCH_IMPORT_TIMEOUT_S", "").strip()
         try:
             timeout_s = float(raw_timeout) if raw_timeout else 20.0
         except ValueError:
             timeout_s = 20.0
-
     healthcheck_env = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
     try:
         proc = subprocess.run(
@@ -164,30 +160,28 @@ def prepare_generation_batch(
     eos_token = getattr(tokenizer, "eos_token", None)
     if append_eos_token and eos_token:
         rendered = f"{rendered}{eos_token}"
-
     context_window = infer_max_context_tokens(tokenizer=tokenizer, model=model, config=config)
     input_token_limit, effective_new_tokens = clamp_generation_to_context(context_window, max_new_tokens)
-
     original_side = getattr(tokenizer, "truncation_side", "right")
     try:
         if hasattr(tokenizer, "truncation_side"):
             tokenizer.truncation_side = "left"
         batch = tokenizer(
-            rendered, return_tensors="pt", padding=padding,
-            truncation=True, max_length=input_token_limit,
+            rendered,
+            return_tensors="pt",
+            padding=padding,
+            truncation=True,
+            max_length=input_token_limit,
         )
     finally:
         if hasattr(tokenizer, "truncation_side"):
             tokenizer.truncation_side = original_side
-
     if device is not None and hasattr(batch, "to"):
         batch = batch.to(device)
-
     input_tokens = 0
     input_ids = batch.get("input_ids") if isinstance(batch, dict) else None
     if input_ids is not None and hasattr(input_ids, "shape") and len(input_ids.shape) >= 2:
         input_tokens = int(input_ids.shape[1])
-
     return batch, {
         "context_window": context_window,
         "input_token_limit": input_token_limit,

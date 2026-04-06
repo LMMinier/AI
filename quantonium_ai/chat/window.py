@@ -9,14 +9,14 @@ All file I/O goes through SessionLogger; all theme code lives in styles.
 from __future__ import annotations
 
 import datetime
+import json
 import os
-import sys
 import threading
 from typing import Any, Dict, List, Optional
 
 from PyQt5.QtCore import Qt, QThread, QTimer, QEvent, pyqtSlot
 from PyQt5.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
+    QApplication, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QMainWindow, QMessageBox, QPushButton, QScrollArea, QStackedWidget,
     QStatusBar, QTextEdit, QVBoxLayout, QWidget,
 )
@@ -328,7 +328,7 @@ class Chatbox(QMainWindow):
         header_row.addLayout(right_block)
         root.addWidget(header)
 
-        # Content stack (empty state + conversation)
+        # Content stack
         self.content_stack = QStackedWidget()
         self.content_stack.setObjectName("ContentStack")
 
@@ -352,7 +352,6 @@ class Chatbox(QMainWindow):
         empty_copy.setAlignment(Qt.AlignCenter)
         empty_copy.setWordWrap(True)
         empty_copy.setMaximumWidth(760)
-        from PyQt5.QtWidgets import QGridLayout
         empty_actions = QGridLayout()
         empty_actions.setHorizontalSpacing(10)
         empty_actions.setVerticalSpacing(10)
@@ -585,7 +584,6 @@ class Chatbox(QMainWindow):
     def train_dialo_from_logs(self) -> None:
         try:
             from quantonium_ai.chat.local_agent_tools import train_self
-
             dialo_model_id = get_conversational_train_model_id()
             self._select_model_in_combo(dialo_model_id)
             ok, msg = train_self(model_id=dialo_model_id)
@@ -823,7 +821,6 @@ class Chatbox(QMainWindow):
             self._allow_immediate_close = True
             self.close()
             return
-
         print("[chatbox] Force-closing: inference thread did not stop in time")
         try:
             infer_thread.requestInterruption()
@@ -831,14 +828,12 @@ class Chatbox(QMainWindow):
             infer_thread.wait(250)
         except Exception:
             pass
-
         if infer_thread.isRunning():
             try:
                 infer_thread.terminate()
                 infer_thread.wait(1000)
             except Exception as exc:
                 print(f"[chatbox] Force-close terminate failed: {exc}")
-
         self._allow_immediate_close = True
         self.close()
 
@@ -1020,7 +1015,6 @@ class Chatbox(QMainWindow):
                 PROJECT_ROOT, "weights", "organized", "enhanced_conversational_patterns.json"
             )
             if os.path.exists(enhanced_file):
-                import json
                 with open(enhanced_file, "r") as fh:
                     data = json.load(fh)
                 eci = data.get("enhanced_conversational_intelligence", {})
